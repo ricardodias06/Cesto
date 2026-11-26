@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "131455126305",
+    "project_id": "cesto-30eea",
+    "storage_bucket": "cesto-30eea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131455126305:android:82728b17ad403529d50c60",
+        "android_client_info": {
+          "package_name": "pt.umaia.cesto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD961RQD_3PuvYsNo6h07gQzreycSLbvDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
