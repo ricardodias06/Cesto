@@ -1,16 +1,14 @@
 package pt.umaia.cesto
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import pt.umaia.cesto.ui.entrada.EntradaScreen
+import pt.umaia.cesto.ui.entrada.EntradaViewModel
 import pt.umaia.cesto.ui.theme.CestoTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +17,35 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CestoTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                val vm: EntradaViewModel = viewModel()
+                val contexto = LocalContext.current
+
+                EntradaScreen(
+                    estado = vm.estado,
+                    onNomeChange = vm::mudarNome,
+                    onCodigoChange = vm::mudarCodigo,
+                    onCriar = {
+                        vm.criarLista()
+                        if (vm.estado.pronto) {
+                            Toast.makeText(
+                                contexto,
+                                "Lista criada por ${vm.estado.nome}!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    onEntrar = {
+                        vm.entrarNaLista()
+                        if (vm.estado.pronto) {
+                            Toast.makeText(
+                                contexto,
+                                "A entrar na lista ${vm.estado.codigo}...",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CestoTheme {
-        Greeting("Android")
     }
 }
