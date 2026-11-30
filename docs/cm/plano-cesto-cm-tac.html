@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano Cesto CM+TAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a two-course plan, formal, calm, dense but scannable
+   IDEA a transit network map: two lines (CM and TAC) with a station per week and interchanges where both share the Firebase
+   PICTURE the two-line route map across the green band, with today and the deadlines on it; a station jumps to its week
+   COLOUR deep green #00463c band, white page, yellow CM line #ffc61a, blue TAC line, coral #ff6f59 for dates and the current week
+   TYPE Inter Tight 700 for titles + Inter for text
+   LAYOUT band: title and finding left, four figures right, map full width under them; then weeks as timetable rows (number left, CM and TAC side by side); phone stacks everything */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1412);
+--ink:light-dark(#0f1f1b,#e4edea);
+--mut:light-dark(#4a5e58,#9fb3ad);
+--rule:light-dark(#dbe4e0,#24352f);
+--panel:light-dark(#f1f6f3,#121d1a);
+--band:light-dark(#00463c,#00382f);
+--cm:#ffc61a;
+--cm-t:light-dark(#8a6400,#ffd45c);
+--tac:light-dark(#1d72c9,#58b6ff);
+--tacm:#64c4ff;
+--hot:#ff6f59;
+--hot-t:light-dark(#b8341c,#ff8f7d);
+--ok:light-dark(#00634f,#6fd3b5);
+--code:#0e1c18}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.3vw,50px);font-weight:700;text-wrap:balance}
+h2{font-size:clamp(27px,3.1vw,36px);font-weight:700;text-wrap:balance}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 12px}
+a{color:inherit;text-underline-offset:3px}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--rule);border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+.band{padding-block:clamp(30px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.topo{background:var(--band);color:#fff;padding-bottom:28px}
+.topo a{color:#fff}
+.cab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 44px;align-items:end}
+.lead{font-size:18px;max-width:60ch;margin:16px 0 0;color:#dcefe8}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:0}
+.f{border-top:1px solid rgba(255,255,255,.3);padding-top:10px}
+.f dt{font-size:14px;color:#c4e2d8}
+.f dd{margin:0;font-size:14.5px;color:#eaf6f1}
+.f dd.big{font:700 30px/1.1 "Inter Tight",Inter,sans-serif;color:#fff;margin:2px 0 2px}
+.fx{color:#ffcbc1;white-space:nowrap}
+.bar{height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:8px!important;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:3px;transition:width .4s ease}
+.bar .bcm{background:var(--cm)}
+.bar .btac{background:var(--tacm)}
+.mapa{position:relative;height:252px;margin-top:26px}
+.mapa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mapa text{fill:#fff;font:600 14px Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--band);stroke-width:4px;stroke-linejoin:round}
+.mapa .wd,.mapa .lb,.mapa .hj,.mapa .pz{font-weight:400;font-size:13px}
+.mapa .wd{fill:#bfe0d5}
+.mapa .ml{font-size:15px;font-weight:700}
+.mapa .div{stroke:#fff;stroke-opacity:.14;stroke-width:1}
+.mapa .lcm{stroke:var(--cm);stroke-width:7;stroke-linecap:round}
+.mapa .ltac{stroke:var(--tacm);stroke-width:7;stroke-linecap:round}
+.mapa .troca{fill:var(--band);stroke:#fff;stroke-width:2.5}
+.mapa .st{cursor:pointer;outline:none}
+.mapa .hit{fill:transparent}
+.mapa .p{fill:var(--band);stroke-width:3.5}
+.mapa .p.cm{stroke:var(--cm)}
+.mapa .p.tac{stroke:var(--tacm)}
+.mapa .p.cm.cheio{fill:var(--cm)}
+.mapa .p.tac.cheio{fill:var(--tacm)}
+.mapa .meio.cm{fill:var(--cm)}
+.mapa .meio.tac{fill:var(--tacm)}
+.mapa .st:hover .p,.mapa .st:focus-visible .p{stroke:#fff}
+.mapa .hoje{stroke:#fff;stroke-width:2;stroke-dasharray:4 5;stroke-opacity:.8}
+.mapa .prazo{fill:var(--hot);stroke:var(--band);stroke-width:2}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font-size:14px;color:#c4e2d8;margin:8px 0 0}
+.leg i{display:inline-block;width:22px;height:6px;border-radius:3px;margin-right:7px;vertical-align:middle}
+.leg .icm{background:var(--cm)}
+.leg .itac{background:var(--tacm)}
+.leg .itr{width:12px;height:18px;border:2px solid #fff;border-radius:6px;background:transparent}
+.leg .ipz{width:10px;height:10px;transform:rotate(45deg);border-radius:1px;background:var(--hot)}
+.nav{background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px);z-index:5}
+.nav .wrap{display:flex;gap:2px;overflow-x:auto}
+.nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:500;font-size:15px;color:var(--mut);border-bottom:2px solid transparent}
+.nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.sechead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 32px;align-items:end;margin-bottom:22px}
+.sechead p{margin:0;color:var(--mut);max-width:68ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.perigo{color:var(--hot-t)}
+:focus-visible{outline:3px solid var(--tac);outline-offset:2px}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--ok);margin:0}
+.cfg{border:1px solid var(--rule);border-radius:14px;margin:6px 0 20px;background:var(--panel)}
+.cfg>summary{padding:0 18px;min-height:50px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.cfgin{padding:4px 18px 18px}
+.cfggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px;align-items:end}
+.campo{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+input[type=date],input[type=text],textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.nota{font-size:14px;color:var(--mut);margin:12px 0 0}
+.backup{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.backup h3{font-size:17px;margin-bottom:6px}
+.backup p{font-size:15px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#bkMsg{font-size:14px;color:var(--mut)}
+.sem{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;padding:28px 0;border-top:1px solid var(--rule)}
+.sem.atual{background:var(--panel);border-radius:18px;padding:28px 22px;border-top-color:transparent}
+.sem.atual+.sem{border-top-color:transparent}
+.num{font:700 48px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
+.datas{font-size:15px;color:var(--mut);margin-top:6px;white-space:nowrap}
+.semtx h3{margin-top:2px}
+.hrs{font-size:14px;color:var(--mut);margin-top:6px}
+.agora{display:inline-block;margin-top:10px;background:var(--hot);color:#2a0b04;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+@media(min-width:901px){.semcab{position:sticky;top:70px;align-self:start}}
+@media(max-width:900px){.sem{grid-template-columns:minmax(0,1fr);gap:14px}.semcab{display:flex;gap:18px;align-items:flex-start}.num{font-size:40px}}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+body[data-filtro=cm] .col-tac,body[data-filtro=tac] .col-cm{display:none}
+body[data-filtro=cm] .cols,body[data-filtro=tac] .cols{grid-template-columns:minmax(0,1fr)}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:16px 18px 8px}
+.colcab{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.chip{font:600 13px/1 Inter,sans-serif;padding:6px 11px;border-radius:999px}
+.chip.cm{background:var(--cm);color:#231a00}
+.chip.tac{background:var(--tac);color:light-dark(#fff,#04121d)}
+.prog{font-size:14px;color:var(--mut)}
+.ref{margin-left:auto;font-size:14px;color:var(--mut)}
+.meta{margin:10px 0 4px;font-size:15px}
+.tasks{list-style:none;margin:0;padding:0}
+.task{border-top:1px solid var(--rule)}
+.task:first-child{border-top:0}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:11px 0 7px;cursor:pointer;position:relative}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.box{flex:none;width:22px;height:22px;border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:6px;margin-top:1px;position:relative;transition:background .15s,border-color .15s}
+.chk input:checked+.box{background:var(--ok);border-color:var(--ok)}
+.chk input:checked+.box::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.chk input:focus-visible+.box{outline:3px solid var(--tac);outline-offset:2px}
+.feito .tt{color:var(--mut);text-decoration:line-through;text-decoration-thickness:1px}
+.esconder .task.feito{display:none}
+.ex{display:inline-block;font-size:12.5px;font-weight:600;color:var(--tac);border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-left:4px;line-height:1.6}
+.det{margin:0 0 10px 34px;font-size:15px;color:var(--mut)}
+.det a,.lig a{color:var(--tac);font-weight:500}
+.cod{margin:0 0 12px 34px}
+.cod>summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--tac);min-height:34px;display:flex;align-items:center;gap:6px}
+.cbox{background:var(--code);color:#e3efea;border-radius:12px;margin-top:6px;overflow:hidden}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 0 16px;font:500 13px Inter,sans-serif;color:#9dbab0}
+.cbox pre{margin:0;padding:10px 16px 16px;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
+.cbox code{background:none;border:0;padding:0;color:inherit;font:inherit;overflow-wrap:normal;white-space:pre}
+.copiar{border:1px solid rgba(255,255,255,.25);background:#183229;color:#e3efea;border-radius:8px;font:500 13px Inter,sans-serif;padding:0 12px;min-height:34px;cursor:pointer}
+.copiar:hover{border-color:#e3efea}
+.rm{margin:0 0 10px 34px;border:0;background:none;color:var(--hot-t);font:500 14px Inter,sans-serif;cursor:pointer;padding:4px 0;min-height:32px}
+.add{display:flex;gap:8px;margin:8px 0}
+.add input{flex:1}
+@media(max-width:600px){.det,.cod,.rm{margin-left:0}.add{flex-wrap:wrap}.add .btn{width:100%}}
+.lig{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding:12px 16px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--ink) 32%,transparent);font-size:15px;background:var(--bg)}
+.lig svg{flex:none;margin-top:2px}
+.notas{margin-top:10px}
+.notas>summary{cursor:pointer;font-size:14.5px;color:var(--mut);min-height:40px;display:flex;align-items:center}
+.vazia .meta{color:var(--mut)}
+.rota{display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr) 128px minmax(0,1fr) 128px minmax(0,1fr);align-items:center;margin:6px 0 30px}
+.no{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-height:124px;justify-content:center}
+.no .tipo{font-size:13px;font-weight:600;color:var(--mut)}
+.no b{font:600 17px/1.25 "Inter Tight",Inter,sans-serif}
+.no .q{font-size:14px;color:var(--mut)}
+.no.ntac{border:2px solid var(--tac)}
+.no.ncm{border:2px solid var(--cm)}
+.no.nfb{border:2px solid var(--ink)}
+.seta{position:relative;height:124px;color:var(--tac)}
+.seta.scm{color:var(--cm-t)}
+.seta::before{content:"";position:absolute;left:6px;right:12px;top:50%;border-top:3px solid currentColor;transform:translateY(-1.5px)}
+.seta::after{content:"";position:absolute;right:4px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid currentColor;border-right:0}
+.seta.esq::before{left:12px;right:6px}
+.seta.esq::after{right:auto;left:4px;border-left:0;border-right:10px solid currentColor}
+.seta .t,.seta .b{position:absolute;left:4px;right:4px;text-align:center;font-size:13px;line-height:1.3}
+.seta .t{bottom:calc(50% + 9px);font-weight:600}
+.seta .b{top:calc(50% + 9px);color:var(--mut)}
+@media(max-width:980px){.rota{grid-template-columns:minmax(0,1fr)}.no{min-height:0}.seta{height:auto;min-height:78px;padding:12px 0 12px 50px;display:flex;flex-direction:column;justify-content:center}.seta::before{left:22px;right:auto;top:6px;bottom:14px;border-top:0;border-left:3px solid currentColor;transform:none}.seta::after{right:auto;left:16px;top:auto;bottom:4px;margin:0;border:7px solid transparent;border-top:10px solid currentColor;border-bottom:0}.seta.esq::before{top:14px;bottom:6px;left:22px;right:auto}.seta.esq::after{left:16px;top:4px;bottom:auto;border:7px solid transparent;border-bottom:10px solid currentColor;border-top:0}.seta .t,.seta .b{position:static;text-align:left}}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}
+@media(max-width:860px){.duas,.sechead,.cab{grid-template-columns:minmax(0,1fr)}}
+.tw{overflow-x:auto;margin:8px 0 26px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+thead th{font-size:14px;font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink)}
+td.s{color:var(--ok);font-weight:600}
+td.n{color:var(--hot-t);font-weight:600}
+.nw{white-space:nowrap}
+td code{white-space:nowrap;overflow-wrap:normal}
+.cap{font-size:14px;color:var(--mut);margin:-16px 0 26px}
+.regras{list-style:none;padding:0;margin:0 0 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 32px}
+.regras li{border-top:2px solid var(--ink);padding-top:12px}
+.regras b{display:block;font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin-bottom:4px}
+.horario{list-style:none;padding:0;margin:0 0 26px}
+.horario li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--rule)}
+.horario .h{font:700 24px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.horario p{margin:3px 0 0;color:var(--mut);font-size:15px}
+.estrut{margin:0 0 26px;padding-left:22px}
+.estrut li{padding:4px 0}
+.estrut span{color:var(--mut)}
+#projeto h3{margin:20px 0 8px}
+.topo-wrap{overflow-x:auto;margin:6px 0 26px;background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:14px}
+.tsvg{display:block;margin:0 auto}
+.tsvg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tsvg .nm{font-weight:600;font-size:14px}
+.tsvg .sm{font-size:13px;fill:var(--mut)}
+.tsvg .lk{stroke:var(--mut);stroke-width:2}
+.tsvg .tr{stroke:var(--ink);stroke-width:3.5}
+.tsvg .dev{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.tsvg .gl{stroke:var(--ink);stroke-width:2;fill:none}
+.tsvg .host{fill:var(--panel);stroke:var(--rule);stroke-width:1.5}
+.tsvg .host.cli{stroke:var(--tac);stroke-width:2.5}
+.tsvg .tx{fill:var(--tac);font-weight:600;font-size:13px}
+.mini{display:inline-flex;position:relative;cursor:pointer;min-height:44px;min-width:44px;align-items:center}
+.mini input{position:absolute;opacity:0;width:1px;height:1px}
+.mini input:checked+.box{background:var(--ok);border-color:var(--ok)}
+.mini input:checked+.box::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.mini input:focus-visible+.box{outline:3px solid var(--tac);outline-offset:2px}
+tr.feito td:not(:first-child){color:var(--mut)}
+.conta{font-weight:600}
+.rodape{background:var(--band);color:#dcefe8;font-size:15px}
+.rodape p{max-width:80ch}
+.rodape a{color:#fff}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);text-align:left;color:var(--mut);font-weight:500}.stack td:empty{display:none}.mapa{height:212px}}
+@media(prefers-reduced-motion:reduce){.bar span,.box{transition:none}}
+@media print{.nav,.tools,.cfg,.add,.copiar,.notas,.rm,.leg{display:none!important}.topo,.rodape{background:#fff;color:#000}.sem{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-filtro="ambas">
+
+<header class="topo band">
+  <div class="wrap">
+    <div class="cab">
+      <div>
+        <h1>Plano Cesto: Computação Móvel e Tópicos Avançados</h1>
+        <p class="lead">A Cesto é a app de CM e, em TAC, o protótipo do M2: a mesma lista partilhada, estudada no momento em que a rede falha dentro do supermercado. O percurso principal de TAC mostra-se a 17 dez e tudo fica pronto até <b id="fimTxt">30 dez</b>. Janeiro fica para as defesas.</p>
+      </div>
+      <dl class="figs" id="figs"></dl>
+    </div>
+    <div class="mapa" id="mapa"><svg id="mapaSvg" role="img" aria-label="Mapa das duas linhas, CM e TAC, com uma estação por semana"></svg></div>
+    <p class="leg"><span><i class="icm"></i>Linha CM: app Cesto</span><span><i class="itac"></i>Linha TAC: M2, sincronização sem rede</span><span><i class="itr"></i>Ponto de ligação</span><span><i class="ipz"></i>Percurso, entrega ou defesa</span><span>Toca numa estação para ir para essa semana.</span></p>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Secções">
+  <div class="wrap">
+    <a href="#projeto">O projeto</a>
+    <a href="#semanas">Semanas</a>
+    <a href="#ligacao">Como se ligam</a>
+    <a href="#regras">Regras</a>
+    <a href="#decisao">A decisão</a>
+    <a href="#medicoes">Medições</a>
+    <a href="#entregas">Entregas e defesa</a>
+  </div>
+</nav>
+
+<main>
+<section id="projeto" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>O projeto</h2>
+      <p>Uma app Android de lista de compras partilhada, feita para Computação Móvel, que é também a base do mini-projeto M2 de Tópicos Avançados de Computação.</p>
+    </div>
+    <div class="duas">
+      <div>
+        <h3>O problema</h3>
+        <p>Quando duas pessoas fazem compras juntas, dividem a lista: uma está no supermercado e a outra em casa, ou cada uma vai a um corredor. Marcam no telemóvel o que já está no carrinho. Dentro do supermercado a rede é muitas vezes fraca ou nenhuma, e uma marcação pode demorar, perder-se ou ser apagada pela de outra pessoa. O resultado são produtos comprados a dobrar ou esquecidos.</p>
+        <h3>A app (Computação Móvel)</h3>
+        <ul class="estrut">
+          <li><b>Entrada</b><span>: escreves o teu nome e crias uma lista, que recebe um código de 6 caracteres, ou entras na lista de outra pessoa com o código dela.</span></li>
+          <li><b>Produtos</b><span>: catálogo de 20 produtos de teste vindo da Firebase, com filtros por categoria e por promoções.</span></li>
+          <li><b>Detalhe</b><span>: preço, descrição, quantidade e o botão “Adicionar à lista”.</span></li>
+          <li><b>Lista</b><span>: a lista partilhada em tempo real, com o total estimado e quem já pôs cada produto no carrinho. Continua a funcionar sem internet.</span></li>
+        </ul>
+        <p>Cumpre os três requisitos de CM: mais do que um ecrã, acesso à internet (Firebase) e armazenamento no telemóvel (Room e DataStore).</p>
+      </div>
+      <div>
+        <h3>Porque é que TAC está incluído</h3>
+        <p>O enunciado do M2 de TAC pede um protótipo individual em Redes e Cibersegurança <b>ou em Computação Móvel</b>, centrado numa <b>decisão entre duas abordagens plausíveis</b>, comparadas com critérios concretos e com evidência reproduzível. Um dos exemplos do próprio enunciado é uma app móvel que tem de funcionar sem rede e sincronizar depois.</p>
+        <p>A Cesto tem essa decisão no centro: <b>o que acontece a uma marcação feita sem rede?</b> Por isso, em vez de dois projetos soltos, há um protótipo com duas avaliações diferentes:</p>
+        <ul class="estrut">
+          <li><b>CM avalia a app</b><span>: os ecrãs, a Firebase, o Room e a lista partilhada.</span></li>
+          <li><b>TAC avalia o estudo da sincronização</b><span>: a segunda abordagem (uma fila própria com estados e uma regra de conflito), as medições em dois telemóveis e a nota técnica com a decisão.</span></li>
+        </ul>
+        <p>Para as duas avaliações não se misturarem, a proposta de TAC diz claramente que a base é o projeto de CM, cada commit indica a UC (<code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>) e o material de TAC fica numa pasta própria do repositório.</p>
+      </div>
+    </div>
+    <h3>Estado a 30 de novembro</h3>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>O quê</th><th>Estado</th><th>Evidência</th></tr></thead>
+      <tbody>
+        <tr><td>Projeto Android criado e configurado (Firebase, Room, DataStore e Navigation)</td><td class="s">Feito</td><td>Commits no GitHub</td></tr>
+        <tr><td>Firebase: Realtime Database e login anónimo</td><td class="s">Feito</td><td>Consola da Firebase</td></tr>
+        <tr><td>Design dos 4 ecrãs e dos 5 estados</td><td class="s">Feito</td><td><a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Figma</a></td></tr>
+        <tr><td>Modelo de produto e dados de teste</td><td class="s">Feito</td><td>Commit <code>CM: Modelo Produto e dados de teste</code></td></tr>
+        <tr><td>Proposta do M2</td><td class="s">Submetida</td><td>Moodle e pasta de TAC no repositório</td></tr>
+        <tr><td>Diário de bordo e registo de IA</td><td class="s">Iniciados</td><td>Commit <code>TAC: diário e registo de IA</code></td></tr>
+        <tr><td>Professor de CM no repositório e confirmação das duas UCs</td><td>Por fazer</td><td></td></tr>
+        <tr><td>Semana 2: ecrãs de produtos e detalhe, protocolo de medição</td><td>A começar</td><td></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="semanas" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Semana a semana</h2>
+      <p>Em cada semana há o que fazer em CM (a app) e em TAC (o estudo da sincronização). Cada coluna diz o que tem de estar pronto no fim da semana. Marca o que acabares: fica guardado neste browser.</p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Mostrar">
+        <button type="button" data-f="ambas" aria-pressed="true">Ambas</button><button type="button" data-f="cm" aria-pressed="false">Só CM</button><button type="button" data-f="tac" aria-pressed="false">Só TAC</button>
+      </div>
+      <label class="sw"><input type="checkbox" id="esconder"> Esconder feitas</label>
+      <button type="button" class="btn" id="irAtual">Ir para esta semana</button>
+      <a class="btn" href="https://claude.ai/artifact/1Uk8MnJzE2omxvABsEjmkQ" target="_blank" rel="noopener">Guia de implementação de CM</a>
+    </div>
+    <details class="cfg" id="configurar">
+      <summary>Configurar datas e extras</summary>
+      <div class="cfgin">
+        <div class="cfggrid">
+          <label class="campo" for="cInicio">Início da semana 1<input type="date" id="cInicio"></label>
+          <label class="campo" for="cDefesa">Defesa de CM<input type="date" id="cDefesa"></label>
+          <label class="campo" for="cPercurso">Percurso principal de TAC<input type="date" id="cPercurso"></label>
+          <label class="campo" for="cEntrega">Entrega de TAC<input type="date" id="cEntrega"></label>
+          <label class="sw"><input type="checkbox" id="cExtraA"> Extra A: medir também num telemóvel real</label>
+          <label class="sw"><input type="checkbox" id="cExtraB"> Extra B: vídeo de reserva para a defesa</label>
+        </div>
+        <p class="nota">Mudar o início desloca todas as datas. A folga começa logo a seguir à semana 6 e estica até à defesa ou à entrega mais tarde. Os extras desligados saem das tarefas e das contas.</p>
+        <div class="backup">
+          <h3>Levar o progresso para outro browser</h3>
+          <p>O progresso, as notas e as tarefas que acrescentares ficam só neste browser. Copia o texto e cola-o no outro, em Importar.</p>
+          <textarea id="bkTxt" rows="3" spellcheck="false" aria-label="Texto do progresso"></textarea>
+          <div class="row"><button type="button" class="btn" id="bkCopiar">Copiar progresso</button><button type="button" class="btn" id="bkImportar">Importar</button><button type="button" class="btn perigo" id="bkRepor">Repor tudo</button><span id="bkMsg" role="status"></span></div>
+        </div>
+      </div>
+    </details>
+    <div id="lista"></div>
+  </div>
+</section>
+
+<section id="ligacao" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Como as duas UCs se ligam</h2>
+      <p>A mesma app serve as duas UCs, com avaliações diferentes. Em CM avaliam a app. Em TAC avaliam a decisão sobre a sincronização sem rede: as duas abordagens, as medições e a nota técnica.</p>
+    </div>
+    <div class="rota" aria-label="Caminho de uma marcação">
+      <div class="no ncm"><span class="tipo">Telemóvel A</span><b>A Pessoa 1 marca o leite sem rede</b><span class="q">Cesto, com a abordagem A ou B</span></div>
+      <div class="seta"><span class="t">Quando volta a rede</span><span class="b">A: fila do Firebase · B: fila no Room</span></div>
+      <div class="no nfb"><span class="tipo">Partilhada</span><b>Firebase Realtime Database</b><span class="q">listas/K7MP2Q/itens</span></div>
+      <div class="seta scm"><span class="t">Tempo real</span><span class="b">listener do Firebase</span></div>
+      <div class="no ncm"><span class="tipo">Telemóvel B</span><b>A Pessoa 2 vê “No carrinho da Pessoa 1”</b><span class="q">e o tempo que demorou</span></div>
+      <div class="seta"><span class="t">Registo de eventos</span><span class="b">nos dois telemóveis</span></div>
+      <div class="no ntac"><span class="tipo">TAC</span><b>Medições</b><span class="q">medicoes/ e resultados.csv</span></div>
+    </div>
+    <div class="duas">
+      <div>
+        <h3>Quem faz o quê</h3>
+        <div class="tw"><table class="stack">
+          <thead><tr><th>Parte</th><th>CM</th><th>TAC</th></tr></thead>
+          <tbody>
+            <tr><td>Ecrãs, Firebase, Room e lista partilhada</td><td>É o projeto</td><td>Base do protótipo (abordagem A)</td></tr>
+            <tr><td>Registo de eventos com a hora</td><td></td><td>Contribuição de TAC</td></tr>
+            <tr><td>Fila no Room, regra de conflito e indicador pendente/sincronizado</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
+            <tr><td>Protocolo, medições e nota técnica</td><td></td><td>Contribuição de TAC</td></tr>
+            <tr><td>Testes unitários</td><td>Testes do total, do código e do preço</td><td>Testes da regra de conflito</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Onde fica cada coisa</h3>
+        <div class="tw"><table class="stack">
+          <thead><tr><th>No repositório <code>Cesto</code></th><th>O que tem</th></tr></thead>
+          <tbody>
+            <tr><td><code>app/</code></td><td>O código da app, das duas UCs</td></tr>
+            <tr><td><code>firebase/</code></td><td>O catálogo de teste e as regras</td></tr>
+            <tr><td><code>docs/tac/</code></td><td>Protocolo, diário, registo de IA e nota técnica</td></tr>
+            <tr><td><code>medicoes/</code></td><td>Os registos de cada repetição e o <code>resultados.csv</code></td></tr>
+            <tr><td>Prefixo dos commits</td><td><code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>, para se ver de que UC é cada mudança</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="regras" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Regras para as duas UCs não se atropelarem</h2>
+      <p>Sete regras que valem até à entrega, mais o plano B para o que pode correr mal.</p>
+    </div>
+    <ul class="regras">
+      <li><b>A CM funciona com a abordagem A.</b>Se a B não ficar pronta a tempo, a CM entrega-se com a abordagem do plano da Cesto e a TAC compara o que tiver medido.</li>
+      <li><b>Um interruptor, duas abordagens.</b>Um interruptor na app escolhe A ou B, para medir as duas com a mesma app. A versão entregue fica com a abordagem escolhida no fim.</li>
+      <li><b>Cada commit diz de que UC é.</b>Começa por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code> (quando mexe nas duas). Assim a contribuição própria de TAC vê-se no histórico, como pede a grelha.</li>
+      <li><b>Transparência com os dois professores.</b>Ambos sabem que a base é a mesma e o que cada UC avalia. Fica escrito na proposta (questão 8).</li>
+      <li><b>Só dados de teste.</b>Os 20 produtos fictícios e nomes genéricos (Pessoa 1 e Pessoa 2). Nada de dados reais de pessoas.</li>
+      <li><b>Registo de IA desde o primeiro dia.</b><code>docs/tac/ia.md</code>: o que a IA sugeriu, se aceitaste, corrigiste ou descartaste, e como verificaste.</li>
+      <li><b>Medir antes de opinar.</b>Cada frase da nota técnica sobre resultados aponta para uma linha do <code>resultados.csv</code> ou para um ficheiro de <code>medicoes/</code>.</li>
+    </ul>
+    <h3>Se algo correr mal</h3>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Problema</th><th>Plano B</th></tr></thead>
+      <tbody>
+        <tr><td>O professor de TAC não aceita a Cesto como base</td><td>A mesma decisão noutro contexto: o Exemplo B do enunciado (inspeções sem rede), reaproveitando o registo de eventos e a fila no Room.</td></tr>
+        <tr><td>Firebase em baixo ou sem quota</td><td>Firebase Local Emulator Suite: a mesma base de dados a correr no PC, sem internet nem limites.</td></tr>
+        <tr><td>Dois emuladores são pesados demais para o PC</td><td>Um emulador e um telemóvel real (extra A). Mede com cronómetro ou compara só a ordem dos eventos.</td></tr>
+        <tr><td>A abordagem B atrasa</td><td>Entrega a B sem a regra de conflito (só a fila com estados) e explica na nota técnica o que ficou por medir.</td></tr>
+        <tr><td>O percurso principal de 17 dez está em risco</td><td>Mostra o que houver: entrada, produtos e a lista sem rede. A semana 4 é a prioridade absoluta.</td></tr>
+        <tr><td>Ficas uma semana atrasado</td><td>Cortam-se primeiro os extras e o vídeo. As medições de A e B e a nota técnica não saem.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="decisao" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>A decisão a estudar</h2>
+      <p>O que acontece a uma marcação feita sem rede, dentro do supermercado? É o centro do M2: duas abordagens plausíveis, comparadas com os mesmos cenários e os mesmos critérios.</p>
+    </div>
+    <div class="tw"><table class="stack">
+      <thead><tr><th></th><th>A · Fila do Firebase</th><th>B · Fila própria no Room</th></tr></thead>
+      <tbody>
+        <tr><td>Como funciona</td><td>O SDK guarda a escrita no telemóvel e envia-a quando houver rede (persistência offline, já ligada no plano de CM).</td><td>Cada alteração fica numa tabela do Room com um estado e é enviada por ordem quando a app deteta que a rede voltou.</td></tr>
+        <tr><td>O que o utilizador vê</td><td>Nada. A marcação parece feita, mesmo que ainda não tenha chegado.</td><td>Um relógio enquanto está pendente e um visto quando o servidor confirma.</td></tr>
+        <tr><td>Duas pessoas marcam o mesmo produto</td><td>Fica quem escreveu por último. A primeira marcação é apagada sem aviso.</td><td>Fica quem chegou primeiro (transação). O segundo vê “Já estava no carrinho da Pessoa 1”.</td></tr>
+        <tr><td>App fechada sem rede</td><td>O SDK guarda a fila em disco. A medição confirma se sobrevive.</td><td>A fila está no Room, por isso sobrevive ao fecho e ao reinício.</td></tr>
+        <tr><td>Esforço</td><td>Já existe no plano de CM.</td><td>Uma tabela nova, um sincronizador, uma transação e um ícone no ecrã.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="duas">
+      <div>
+        <h3>Critérios</h3>
+        <div class="tw"><table class="stack">
+          <thead><tr><th>Critério</th><th>Como se mede</th><th>Unidade</th></tr></thead>
+          <tbody>
+            <tr><td>Perda de dados</td><td>Alterações que não chegam ou que são sobrescritas sem aviso</td><td>N.º em 5 repetições</td></tr>
+            <tr><td>Tempo até o outro ver</td><td>Hora de receção na Pessoa 2 menos hora de envio na Pessoa 1, no Logcat</td><td>ms (média e pior caso)</td></tr>
+            <tr><td>Clareza para o utilizador</td><td>O ecrã diz o que está por enviar?</td><td>Sim ou não, com captura</td></tr>
+            <tr><td>Esforço</td><td>Alterações nos commits de cada abordagem</td><td>Linhas e ficheiros</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Se uma hipótese mudar</h3>
+        <p>O enunciado pede que na defesa expliques como adaptavas o projeto. Três respostas preparadas:</p>
+        <ul class="estrut">
+          <li><b>Se o supermercado tivesse sempre boa rede</b><span>: a A chega, com menos código e o mesmo resultado no caso normal.</span></li>
+          <li><b>Se o que se marca valesse dinheiro</b><span> (encomendas, stock): a B passa a obrigatória e a regra de conflito muda para o servidor (Cloud Functions), onde ninguém a contorna.</span></li>
+          <li><b>Se a lista tivesse muitas pessoas ao mesmo tempo</b><span>: mede-se com 3 ou mais emuladores, e talvez “primeiro ganha” dê lugar a atribuir cada produto a uma pessoa antes de entrar na loja.</span></li>
+        </ul>
+      </div>
+    </div>
+    <h3>Cenários</h3>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Caso</th><th>Passos</th><th>Esperado em A</th><th>Esperado em B</th></tr></thead>
+      <tbody>
+        <tr><td>Normal</td><td>Os dois com rede. A Pessoa 1 marca 3 produtos.</td><td>A Pessoa 2 vê-os em menos de 1 s. 0 perdas.</td><td>Igual à A, e o visto aparece logo.</td></tr>
+        <tr><td>Falha</td><td>A Pessoa 1 em modo de avião marca 3 produtos e a app é fechada à força. Reabre e liga a rede.</td><td>As 3 chegam depois de reabrir (a confirmar). Nada indicava que estavam pendentes.</td><td>Relógio nos 3, que passam a visto ao ligar. A Pessoa 2 recebe os 3.</td></tr>
+        <tr><td>Caso-limite</td><td>Os dois sem rede marcam o mesmo produto. Ligam-se com 5 s de diferença.</td><td>Fica o último. O primeiro perde a marcação sem saber.</td><td>Fica o primeiro. O segundo recebe o aviso.</td></tr>
+        <tr><td>Recuperação</td><td>Rede EDGE e depois GPRS no emulador da Pessoa 2. A Pessoa 1 marca 1 produto.</td><td>O tempo sobe. 0 perdas.</td><td>Tempo semelhante. O relógio mostra a espera.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="medicoes" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Medições reproduzíveis</h2>
+      <p>Tudo o que vai para a nota técnica tem de se poder repetir: os mesmos comandos, os mesmos dados de teste e os ficheiros guardados em <code>medicoes/</code>.</p>
+    </div>
+    <div class="duas">
+      <div>
+        <h3>Protocolo</h3>
+        <ol class="estrut">
+          <li>Abre os dois emuladores<span>: um faz de Pessoa 1 e o outro de Pessoa 2. Entram os dois na mesma lista.</span></li>
+          <li>Escolhe a abordagem<span> no interruptor da app e instala-a nos dois.</span></li>
+          <li>Limpa o registo dos dois telemóveis<span>, faz o cenário e guarda o registo de cada um em <code>medicoes/</code>, com um nome que diga a abordagem, o cenário e a repetição.</span></li>
+          <li>Passa os números para o <code>resultados.csv</code><span>: 4 cenários × 2 abordagens × 5 repetições = 40 linhas.</span></li>
+          <li>Commit <code>TAC:</code><span> com os ficheiros dessa sessão.</span></li>
+        </ol>
+        <p class="nota">Os dois emuladores usam o relógio do PC, por isso as horas de um e de outro comparam-se diretamente. Com um telemóvel real (extra A) isso já não é verdade: aí mede-se com cronómetro ou só a ordem dos eventos.</p>
+      </div>
+      <div>
+        <h3>Resultados (preenches no fim)</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Cenário</th><th>A: perdas</th><th>A: tempo médio</th><th>B: perdas</th><th>B: tempo médio</th></tr></thead>
+          <tbody>
+            <tr><td>Normal</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Falha</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Caso-limite</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Recuperação (EDGE e GPRS)</td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="entregas" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Entregas e defesa</h2>
+      <p>O mesmo protótipo, duas avaliações diferentes. Em CM mostras a app; em TAC mostras a decisão, as medições e o que ganhaste e perdeste com a escolha.</p>
+    </div>
+    <div class="tw"><table class="stack">
+      <thead><tr><th></th><th>Computação Móvel</th><th>Tópicos Avançados (M2, 50% da nota)</th></tr></thead>
+      <tbody>
+        <tr><td>Avaliam</td><td>A app Cesto: ecrãs, Firebase, Room, lista partilhada</td><td>A decisão sobre a sincronização sem rede, a implementação da B e as medições</td></tr>
+        <tr><td>Repositório</td><td colspan="2"><code>ricardodias06/Cesto</code> (o mesmo, com <code>docs/tac/</code> e <code>medicoes/</code>)</td></tr>
+        <tr><td>Entregas</td><td>Código com tag v1.0, README e defesa</td><td>Código e README para reproduzir a demonstração, nota técnica de 2 a 3 páginas e defesa individual</td></tr>
+        <tr><td>Datas</td><td>Defesa a confirmar com o professor</td><td>Percurso principal a 17 dez, entrega a 30 dez, apresentação nas primeiras aulas de janeiro</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Grelha de TAC e o que a cobre</h3>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>Critério</th><th>Valores</th><th>O que o cobre neste plano</th></tr></thead>
+      <tbody>
+        <tr><td>Problema e âmbito</td><td>2</td><td>Questões 3 e 4 da proposta e a secção 1 da nota técnica</td></tr>
+        <tr><td>Implementação e contribuição própria</td><td>6</td><td>O registo de eventos, a abordagem B inteira e os commits <code>TAC:</code></td></tr>
+        <tr><td>Decisão e validação</td><td>5</td><td>Os 4 cenários nas duas abordagens, o <code>resultados.csv</code> e a escolha justificada</td></tr>
+        <tr><td>Documentação e reprodução</td><td>3</td><td>README com os comandos de medição e os dados de teste</td></tr>
+        <tr><td>Demonstração e defesa</td><td>4</td><td>Roteiro abaixo, vídeo de reserva e as respostas a “se uma hipótese mudar”</td></tr>
+      </tbody>
+    </table></div>
+    <div class="duas">
+      <div>
+        <h3>Estrutura da nota técnica (2 a 3 páginas)</h3>
+        <ol class="estrut">
+          <li>Problema e público<span>: quem usa, em que situação e porquê</span></li>
+          <li>A decisão<span>: as duas abordagens e os critérios</span></li>
+          <li>O que implementei<span>: separando o que é de CM do que é de TAC</span></li>
+          <li>Método<span>: emuladores, cenários, repetições e o registo de eventos</span></li>
+          <li>Resultados<span>: a tabela, com o caso normal, a falha e o caso-limite</span></li>
+          <li>Decisão<span>: o que ganho e o que perco com a escolha</span></li>
+          <li>Se uma hipótese mudar</li>
+          <li>Uso de IA<span>: uma sugestão aceite, corrigida ou descartada e como a verifiquei</span></li>
+        </ol>
+        <h3>Roteiro da defesa de TAC</h3>
+        <ol class="horario">
+          <li><span class="h">0:00</span><div><b>O problema</b><p>A lista partilhada dentro de um supermercado sem rede.</p></div></li>
+          <li><span class="h">1:00</span><div><b>Percurso normal</b><p>Dois emuladores lado a lado: criar a lista, entrar com o código, marcar.</p></div></li>
+          <li><span class="h">2:30</span><div><b>Falha</b><p>Modo de avião, marcar, fechar a app à força, reabrir e ligar a rede.</p></div></li>
+          <li><span class="h">4:00</span><div><b>Caso-limite</b><p>Os dois marcam o mesmo produto sem rede: A sobrescreve, B avisa.</p></div></li>
+          <li><span class="h">5:30</span><div><b>Resultados e decisão</b><p>A tabela das duas abordagens e porque escolheste uma.</p></div></li>
+          <li><span class="h">7:00</span><div><b>IA e hipóteses</b><p>A sugestão do Kotlin corrigida e o que mudava se a rede fosse boa.</p></div></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Matriz de testes de TAC <span class="conta" id="mtConta"></span></h3>
+        <div class="tw"><table class="stack" id="matriz">
+          <thead><tr><th>Ok</th><th>Teste</th><th>Esperado</th><th>Sem.</th></tr></thead>
+          <tbody>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt1" aria-label="Teste 1 passou"><span class="box"></span></label></td><td>Normal, abordagem A</td><td>A Pessoa 2 vê em menos de 1 s, 0 perdas</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt2" aria-label="Teste 2 passou"><span class="box"></span></label></td><td>Falha, abordagem A</td><td>As marcações chegam depois de reabrir com rede</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt3" aria-label="Teste 3 passou"><span class="box"></span></label></td><td>Caso-limite, abordagem A</td><td>Fica o último; contado como sobrescrita</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt4" aria-label="Teste 4 passou"><span class="box"></span></label></td><td>Recuperação, abordagem A (EDGE e GPRS)</td><td>Tempos no CSV</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt5" aria-label="Teste 5 passou"><span class="box"></span></label></td><td>Normal, abordagem B</td><td>Visto em menos de 1 s</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt6" aria-label="Teste 6 passou"><span class="box"></span></label></td><td>Falha, abordagem B</td><td>Relógio e depois visto; 0 perdas</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt7" aria-label="Teste 7 passou"><span class="box"></span></label></td><td>Caso-limite, abordagem B</td><td>Fica o primeiro; aviso ao segundo</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt8" aria-label="Teste 8 passou"><span class="box"></span></label></td><td>Recuperação, abordagem B (EDGE e GPRS)</td><td>Tempos no CSV</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt9" aria-label="Teste 9 passou"><span class="box"></span></label></td><td>Testes unitários da regra de conflito</td><td>Todos verdes</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt10" aria-label="Teste 10 passou"><span class="box"></span></label></td><td>README seguido do zero</td><td>A demonstração reproduz-se sem ajuda</td><td>6</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="rodape band">
+  <div class="wrap">
+    <p>Plano feito a 25 nov 2026 e revisto a 30 nov. A parte de TAC segue o enunciado do M2, com a Cesto como base. Os prazos de TAC vêm do enunciado: percurso principal a 17 dez, entrega a 30 dez e apresentações nas primeiras aulas de janeiro.</p>
+    <p>Este documento é só o plano: o que fazer, quando e porquê. Os passos técnicos de CM estão no <a href="https://claude.ai/artifact/1Uk8MnJzE2omxvABsEjmkQ" target="_blank" rel="noopener">guia de implementação</a>, o código está no repositório e o design no <a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Figma</a>.</p>
+    <p>Para pequenas mudanças, usa Configurar e “Acrescentar uma tarefa tua” em cada semana. O progresso marcado fica guardado neste browser.</p>
+  </div>
+</footer>
+
+<script>
+{
+const CESTO = 'https://claude.ai/artifact/1Uk8MnJzE2omxvABsEjmkQ';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const CHAVE = 'plano-cesto-cm-tac-v2';
+const CODIGOS = {};
+
+/* O plano. Cada semana: dias, nome, cm e tac (meta, horas, mapa, tarefas) e lig (ponto de ligação).
+   Cada tarefa: id único, t (título), d (detalhe), extra ('A' ou 'B'). */
+const SEMANAS = [
+{ id: 's1', dias: 7, nome: 'Arranque e proposta',
+  cm: { meta: 'o projeto está criado e configurado, o design está no Figma e já existe o modelo de dados com produtos de teste.', horas: 6, mapa: 'Projeto', tarefas: [
+    { id: 'cm1a', t: '<b>1.1</b> Atualizar o Android Studio e o SDK.' },
+    { id: 'cm1b', t: '<b>1.2</b> Criar o projeto Android (Kotlin e Jetpack Compose, a partir da API 24) e correr no emulador.', d: 'O projeto fica fora de pastas sincronizadas como o OneDrive: a sincronização e as pastas de build do Gradle dão erros juntas.' },
+    { id: 'cm1c', t: '<b>1.3</b> Repositório privado no GitHub e o professor de CM como colaborador.', d: 'O repositório já existe. Falta adicionar o professor.' },
+    { id: 'cm1d', t: '<b>1.4</b> Firebase: projeto, app Android, Realtime Database na Europa e login anónimo.' },
+    { id: 'cm1e', t: '<b>1.5</b> Acrescentar as bibliotecas (Firebase, Room, DataStore e Navigation) e confirmar que a app continua a compilar.', d: 'Foi preciso subir a versão do Kotlin para 2.4.21, porque a do template era incompatível com a da Firebase. Ficou no registo de IA.' },
+    { id: 'cm1f', t: 'Desenhar no Figma os 4 ecrãs e os 5 estados.', d: 'Ficheiro <a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Cesto — Ecrãs</a>, com cores, estilos de texto e componentes. A partir da semana 2 os ecrãs seguem este design.' },
+    { id: 'cm2a', t: '<b>2.1</b> Organizar o código em pacotes: dados, ecrãs e utilitários.' },
+    { id: 'cm2b', t: '<b>2.2</b> Modelo de produto, 5 produtos de teste e a formatação de preços em euros. Commit <code>CM:</code>.' } ] },
+  tac: { meta: 'a proposta do M2 está submetida e o repositório já tem o espaço de TAC.', horas: 3, mapa: 'Proposta', tarefas: [
+    { id: 'tac1a', t: 'Preencher e submeter o formulário de proposta do M2.', d: 'Área: Computação Móvel. As respostas ficaram guardadas no repositório, na pasta de TAC.' },
+    { id: 'tac1b', t: 'Confirmar com os dois professores que a Cesto serve de base às duas UCs.', d: 'Em CM avaliam a app; em TAC avaliam o estudo da sincronização sem rede. Se o professor de TAC recusar, o plano B está em <a href="#regras">Regras</a>.' },
+    { id: 'tac1c', t: 'Criar o espaço de TAC no repositório: diário de bordo e registo de IA.', d: 'Os commits começam por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>, para se ver no histórico de que UC é cada mudança e qual é a contribuição própria de TAC.' },
+    { id: 'tac1d', t: 'Primeira entrada do registo de IA: a sugestão de versões que foi corrigida.', d: 'A IA propôs versões de bibliotecas que não compilavam. A verificação foi um build: falhou, a versão do Kotlin foi corrigida e o build passou. É o tipo de exemplo que o enunciado pede.' } ] },
+  lig: 'Um só repositório e um só projeto Firebase para as duas UCs. O que é só de TAC fica na pasta de TAC e nas medições, e cada commit começa por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>.' },
+
+{ id: 's2', dias: 7, nome: 'Produtos e protocolo',
+  cm: { meta: 'mostra os produtos de teste com filtros e o detalhe de cada um, com o design do Figma, e o catálogo de 20 produtos já está na Firebase.', horas: 5, mapa: 'Produtos', tarefas: [
+    { id: 'cm2c', t: '<b>2.3</b> Ecrã de produtos com filtros por categoria e por promoções, a seguir o design do Figma.' },
+    { id: 'cm2d', t: '<b>2.4</b> Ecrã de detalhe (preço, descrição e quantidade) e a navegação entre os dois ecrãs.' },
+    { id: 'cm3a', t: '<b>3.1</b> Pôr na Firebase o catálogo de teste e as regras de acesso.', d: 'As regras só deixam ler a quem tem sessão, e ninguém pode alterar o catálogo a partir da app.' } ] },
+  tac: { meta: 'o protocolo de medição está escrito e os dois emuladores conseguem simular rede lenta e falta de rede.', horas: 3, mapa: 'Protocolo', tarefas: [
+    { id: 'tac2a', t: 'Escrever o protocolo de medição.', d: 'As duas abordagens, os critérios, os 4 cenários e o número de repetições (5 por cenário e por abordagem), como em <a href="#decisao">A decisão</a>.' },
+    { id: 'tac2b', t: 'Criar o segundo emulador e experimentar as falhas simuladas.', d: 'Rede lenta (EDGE e GPRS), modo de avião e fechar a app à força, comandados a partir do PC. Ainda não há lista para medir: só se confirma que cada falha se consegue reproduzir.' },
+    { id: 'tac2c', t: 'Nota técnica: secções 1 e 2 (problema e decisão).', d: 'Meia página cada. A estrutura está em <a href="#entregas">Entregas e defesa</a>.' } ] },
+  lig: 'Com o catálogo na Firebase, a app passa a depender da rede. É isso que TAC vai estudar.' },
+
+{ id: 's3', dias: 7, nome: 'Firebase e entrada',
+  cm: { meta: 'os 20 produtos vêm da Firebase, pela ordem certa, e a app abre na entrada: cria-se uma lista ou entra-se numa com o código.', horas: 7, mapa: 'Firebase', tarefas: [
+    { id: 'cm3b', t: '<b>3.2</b> Ligar a app à Firebase, com login anónimo.' },
+    { id: 'cm3x', t: 'Ordenar os produtos com as regras do português.', d: 'A ordenação simples compara letra a letra e põe “Água Mineral” depois de “Sumo de Laranja”. Corrige-se com a ordenação própria da língua portuguesa.' },
+    { id: 'cm3c', t: '<b>3.3</b> Ecrãs a ler os dados da Firebase.', d: 'Teste: mudar um preço na consola da Firebase e ver a app atualizar sozinha.' },
+    { id: 'cm4a', t: '<b>4.1</b> Guardar no telemóvel o nome e o código da lista (DataStore) e criar as listas na Firebase.' },
+    { id: 'cm4b', t: '<b>4.2</b> Ecrã de entrada: criar uma lista ou entrar com o código. Testar com 2 emuladores.' } ] },
+  tac: { meta: 'a app regista os eventos de sincronização com a hora, e o método de medição já foi testado uma vez.', horas: 3, mapa: 'Registo', tarefas: [
+    { id: 'tac3a', t: 'Acrescentar à app um registo de eventos com a hora em milissegundos.', d: 'Só escreve no registo do sistema (Logcat): quem usa a app não vê nada de diferente. Os dois emuladores usam o relógio do PC, por isso os tempos de um e de outro comparam-se.' },
+    { id: 'tac3b', t: 'Primeiro teste do método: criar a lista num emulador e entrar no outro.', d: 'Mede-se o tempo entre os dois eventos. Serve para validar o método antes de a lista partilhada existir.' },
+    { id: 'tac3c', t: 'Preparar a folha de resultados.', d: 'Uma linha por repetição: cenário, abordagem, tempos, perdas e notas.' } ] },
+  lig: 'O registo de eventos entra na app de CM, mas não muda nada do que o utilizador vê.' },
+
+{ id: 's4', dias: 7, nome: 'Lista partilhada e percurso', troca: true,
+  cm: { meta: 'a lista partilhada funciona em tempo real e sem internet, com o design do Figma, até 16 dez.', horas: 7, mapa: 'Lista', tarefas: [
+    { id: 'cm5a', t: '<b>5.1</b> Base de dados local (Room) para a cópia da lista no telemóvel.' },
+    { id: 'cm5b', t: '<b>5.2</b> Sincronização entre a Firebase e a cópia local.' },
+    { id: 'cm5c', t: '<b>5.3</b> Ecrã da lista partilhada e barra de navegação. Testar com 2 emuladores e modo de avião, até 16 dez.', d: 'É a semana mais importante das duas UCs: sem a lista partilhada não há percurso principal de TAC a 17 dez.' } ] },
+  tac: { meta: 'o percurso principal foi mostrado a 17 dez e a abordagem A está medida nos 4 cenários.', horas: 4, mapa: 'Medir A', tarefas: [
+    { id: 'tac4a', t: 'Registar os eventos “enviado” e “recebido” em cada alteração da lista.' },
+    { id: 'tac4b', t: 'Mostrar o percurso principal ao professor (17 dez).', d: 'Com a abordagem A: criar a lista, entrar com o código no segundo emulador, adicionar produtos, marcar sem rede, voltar a ligar e ver a marcação chegar ao outro.' },
+    { id: 'tac4c', t: 'Medir a abordagem A nos 4 cenários, com 5 repetições cada.', d: 'Normal, falha, caso-limite e recuperação, como em <a href="#decisao">A decisão</a>. Os registos de cada repetição e a folha de resultados ficam no repositório.' } ] },
+  lig: 'É aqui que as duas UCs se cruzam: a lista partilhada de CM é o percurso principal de TAC, mostrado a <b>17 de dezembro</b>.' },
+
+{ id: 's5', dias: 7, nome: 'Abordagem B', troca: true,
+  cm: { meta: 'os testes unitários passam e os testes manuais estão feitos.', horas: 3, mapa: 'Testes', tarefas: [
+    { id: 'cm6a', t: '<b>6.1</b> Testes unitários: total da lista, código da lista e formatação do preço.' },
+    { id: 'cm6b', t: '<b>6.2</b> Testes manuais: sem internet, códigos errados, duas pessoas a marcar ao mesmo tempo e rodar o ecrã.', d: 'Duas pessoas a marcar o mesmo produto é também o caso-limite de TAC.' } ] },
+  tac: { meta: 'a abordagem B funciona, tem testes e está medida nos mesmos 4 cenários.', horas: 7, mapa: 'Fila B', tarefas: [
+    { id: 'tac5a', t: 'Fila de alterações no telemóvel (Room), com um estado em cada alteração: pendente, confirmada ou recusada.' },
+    { id: 'tac5b', t: 'Enviar a fila por ordem quando a app deteta que a rede voltou, e só marcar como confirmada quando o servidor responde.' },
+    { id: 'tac5c', t: 'Regra de conflito: quem chega primeiro ao servidor fica com o produto, e o outro recebe um aviso.', d: 'Usa uma transação na Firebase: a marcação só é aceite se ninguém a tiver feito antes.' },
+    { id: 'tac5d', t: 'Mostrar em cada item se está pendente ou sincronizado, e um interruptor para escolher A ou B.', d: 'O interruptor permite medir as duas abordagens com a mesma app.' },
+    { id: 'tac5e', t: 'Testes unitários da regra de conflito.', d: 'O mesmo produto, duas marcações, por ordens diferentes.' },
+    { id: 'tac5f', t: 'Medir a abordagem B nos mesmos 4 cenários, com 5 repetições cada.' },
+    { id: 'tac5g', extra: 'A', t: 'Repetir o cenário de falha com um telemóvel real e um emulador.', d: 'Mostra que o resultado não depende do emulador.' } ] },
+  lig: 'A abordagem B muda a app de CM: a lista passa a mostrar o que está por enviar. A CM continua a funcionar com a abordagem A.' },
+
+{ id: 's6', dias: 3, nome: 'Decisão e entrega', troca: true,
+  cm: { meta: 'testada, com README e a versão 1.0 marcada: pronta para a defesa.', horas: 3, mapa: 'Pronta', tarefas: [
+    { id: 'cm6c', t: '<b>6.3</b> Ícone da app e teste num telemóvel real (opcional).' },
+    { id: 'cm7a', t: 'README: o que faz a app, como a correr e capturas de ecrã.' },
+    { id: 'cm7b', t: 'Build limpo, commit final e marcar a versão 1.0.' } ] },
+  tac: { meta: 'a decisão está tomada, a nota técnica e o README estão feitos e o M2 está entregue (30 dez).', horas: 7, mapa: 'Entrega', tarefas: [
+    { id: 'tac6a', t: 'Comparar A e B com os resultados e decidir.', d: 'Médias e piores casos por cenário. A decisão diz o que se ganha e o que se perde, como pede o enunciado.' },
+    { id: 'tac6b', t: 'Nota técnica: resultados, decisão, “se uma hipótese mudar” e uso de IA.', d: '2 a 3 páginas no total, com a estrutura de <a href="#entregas">Entregas e defesa</a>.' },
+    { id: 'tac6c', t: 'README de reprodução.', d: 'Como montar os dois emuladores, carregar os dados de teste, escolher a abordagem, correr os cenários e onde ficam os resultados.' },
+    { id: 'tac6d', extra: 'B', t: 'Vídeo de 2 a 3 minutos do percurso, como reserva para a defesa.' },
+    { id: 'tac6e', t: 'Marcar a versão entregue e submeter no Moodle (30 dez).' } ] },
+  lig: 'A 30 de dezembro o M2 fica entregue e a CM fica pronta.' },
+
+{ id: 'sf', rotulo: 'Folga', dias: 7, nome: 'Folga até à defesa e à apresentação', folga: true,
+  cm: { meta: 'defesa ensaiada e sem surpresas no dia.', horas: 2, mapa: 'Ensaio', tarefas: [
+    { id: 'cm7c', t: 'Ensaiar a defesa: como os produtos chegam ao ecrã e o que acontece quando a Pessoa 1 marca o leite.' },
+    { id: 'cm7d', t: 'Levar um telemóvel real e um emulador para mostrar a lista partilhada lado a lado.' },
+    { id: 'cm8a', t: 'Na véspera, confirmar que a app compila e corre num emulador limpo.' } ] },
+  tac: { meta: 'a apresentação está ensaiada e as perguntas difíceis têm resposta.', horas: 2, mapa: 'Defesa', tarefas: [
+    { id: 'tac7a', t: 'Ensaiar a defesa com o roteiro e cronometrar.' },
+    { id: 'tac7b', t: 'Preparar a resposta a “e se uma hipótese mudasse?”.', d: 'Três respostas prontas em <a href="#decisao">A decisão</a>.' },
+    { id: 'tac7c', t: 'Confirmar o horário da apresentação (primeiras aulas de janeiro).' } ] },
+  lig: 'A folga serve para ensaiar e corrigir. As apresentações de TAC são nas primeiras aulas de janeiro, em horários a confirmar.' }
+];
+
+const BASE = { cfg: { inicio: '2026-11-23', defesaCM: '', percursoTAC: '2026-12-17', entregaTAC: '2026-12-30', extraA: false, extraB: true, filtro: 'ambas', esconder: false },
+  feito: { cm1a: true, cm1b: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, tac1a: true, tac1c: true, tac1d: true }, notas: {}, extra: {} };
+const clone = o => JSON.parse(JSON.stringify(o));
+function juntar(r) {
+  const s = clone(BASE);
+  if (r && typeof r === 'object') {
+    if (r.cfg && typeof r.cfg === 'object') Object.assign(s.cfg, r.cfg);
+    for (const k of ['feito', 'notas', 'extra']) if (r[k] && typeof r[k] === 'object') s[k] = r[k];
+  }
+  return s;
+}
+function carregar() { try { return juntar(JSON.parse(localStorage.getItem(CHAVE) || 'null')); } catch (e) { return juntar(null); } }
+let st = carregar();
+function guardar() { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dataDe(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+const soma = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = d => d.getDate() + ' ' + MESES[d.getMonth()];
+const intervalo = (a, b) => a.getMonth() === b.getMonth() ? a.getDate() + '–' + fmt(b) : fmt(a) + '–' + fmt(b);
+function hoje() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+
+function calendario() {
+  let d = dataDe(st.cfg.inicio) || dataDe(BASE.cfg.inicio);
+  return SEMANAS.map(w => {
+    const ini = d;
+    let fim = soma(d, w.dias - 1);
+    if (w.folga) for (const p of [dataDe(st.cfg.defesaCM), dataDe(st.cfg.entregaTAC)]) if (p && p > fim) fim = p;
+    d = soma(fim, 1);
+    return Object.assign({}, w, { ini, fim });
+  });
+}
+function visiveis() { return calendario(); }
+const rot = w => w.rotulo || w.id.toUpperCase();
+function tarefas(w, uc) {
+  const base = (w[uc].tarefas || []).filter(t => !t.extra || st.cfg['extra' + t.extra]);
+  const meus = (st.extra[w.id + '-' + uc] || []).map(t => Object.assign({ meu: true }, t));
+  return base.concat(meus);
+}
+function contagem(w, uc) { const ts = tarefas(w, uc); return [ts.filter(t => st.feito[t.id]).length, ts.length]; }
+const semana = id => SEMANAS.find(w => w.id === id);
+
+function htmlCodigo(id) {
+  const el = $(id);
+  if (!el) return '';
+  const txt = el.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+  return `<details class="cod" id="cod-${id.slice(2)}"><summary>Código: ${esc(CODIGOS[id] || id)}</summary><div class="cbox"><div class="cbar"><span>${esc(CODIGOS[id] || '')}</span><button type="button" class="copiar" data-c="${id}">Copiar</button></div><pre><code>${esc(txt)}</code></pre></div></details>`;
+}
+function htmlTarefa(t, k) {
+  const f = !!st.feito[t.id];
+  const titulo = t.meu ? esc(t.t) : t.t;
+  const ex = t.extra ? ` <span class="ex">Extra ${t.extra}</span>` : '';
+  const codes = [].concat(t.code || []).map(htmlCodigo).join('');
+  return `<li class="task${f ? ' feito' : ''}" data-li="${esc(t.id)}"><label class="chk"><input type="checkbox" data-id="${esc(t.id)}"${f ? ' checked' : ''}><span class="box" aria-hidden="true"></span><span class="tt">${titulo}${ex}</span></label>${t.d ? `<p class="det">${t.d}</p>` : ''}${codes}${t.meu ? `<button type="button" class="rm" data-rm="${esc(t.id)}" data-k="${k}">Remover</button>` : ''}</li>`;
+}
+function htmlColuna(w, uc) {
+  const lado = w[uc], k = w.id + '-' + uc, nome = uc === 'cm' ? 'CM' : 'TAC';
+  const [a, b] = contagem(w, uc);
+  const ref = uc === 'cm' ? `<a class="ref" href="${CESTO}" target="_blank" rel="noopener">Guia de implementação</a>` : '';
+  return `<div class="col col-${uc}"><div class="colcab"><span class="chip ${uc}">${nome}</span><span class="prog" data-p="${k}">${a} de ${b} feitas</span>${ref}</div><p class="meta"><b>No fim da semana,</b> ${lado.meta}</p><ul class="tasks">${tarefas(w, uc).map(t => htmlTarefa(t, k)).join('')}</ul><form class="add" data-k="${k}"><input type="text" id="add-${k}" placeholder="Acrescentar uma tarefa tua" aria-label="Nova tarefa de ${nome}, ${rot(w)}" maxlength="200"><button type="submit" class="btn">Acrescentar</button></form></div>`;
+}
+const ICONE_LIG = '<svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="5" fill="var(--cm)"/><circle cx="24" cy="10" r="5" fill="var(--tac)"/></svg>';
+
+function renderSemanas() {
+  const abertos = [...document.querySelectorAll('#lista details[open]')].map(d => d.id);
+  const cal = visiveis(), h = hoje();
+  $('lista').innerHTML = cal.map(w => {
+    const atual = h >= w.ini && h <= w.fim;
+    const hrs = (w.cm.horas || 0) + (w.tac.horas || 0);
+    const partes = (w.cm.horas ? `CM ${w.cm.horas} h · ` : '') + `TAC ${w.tac.horas} h`;
+    return `<article class="sem${atual ? ' atual' : ''}" id="w-${w.id}"><header class="semcab"><div class="num">${rot(w)}</div><div class="semtx"><div class="datas">${intervalo(w.ini, w.fim)}${w.folga ? '' : w.dias < 7 ? ` · ${w.dias} dias` : ''}</div><h3>${w.nome}</h3><div class="hrs">Cerca de ${hrs} h: ${partes}</div>${atual ? '<span class="agora">Esta semana</span>' : ''}</div></header><div class="corpo"><div class="cols">${htmlColuna(w, 'cm')}${htmlColuna(w, 'tac')}</div>${w.lig ? `<p class="lig">${ICONE_LIG}<span>${w.lig}</span></p>` : ''}<details class="notas" id="nd-${w.id}"${st.notas[w.id] ? ' open' : ''}><summary>Notas da semana</summary><textarea id="nota-${w.id}" data-n="${w.id}" rows="3" aria-label="Notas: ${rot(w)}" placeholder="O que falhou, o que perguntar ao professor...">${esc(st.notas[w.id] || '')}</textarea></details></div></article>`;
+  }).join('');
+  for (const id of abertos) { const d = $(id); if (d) d.open = true; }
+}
+
+function totais() {
+  const r = { cm: [0, 0], tac: [0, 0] };
+  for (const w of visiveis()) for (const uc of ['cm', 'tac']) { const [a, b] = contagem(w, uc); r[uc][0] += a; r[uc][1] += b; }
+  return r;
+}
+function faltam(d) { const n = Math.round((d - hoje()) / 864e5); return n > 1 ? `faltam ${n} dias` : n === 1 ? 'amanhã' : n === 0 ? 'hoje' : 'já passou'; }
+function renderTopo() {
+  const cal = visiveis(), h = hoje(), t = totais();
+  const at = cal.find(w => h >= w.ini && h <= w.fim);
+  const antes = h < cal[0].ini;
+  const dCM = dataDe(st.cfg.defesaCM), dT = dataDe(st.cfg.entregaTAC), dP = dataDe(st.cfg.percursoTAC);
+  const pct = x => x[1] ? Math.round(x[0] / x[1] * 100) : 0;
+  $('figs').innerHTML =
+    `<div class="f"><dt>Semana atual</dt><dd class="big">${at ? rot(at) : antes ? 'S1' : 'Fim'}</dd><dd>${at ? intervalo(at.ini, at.fim) : antes ? 'Começa a ' + fmt(cal[0].ini) : 'Plano terminado'}</dd></div>` +
+    `<div class="f"><dt>Computação Móvel</dt><dd class="big">${pct(t.cm)}%</dd><dd>${t.cm[0]} de ${t.cm[1]} tarefas</dd><dd class="bar"><span class="bcm" style="width:${pct(t.cm)}%"></span></dd></div>` +
+    `<div class="f"><dt>Tópicos Avançados</dt><dd class="big">${pct(t.tac)}%</dd><dd>${t.tac[0]} de ${t.tac[1]} tarefas</dd><dd class="bar"><span class="btac" style="width:${pct(t.tac)}%"></span></dd></div>` +
+    `<div class="f"><dt>Datas</dt><dd>Defesa de CM: <b>${dCM ? fmt(dCM) : 'por definir'}</b>${dCM ? ` <span class="fx">${faltam(dCM)}</span>` : ''}</dd><dd>Percurso de TAC: <b>${dP ? fmt(dP) : 'por definir'}</b>${dP ? ` <span class="fx">${faltam(dP)}</span>` : ''}</dd><dd>Entrega de TAC: <b>${dT ? fmt(dT) : 'por definir'}</b>${dT ? ` <span class="fx">${faltam(dT)}</span>` : ''}</dd><dd><a href="#configurar" data-cfg>Mudar as datas</a></dd></div>`;
+  $('fimTxt').textContent = fmt(cal.filter(w => !w.folga).slice(-1)[0].fim);
+  desenharMapa();
+}
+
+function desenharMapa() {
+  const s = $('mapaSvg');
+  const W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const cal = visiveis();
+  const t0 = +cal[0].ini, t1 = +soma(cal[cal.length - 1].fim, 1);
+  const curto = W < 560;
+  const L = curto ? 48 : 74, R = 22;
+  const X = v => L + (v - t0) / (t1 - t0) * (W - L - R);
+  const xm = w => (X(+w.ini) + X(+soma(w.fim, 1))) / 2;
+  const yC = curto ? 80 : 98, yT = curto ? 150 : 182;
+  const passo = (W - L - R) / ((t1 - t0) / (7 * 864e5));
+  const comRot = passo >= 88, datas = passo >= 62;
+  let o = '';
+  cal.forEach((w, i) => {
+    const x0 = X(+w.ini);
+    if (i) o += `<line class="div" x1="${x0}" y1="8" x2="${x0}" y2="${H - 30}"/>`;
+    o += `<text class="wl" x="${xm(w)}" y="22" text-anchor="middle">${rot(w)}</text>`;
+    if (datas) o += `<text class="wd" x="${xm(w)}" y="40" text-anchor="middle">${fmt(w.ini)}</text>`;
+  });
+  const h = +hoje();
+  if (h >= t0 && h < t1) { const x = X(h + 432e5); o += `<line class="hoje" x1="${x}" y1="50" x2="${x}" y2="${H - 28}"/><text class="hj" x="${x}" y="${H - 10}" text-anchor="middle">hoje</text>`; }
+  o += `<line class="lcm" x1="${L - 4}" y1="${yC}" x2="${W - R}" y2="${yC}"/>`;
+  o += `<line class="ltac" x1="${L - 4}" y1="${yT}" x2="${W - R}" y2="${yT}"/>`;
+  o += `<text class="ml" x="${L - 16}" y="${yC + 5}" text-anchor="end">CM</text><text class="ml" x="${L - 16}" y="${yT + 5}" text-anchor="end">TAC</text>`;
+  cal.forEach(w => { if (w.troca) { const x = xm(w); o += `<rect class="troca" x="${x - 12}" y="${yC - 13}" width="24" height="${yT - yC + 26}" rx="12"/>`; } });
+  cal.forEach(w => {
+    const x = xm(w);
+    for (const uc of ['cm', 'tac']) {
+      const y = uc === 'cm' ? yC : yT;
+      const [a, b] = contagem(w, uc);
+      const cheio = b > 0 && a === b, parte = a > 0 && !cheio;
+      o += `<g class="st" data-w="${w.id}" tabindex="0" role="link" aria-label="${rot(w)}, ${uc === 'cm' ? 'CM' : 'TAC'}: ${a} de ${b} tarefas"><circle class="hit" cx="${x}" cy="${y}" r="18"/><circle class="p ${uc}${cheio ? ' cheio' : ''}" cx="${x}" cy="${y}" r="${curto ? 6.5 : 8.5}"/>${parte ? `<circle class="meio ${uc}" cx="${x}" cy="${y}" r="3.5"/>` : ''}</g>`;
+      if (comRot && w[uc].mapa) o += `<text class="lb" x="${x}" y="${uc === 'cm' ? y - 19 : y + 31}" text-anchor="middle">${w[uc].mapa}</text>`;
+    }
+  });
+  const marca = (d, y, txt) => {
+    if (!d || +d < t0 || +d >= t1) return;
+    const x = X(+d + 432e5);
+    o += `<path class="prazo" d="M${x} ${y - 10} l9 10 l-9 10 l-9 -10 z"><title>${txt}</title></path>`;
+  };
+  marca(dataDe(st.cfg.defesaCM), yC, 'Defesa');
+  marca(dataDe(st.cfg.percursoTAC), yT, 'Percurso principal');
+  marca(dataDe(st.cfg.entregaTAC), yT, 'Entrega');
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  s.innerHTML = o;
+}
+
+function atualizarProg() {
+  document.querySelectorAll('[data-p]').forEach(el => {
+    const [id, uc] = el.dataset.p.split('-');
+    const w = semana(id);
+    if (w) { const [a, b] = contagem(w, uc); el.textContent = `${a} de ${b} feitas`; }
+  });
+}
+function atualizarMatriz() {
+  const caixas = [...document.querySelectorAll('#matriz input[data-id]')];
+  let n = 0;
+  for (const c of caixas) { const f = !!st.feito[c.dataset.id]; c.checked = f; c.closest('tr').classList.toggle('feito', f); if (f) n++; }
+  $('mtConta').textContent = `(${n} de ${caixas.length})`;
+}
+function lerCfg() {
+  $('cInicio').value = st.cfg.inicio || '';
+  $('cDefesa').value = st.cfg.defesaCM || '';
+  $('cPercurso').value = st.cfg.percursoTAC || '';
+  $('cEntrega').value = st.cfg.entregaTAC || '';
+  $('cExtraA').checked = !!st.cfg.extraA;
+  $('cExtraB').checked = !!st.cfg.extraB;
+  $('esconder').checked = !!st.cfg.esconder;
+  document.body.dataset.filtro = st.cfg.filtro || 'ambas';
+  document.body.classList.toggle('esconder', !!st.cfg.esconder);
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (st.cfg.filtro || 'ambas'))));
+}
+function tudo() { lerCfg(); renderSemanas(); renderTopo(); atualizarMatriz(); }
+function irPara(id) { const el = $('w-' + id); if (el) el.scrollIntoView({ behavior: calma ? 'auto' : 'smooth', block: 'start' }); }
+function abrirEIr(id) { const d = $(id); if (!d) return; d.open = true; d.scrollIntoView({ behavior: calma ? 'auto' : 'smooth', block: 'start' }); }
+function msg(t) { $('bkMsg').textContent = t; }
+
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('input[type=checkbox][data-id]')) {
+    const id = t.dataset.id;
+    if (t.checked) st.feito[id] = true; else delete st.feito[id];
+    guardar();
+    document.querySelectorAll('[data-li]').forEach(li => { if (li.dataset.li === id) li.classList.toggle('feito', t.checked); });
+    atualizarProg(); renderTopo(); atualizarMatriz();
+    return;
+  }
+  const campos = { cInicio: 'inicio', cDefesa: 'defesaCM', cPercurso: 'percursoTAC', cEntrega: 'entregaTAC' };
+  if (campos[t.id]) {
+    if (t.id === 'cInicio' && !dataDe(t.value)) { t.value = st.cfg.inicio; return; }
+    st.cfg[campos[t.id]] = t.value; guardar(); tudo(); return;
+  }
+  if (t.id === 'cExtraA' || t.id === 'cExtraB') { st.cfg[t.id === 'cExtraA' ? 'extraA' : 'extraB'] = t.checked; guardar(); tudo(); return; }
+  if (t.id === 'esconder') { st.cfg.esconder = t.checked; guardar(); lerCfg(); }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('textarea[data-n]')) { const v = t.value; if (v.trim()) st.notas[t.dataset.n] = v; else delete st.notas[t.dataset.n]; guardar(); }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form.add');
+  if (!f) return;
+  e.preventDefault();
+  const inp = f.querySelector('input');
+  const v = inp.value.trim();
+  if (!v) return;
+  const k = f.dataset.k;
+  (st.extra[k] = st.extra[k] || []).push({ id: 'm' + Date.now().toString(36), t: v.slice(0, 200) });
+  guardar(); renderSemanas(); renderTopo();
+  const novo = $('add-' + k); if (novo) novo.focus();
+});
+
+let reporArmado = 0;
+document.addEventListener('click', e => {
+  const t = e.target;
+  const seg = t.closest('.seg button');
+  if (seg) { st.cfg.filtro = seg.dataset.f; guardar(); lerCfg(); return; }
+  const cfg = t.closest('[data-cfg]');
+  if (cfg) { e.preventDefault(); abrirEIr('configurar'); return; }
+  const ab = t.closest('[data-abrir]');
+  if (ab) { e.preventDefault(); abrirEIr(ab.dataset.abrir); return; }
+  const rm = t.closest('[data-rm]');
+  if (rm) {
+    const k = rm.dataset.k, id = rm.dataset.rm;
+    st.extra[k] = (st.extra[k] || []).filter(x => x.id !== id);
+    if (!st.extra[k].length) delete st.extra[k];
+    delete st.feito[id];
+    guardar(); renderSemanas(); renderTopo();
+    return;
+  }
+  const cp = t.closest('.copiar');
+  if (cp) {
+    const fonte = $(cp.dataset.c);
+    const txt = fonte ? fonte.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '') + '\n' : '';
+    const selecionar = () => { const pre = cp.closest('.cbox').querySelector('pre'); const r = document.createRange(); r.selectNodeContents(pre); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = 'Selecionado: Ctrl+C'; };
+    try { navigator.clipboard.writeText(txt).then(() => { cp.textContent = 'Copiado'; setTimeout(() => { cp.textContent = 'Copiar'; }, 1600); }, selecionar); } catch (err) { selecionar(); }
+    return;
+  }
+  if (t.closest('#irAtual')) {
+    const h = hoje(); const cal = visiveis();
+    const at = cal.find(w => h >= w.ini && h <= w.fim) || (h < cal[0].ini ? cal[0] : cal[cal.length - 1]);
+    irPara(at.id); return;
+  }
+  if (t.closest('#bkCopiar')) {
+    const txt = JSON.stringify(st);
+    $('bkTxt').value = txt;
+    try { navigator.clipboard.writeText(txt).then(() => msg('Copiado. Cola-o no outro browser, em Importar.'), () => { $('bkTxt').select(); msg('Texto selecionado: usa Ctrl+C.'); }); } catch (err) { $('bkTxt').select(); msg('Texto selecionado: usa Ctrl+C.'); }
+    return;
+  }
+  if (t.closest('#bkImportar')) {
+    try {
+      const r = JSON.parse($('bkTxt').value);
+      if (!r || typeof r !== 'object' || !r.cfg) throw new Error('formato');
+      st = juntar(r); guardar(); tudo(); msg('Importado.');
+    } catch (err) { msg('Esse texto não é um progresso válido.'); }
+    return;
+  }
+  const rp = t.closest('#bkRepor');
+  if (rp) {
+    if (Date.now() - reporArmado < 5000) {
+      st = clone(BASE); guardar(); tudo(); reporArmado = 0; rp.textContent = 'Repor tudo'; msg('Tudo reposto.');
+    } else {
+      reporArmado = Date.now(); rp.textContent = 'Carrega outra vez para confirmar';
+      setTimeout(() => { if (Date.now() - reporArmado >= 5000) rp.textContent = 'Repor tudo'; }, 5100);
+    }
+  }
+});
+
+const svgMapa = $('mapaSvg');
+svgMapa.addEventListener('click', e => { const g = e.target.closest('[data-w]'); if (g) irPara(g.dataset.w); });
+svgMapa.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const g = e.target.closest('[data-w]'); if (g) { e.preventDefault(); irPara(g.dataset.w); } });
+const obsMapa = new ResizeObserver(() => desenharMapa());
+obsMapa.observe(svgMapa);
+
+tudo();
+}
+</script>
+</body>
+</html>
