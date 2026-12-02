@@ -297,7 +297,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
         <p>Para as duas avaliações não se misturarem, a proposta de TAC diz claramente que a base é o projeto de CM, cada commit indica a UC (<code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>) e o material de TAC fica numa pasta própria do repositório.</p>
       </div>
     </div>
-    <h3>Estado a 30 de novembro</h3>
+    <h3>Estado a 2 de dezembro</h3>
     <div class="tw"><table class="stack">
       <thead><tr><th>O quê</th><th>Estado</th><th>Evidência</th></tr></thead>
       <tbody>
@@ -305,10 +305,11 @@ tr.feito td:not(:first-child){color:var(--mut)}
         <tr><td>Firebase: Realtime Database e login anónimo</td><td class="s">Feito</td><td>Consola da Firebase</td></tr>
         <tr><td>Design dos 4 ecrãs e dos 5 estados</td><td class="s">Feito</td><td><a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Figma</a></td></tr>
         <tr><td>Modelo de produto e dados de teste</td><td class="s">Feito</td><td>Commit <code>CM: Modelo Produto e dados de teste</code></td></tr>
+        <tr><td>Ecrã de entrada, só o aspeto (adiantado da semana 3; a ligação à Firebase vem depois)</td><td class="s">Feito</td><td>Commit <code>CM: implementação do ecrã de entrada</code></td></tr>
         <tr><td>Proposta do M2</td><td class="s">Submetida</td><td>Moodle e pasta de TAC no repositório</td></tr>
         <tr><td>Diário de bordo e registo de IA</td><td class="s">Iniciados</td><td>Commit <code>TAC: diário e registo de IA</code></td></tr>
         <tr><td>Professor de CM no repositório e confirmação das duas UCs</td><td>Por fazer</td><td></td></tr>
-        <tr><td>Semana 2: ecrãs de produtos e detalhe, protocolo de medição</td><td>A começar</td><td></td></tr>
+        <tr><td>Semana 2: tema com as cores do Figma, ecrãs de produtos e detalhe, protocolo de medição</td><td>Em curso</td><td></td></tr>
       </tbody>
     </table></div>
   </div>
@@ -623,13 +624,15 @@ const SEMANAS = [
 
 { id: 's2', dias: 7, nome: 'Produtos e protocolo',
   cm: { meta: 'mostra os produtos de teste com filtros e o detalhe de cada um, com o design do Figma, e o catálogo de 20 produtos já está na Firebase.', horas: 5, mapa: 'Produtos', tarefas: [
+    { id: 'cm2e', t: 'Tema da app com as cores do Figma.', d: 'As cores do design passam a estar num só sítio (o tema), para todos os ecrãs ficarem iguais ao Figma e não aparecerem as cores do papel de parede do telemóvel.' },
     { id: 'cm2c', t: '<b>2.3</b> Ecrã de produtos com filtros por categoria e por promoções, a seguir o design do Figma.' },
     { id: 'cm2d', t: '<b>2.4</b> Ecrã de detalhe (preço, descrição e quantidade) e a navegação entre os dois ecrãs.' },
     { id: 'cm3a', t: '<b>3.1</b> Pôr na Firebase o catálogo de teste e as regras de acesso.', d: 'As regras só deixam ler a quem tem sessão, e ninguém pode alterar o catálogo a partir da app.' } ] },
   tac: { meta: 'o protocolo de medição está escrito e os dois emuladores conseguem simular rede lenta e falta de rede.', horas: 3, mapa: 'Protocolo', tarefas: [
     { id: 'tac2a', t: 'Escrever o protocolo de medição.', d: 'As duas abordagens, os critérios, os 4 cenários e o número de repetições (5 por cenário e por abordagem), como em <a href="#decisao">A decisão</a>.' },
     { id: 'tac2b', t: 'Criar o segundo emulador e experimentar as falhas simuladas.', d: 'Rede lenta (EDGE e GPRS), modo de avião e fechar a app à força, comandados a partir do PC. Ainda não há lista para medir: só se confirma que cada falha se consegue reproduzir.' },
-    { id: 'tac2c', t: 'Nota técnica: secções 1 e 2 (problema e decisão).', d: 'Meia página cada. A estrutura está em <a href="#entregas">Entregas e defesa</a>.' } ] },
+    { id: 'tac2c', t: 'Nota técnica: secções 1 e 2 (problema e decisão).', d: 'Meia página cada. A estrutura está em <a href="#entregas">Entregas e defesa</a>.' },
+    { id: 'tac2d', t: 'Registo de IA: o ecrã de entrada gerado pela IA do Figma e ajustado com o Gemini.', d: 'O que cada ferramenta fez, o que foi aceite ou mudado e como foi verificado (compilar e correr no emulador).' } ] },
   lig: 'Com o catálogo na Firebase, a app passa a depender da rede. É isso que TAC vai estudar.' },
 
 { id: 's3', dias: 7, nome: 'Firebase e entrada',
@@ -638,7 +641,7 @@ const SEMANAS = [
     { id: 'cm3x', t: 'Ordenar os produtos com as regras do português.', d: 'A ordenação simples compara letra a letra e põe “Água Mineral” depois de “Sumo de Laranja”. Corrige-se com a ordenação própria da língua portuguesa.' },
     { id: 'cm3c', t: '<b>3.3</b> Ecrãs a ler os dados da Firebase.', d: 'Teste: mudar um preço na consola da Firebase e ver a app atualizar sozinha.' },
     { id: 'cm4a', t: '<b>4.1</b> Guardar no telemóvel o nome e o código da lista (DataStore) e criar as listas na Firebase.' },
-    { id: 'cm4b', t: '<b>4.2</b> Ecrã de entrada: criar uma lista ou entrar com o código. Testar com 2 emuladores.' } ] },
+    { id: 'cm4b', t: '<b>4.2</b> Ecrã de entrada: criar uma lista ou entrar com o código. Testar com 2 emuladores.', d: 'O aspeto do ecrã já está feito (adiantado a 2 dez). Nesta semana liga-se à Firebase e ao DataStore.' } ] },
   tac: { meta: 'a app regista os eventos de sincronização com a hora, e o método de medição já foi testado uma vez.', horas: 3, mapa: 'Registo', tarefas: [
     { id: 'tac3a', t: 'Acrescentar à app um registo de eventos com a hora em milissegundos.', d: 'Só escreve no registo do sistema (Logcat): quem usa a app não vê nada de diferente. Os dois emuladores usam o relógio do PC, por isso os tempos de um e de outro comparam-se.' },
     { id: 'tac3b', t: 'Primeiro teste do método: criar a lista num emulador e entrar no outro.', d: 'Mede-se o tempo entre os dois eventos. Serve para validar o método antes de a lista partilhada existir.' },

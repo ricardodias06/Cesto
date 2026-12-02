@@ -5,12 +5,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 
+enum class CampoEntrada { NOME, CODIGO }
+
 data class EntradaEstado(
     val aVerificar: Boolean = false,
-    val nome: String = "Pessoa 1",
+    val nome: String = "",
     val codigo: String = "",
     val aTrabalhar: Boolean = false,
     val erro: String? = null,
+    val campoComErro: CampoEntrada? = null,
     val pronto: Boolean = false,
 )
 
@@ -20,30 +23,36 @@ class EntradaViewModel : ViewModel() {
         private set
 
     fun mudarNome(novo: String) {
-        estado = estado.copy(nome = novo.take(20), erro = null)
+        estado = estado.copy(nome = novo.take(20), erro = null, campoComErro = null)
     }
 
     fun mudarCodigo(novo: String) {
-        estado = estado.copy(codigo = novo.trim().uppercase().take(6), erro = null)
+        estado = estado.copy(codigo = novo.trim().uppercase().take(6), erro = null, campoComErro = null)
     }
 
     fun criarLista() {
-        if (estado.nome.isBlank()) {
-            estado = estado.copy(erro = "Escreve o teu nome primeiro.")
-            return
-        }
+        if (!nomeValido()) return
         estado = estado.copy(pronto = true)
     }
 
     fun entrarNaLista() {
-        if (estado.nome.isBlank()) {
-            estado = estado.copy(erro = "Escreve o teu nome primeiro.")
-            return
-        }
+        if (!nomeValido()) return
         if (estado.codigo.length != 6) {
-            estado = estado.copy(erro = "O código tem 6 caracteres.")
+            mostrarErro("O código tem 6 caracteres.", CampoEntrada.CODIGO)
             return
         }
         estado = estado.copy(pronto = true)
+    }
+
+    private fun nomeValido(): Boolean {
+        if (estado.nome.isBlank()) {
+            mostrarErro("Escreve o teu nome primeiro.", CampoEntrada.NOME)
+            return false
+        }
+        return true
+    }
+
+    private fun mostrarErro(mensagem: String, campo: CampoEntrada?) {
+        estado = estado.copy(aTrabalhar = false, erro = mensagem, campoComErro = campo)
     }
 }

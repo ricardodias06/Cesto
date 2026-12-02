@@ -1,45 +1,58 @@
 package pt.umaia.cesto.ui.entrada
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.umaia.cesto.ui.Centro
-
-private object CestoColors {
-    val Background = Color(0xFFF6F7F2)
-    val Primary = Color(0xFF2E6B3A)
-    val LogoBackground = Color(0xFFCDEBC9)
-    val Text = Color(0xFF1B1D18)
-    val SecondaryText = Color(0xFF5A6156)
-    val Label = Color(0xFF3F453C)
-    val Placeholder = Color(0xFFA9AEA3)
-    val Border = Color(0xFF7B8374)
-    val Divider = Color(0xFFE3E6DC)
-}
+import pt.umaia.cesto.ui.Icones
+import pt.umaia.cesto.ui.theme.CestoColors
+import pt.umaia.cesto.ui.theme.CestoTheme
 
 @Composable
 fun EntradaScreen(
@@ -51,355 +64,261 @@ fun EntradaScreen(
     modifier: Modifier = Modifier,
 ) {
     if (estado.aVerificar) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(CestoColors.Background)
-        ) {
-            Centro {
-                CircularProgressIndicator(color = CestoColors.Primary)
-            }
+        Box(modifier.fillMaxSize().background(CestoColors.Background)) {
+            Centro { CircularProgressIndicator(color = CestoColors.Primary) }
         }
         return
     }
 
+    val erroNoNome = estado.erro != null && estado.campoComErro == CampoEntrada.NOME
+    val erroNoCodigo = estado.erro != null && estado.campoComErro == CampoEntrada.CODIGO
+    val erroGeral = estado.erro != null && estado.campoComErro == null
+
     BoxWithConstraints(
-        modifier = modifier
+        modifier
             .fillMaxSize()
             .background(CestoColors.Background)
             .imePadding()
     ) {
-        val availableHeight = maxHeight
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .heightIn(min = availableHeight)
+                .heightIn(min = maxHeight)
                 .padding(horizontal = 24.dp, vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterVertically),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(88.dp)
-                    .background(
-                        CestoColors.LogoBackground,
-                        RoundedCornerShape(28.dp)
+            Marca()
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CampoTexto(
+                    rotulo = "O teu nome",
+                    valor = estado.nome,
+                    aoMudar = onNomeChange,
+                    exemplo = "Ex.: Pessoa 1",
+                    comErro = erroNoNome,
+                    ativo = !estado.aTrabalhar,
+                )
+                if (erroNoNome) CaixaErro(estado.erro.orEmpty())
+                Button(
+                    onClick = onCriar,
+                    enabled = !estado.aTrabalhar,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CestoColors.Primary,
+                        contentColor = CestoColors.OnPrimary,
                     ),
-                contentAlignment = Alignment.Center
-            ) {
-                CestoIcon(Modifier.size(48.dp))
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                ) {
+                    Icon(Icones.Mais, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Criar lista nova", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Divisor()
 
-            Text(
-                text = "Cesto",
-                color = CestoColors.Text,
-                fontSize = 36.sp,
-                lineHeight = 44.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(Modifier.height(10.dp))
-
-            Text(
-                text = "Lista de compras partilhada",
-                color = CestoColors.SecondaryText,
-                fontSize = 16.sp,
-                lineHeight = 24.sp
-            )
-
-            Spacer(Modifier.height(36.dp))
-
-            CestoTextField(
-                label = "O teu nome",
-                value = estado.nome,
-                onValueChange = onNomeChange,
-                placeholder = "Pessoa 1",
-                enabled = !estado.aTrabalhar
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            Button(
-                onClick = onCriar,
-                enabled = !estado.aTrabalhar,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(26.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = CestoColors.Primary,
-                    contentColor = Color.White
-                ),
-                contentPadding = PaddingValues(horizontal = 24.dp)
-            ) {
-                Canvas(Modifier.size(20.dp)) {
-                    val stroke = 1.7.dp.toPx()
-
-                    drawLine(
-                        Color.White,
-                        Offset(size.width / 2, size.height * 0.21f),
-                        Offset(size.width / 2, size.height * 0.79f),
-                        strokeWidth = stroke,
-                        cap = StrokeCap.Round
-                    )
-                    drawLine(
-                        Color.White,
-                        Offset(size.width * 0.21f, size.height / 2),
-                        Offset(size.width * 0.79f, size.height / 2),
-                        strokeWidth = stroke,
-                        cap = StrokeCap.Round
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Já tens um código? Entra na lista de outra pessoa.",
+                    color = CestoColors.Label,
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                CampoTexto(
+                    rotulo = "Código da lista",
+                    valor = estado.codigo,
+                    aoMudar = onCodigoChange,
+                    exemplo = "K7MP2Q",
+                    comErro = erroNoCodigo,
+                    ativo = !estado.aTrabalhar,
+                    codigo = true,
+                )
+                if (erroNoCodigo) CaixaErro(estado.erro.orEmpty())
+                OutlinedButton(
+                    onClick = onEntrar,
+                    enabled = !estado.aTrabalhar,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    border = BorderStroke(1.dp, CestoColors.Border),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CestoColors.Primary),
+                ) {
+                    Text("Entrar na lista", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                }
+                if (erroGeral) {
+                    Spacer(Modifier.height(8.dp))
+                    CaixaErro(estado.erro.orEmpty())
+                }
+                if (estado.aTrabalhar) {
+                    CircularProgressIndicator(
+                        color = CestoColors.Primary,
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .size(28.dp)
+                            .align(Alignment.CenterHorizontally),
                     )
                 }
-
-                Spacer(Modifier.width(8.dp))
-
-                Text(
-                    text = "Criar lista nova",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            Spacer(Modifier.height(36.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = CestoColors.Divider
-                )
-                Text(
-                    text = "ou",
-                    color = CestoColors.SecondaryText,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp
-                )
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = CestoColors.Divider
-                )
-            }
-
-            Spacer(Modifier.height(36.dp))
-
-            Text(
-                text = "Já tens um código? Entra na lista de outra pessoa.",
-                modifier = Modifier.fillMaxWidth(),
-                color = CestoColors.Label,
-                fontSize = 15.sp,
-                lineHeight = 22.sp
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            CestoTextField(
-                label = "Código da lista",
-                value = estado.codigo,
-                onValueChange = onCodigoChange,
-                placeholder = "K7MP2Q",
-                isCode = true,
-                enabled = !estado.aTrabalhar
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = onEntrar,
-                enabled = !estado.aTrabalhar,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(26.dp),
-                border = BorderStroke(1.dp, CestoColors.Border),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = CestoColors.Primary
-                )
-            ) {
-                Text(
-                    text = "Entrar na lista",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            if (estado.aTrabalhar) {
-                Spacer(Modifier.height(16.dp))
-                CircularProgressIndicator(
-                    color = CestoColors.Primary,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-
-            estado.erro?.let { mensagem ->
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = mensagem,
-                    color = MaterialTheme.colorScheme.error,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
     }
 }
 
 @Composable
-private fun CestoTextField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String = "",
-    isCode: Boolean = false,
-    enabled: Boolean = true,
-) {
+private fun Marca() {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .background(CestoColors.Selecionado, RoundedCornerShape(28.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icones.Cesto, contentDescription = null, tint = CestoColors.Primary, modifier = Modifier.size(48.dp))
+        }
         Text(
-            text = label,
-            color = CestoColors.Label,
+            text = "Cesto",
+            color = CestoColors.Text,
+            fontSize = 36.sp,
+            lineHeight = 44.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+        )
+        Text(
+            text = "Lista de compras partilhada",
+            color = CestoColors.SecondaryText,
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+        )
+    }
+}
+
+@Composable
+private fun Divisor() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.weight(1f).height(1.dp).background(CestoColors.Divider))
+        Text("ou", color = CestoColors.SecondaryText, fontSize = 14.sp, lineHeight = 20.sp)
+        Box(Modifier.weight(1f).height(1.dp).background(CestoColors.Divider))
+    }
+}
+
+@Composable
+private fun CampoTexto(
+    rotulo: String,
+    valor: String,
+    aoMudar: (String) -> Unit,
+    exemplo: String,
+    comErro: Boolean,
+    ativo: Boolean,
+    codigo: Boolean = false,
+) {
+    val interacao = remember { MutableInteractionSource() }
+    val focado by interacao.collectIsFocusedAsState()
+    val estilo = if (codigo) {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Medium,
+            fontSize = 20.sp,
+            lineHeight = 28.sp,
+            letterSpacing = 4.sp,
+        )
+    } else {
+        TextStyle(fontSize = 16.sp, lineHeight = 24.sp)
+    }
+    val corContorno = when {
+        comErro -> CestoColors.Erro
+        focado -> CestoColors.Primary
+        else -> CestoColors.Border
+    }
+    val larguraContorno = if (comErro || focado) 2.dp else 1.dp
+    val forma = RoundedCornerShape(12.dp)
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = rotulo,
+            color = if (comErro) CestoColors.Erro else CestoColors.Label,
             fontSize = 14.sp,
             lineHeight = 20.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
-
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            enabled = enabled,
+            value = valor,
+            onValueChange = aoMudar,
+            enabled = ativo,
             singleLine = true,
+            textStyle = estilo.copy(color = CestoColors.Text),
             cursorBrush = SolidColor(CestoColors.Primary),
+            interactionSource = interacao,
             keyboardOptions = KeyboardOptions(
-                capitalization = if (isCode) {
-                    KeyboardCapitalization.Characters
-                } else {
-                    KeyboardCapitalization.Words
-                }
-            ),
-            textStyle = TextStyle(
-                color = CestoColors.Text,
-                fontSize = if (isCode) 20.sp else 16.sp,
-                lineHeight = if (isCode) 28.sp else 24.sp,
-                fontFamily = if (isCode) {
-                    FontFamily.Monospace
-                } else {
-                    FontFamily.Default
-                },
-                fontWeight = if (isCode) {
-                    FontWeight.Medium
-                } else {
-                    FontWeight.Normal
-                },
-                letterSpacing = if (isCode) 2.sp else 0.sp
+                capitalization = if (codigo) KeyboardCapitalization.Characters else KeyboardCapitalization.Words,
+                imeAction = ImeAction.Done,
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
-            decorationBox = { innerTextField ->
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = Color.White,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, CestoColors.Border)
+                .height(56.dp)
+                .semantics { contentDescription = rotulo },
+            decorationBox = { campo ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(CestoColors.Surface, forma)
+                        .border(larguraContorno, corContorno, forma)
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
                 ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = placeholder,
-                                color = CestoColors.Placeholder,
-                                fontSize = if (isCode) 20.sp else 16.sp,
-                                fontFamily = if (isCode) {
-                                    FontFamily.Monospace
-                                } else {
-                                    FontFamily.Default
-                                },
-                                fontWeight = FontWeight.Medium,
-                                letterSpacing = if (isCode) 2.sp else 0.sp
-                            )
-                        }
-                        innerTextField()
-                    }
+                    if (valor.isEmpty()) Text(exemplo, style = estilo.copy(color = CestoColors.Placeholder))
+                    campo()
                 }
-            }
+            },
         )
     }
 }
 
 @Composable
-private fun CestoIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val scale = size.width / 48f
-        val stroke = Stroke(
-            width = 3f * scale,
-            cap = StrokeCap.Round
-        )
-
-        fun point(x: Float, y: Float) = Offset(x * scale, y * scale)
-
-        drawLine(
-            color = CestoColors.Primary,
-            start = point(6f, 20f),
-            end = point(42f, 20f),
-            strokeWidth = stroke.width,
-            cap = StrokeCap.Round
-        )
-
-        val basket = Path().apply {
-            moveTo(10f * scale, 20f * scale)
-            lineTo(14f * scale, 37f * scale)
-            quadraticBezierTo(
-                14.5f * scale, 40f * scale,
-                18f * scale, 40f * scale
-            )
-            lineTo(30f * scale, 40f * scale)
-            quadraticBezierTo(
-                33.5f * scale, 40f * scale,
-                34f * scale, 37f * scale
-            )
-            lineTo(38f * scale, 20f * scale)
-        }
-
-        drawPath(basket, CestoColors.Primary, style = stroke)
-
-        listOf(
-            point(17f, 20f) to point(23f, 8f),
-            point(25f, 8f) to point(31f, 20f),
-            point(20f, 27f) to point(20f, 33f),
-            point(28f, 27f) to point(28f, 33f)
-        ).forEach { (start, end) ->
-            drawLine(
-                color = CestoColors.Primary,
-                start = start,
-                end = end,
-                strokeWidth = stroke.width,
-                cap = StrokeCap.Round
-            )
-        }
+private fun CaixaErro(mensagem: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CestoColors.ErroFundo, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(Icones.Alerta, contentDescription = null, tint = CestoColors.ErroTexto, modifier = Modifier.size(18.dp))
+        Text(mensagem, color = CestoColors.ErroTexto, fontSize = 14.sp, lineHeight = 20.sp)
     }
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Preview(name = "Entrada", showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
-private fun EntradaScreenPreview() {
-    MaterialTheme {
+private fun EntradaPreview() {
+    CestoTheme {
+        EntradaScreen(EntradaEstado(), {}, {}, {}, {})
+    }
+}
+
+@Preview(name = "Entrada — erro", showBackground = true, widthDp = 412, heightDp = 917)
+@Composable
+private fun EntradaErroPreview() {
+    CestoTheme {
         EntradaScreen(
-            estado = EntradaEstado(aVerificar = false, nome = "Pessoa 1"),
-            onNomeChange = {},
-            onCodigoChange = {},
-            onCriar = {},
-            onEntrar = {}
+            EntradaEstado(erro = "Escreve o teu nome primeiro.", campoComErro = CampoEntrada.NOME),
+            {}, {}, {}, {},
         )
     }
 }
