@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "produtos": {
+      ".read": "auth != null",
+      ".write": false
+    }
+  }
+}

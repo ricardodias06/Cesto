@@ -1,0 +1,24 @@
+{
+  "produtos": {
+    "p01": { "nome": "Leite Meio-Gordo 1L", "preco": 0.89, "categoria": "Laticínios", "descricao": "Leite UHT meio-gordo, embalagem de 1 litro.", "emoji": "🥛", "emPromocao": false },
+    "p02": { "nome": "Manteiga com Sal 250g", "preco": 2.49, "categoria": "Laticínios", "descricao": "Manteiga com sal, embalagem de 250 gramas.", "emoji": "🧈", "emPromocao": false },
+    "p03": { "nome": "Ovos Classe M (12)", "preco": 2.99, "categoria": "Laticínios", "descricao": "Uma dúzia de ovos de galinha, classe M.", "emoji": "🥚", "emPromocao": false },
+    "p04": { "nome": "Queijo Flamengo Fatiado 200g", "preco": 2.19, "categoria": "Laticínios", "descricao": "Queijo flamengo às fatias, bom para sandes.", "emoji": "🧀", "emPromocao": true },
+    "p05": { "nome": "Pão de Forma 500g", "preco": 1.39, "categoria": "Padaria", "descricao": "Pão de forma fatiado, ideal para tostas.", "emoji": "🍞", "emPromocao": true },
+    "p06": { "nome": "Croissants (4)", "preco": 1.99, "categoria": "Padaria", "descricao": "Embalagem com 4 croissants de manteiga.", "emoji": "🥐", "emPromocao": false },
+    "p07": { "nome": "Bananas (kg)", "preco": 1.19, "categoria": "Frutas e Legumes", "descricao": "Bananas da Madeira, preço ao quilo.", "emoji": "🍌", "emPromocao": false },
+    "p08": { "nome": "Maçã Gala (kg)", "preco": 1.49, "categoria": "Frutas e Legumes", "descricao": "Maçãs Gala doces e estaladiças, preço ao quilo.", "emoji": "🍎", "emPromocao": true },
+    "p09": { "nome": "Tomate (kg)", "preco": 1.79, "categoria": "Frutas e Legumes", "descricao": "Tomate para salada, preço ao quilo.", "emoji": "🍅", "emPromocao": false },
+    "p10": { "nome": "Batata (saco 3kg)", "preco": 2.49, "categoria": "Frutas e Legumes", "descricao": "Saco de 3 kg de batata, para cozer ou fritar.", "emoji": "🥔", "emPromocao": false },
+    "p11": { "nome": "Arroz Carolino 1kg", "preco": 1.29, "categoria": "Mercearia", "descricao": "Arroz carolino, ideal para arroz de pato.", "emoji": "🍚", "emPromocao": true },
+    "p12": { "nome": "Esparguete 500g", "preco": 0.79, "categoria": "Mercearia", "descricao": "Massa esparguete, embalagem de 500 gramas.", "emoji": "🍝", "emPromocao": false },
+    "p13": { "nome": "Azeite Virgem Extra 750ml", "preco": 6.99, "categoria": "Mercearia", "descricao": "Azeite virgem extra, garrafa de 750 ml.", "emoji": "🫒", "emPromocao": false },
+    "p14": { "nome": "Café Moído 250g", "preco": 3.49, "categoria": "Mercearia", "descricao": "Café moído para cafeteira, embalagem de 250 gramas.", "emoji": "☕", "emPromocao": false },
+    "p15": { "nome": "Água Mineral 6×1,5L", "preco": 1.99, "categoria": "Bebidas", "descricao": "Pack de 6 garrafas de água mineral natural.", "emoji": "💧", "emPromocao": false },
+    "p16": { "nome": "Sumo de Laranja 1L", "preco": 1.59, "categoria": "Bebidas", "descricao": "Sumo de laranja 100% natural, embalagem de 1 litro.", "emoji": "🧃", "emPromocao": true },
+    "p17": { "nome": "Peito de Frango (kg)", "preco": 6.49, "categoria": "Talho e Peixaria", "descricao": "Peito de frango sem osso, preço ao quilo.", "emoji": "🍗", "emPromocao": false },
+    "p18": { "nome": "Salmão Fresco (kg)", "preco": 14.99, "categoria": "Talho e Peixaria", "descricao": "Salmão fresco às postas, preço ao quilo.", "emoji": "🐟", "emPromocao": false },
+    "p19": { "nome": "Detergente da Loiça 750ml", "preco": 1.49, "categoria": "Limpeza", "descricao": "Detergente para lavar a loiça à mão, 750 ml.", "emoji": "🧽", "emPromocao": false },
+    "p20": { "nome": "Papel Higiénico (12 rolos)", "preco": 4.99, "categoria": "Limpeza", "descricao": "Pack de 12 rolos de papel higiénico de folha dupla.", "emoji": "🧻", "emPromocao": true }
+  }
+}
