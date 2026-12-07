@@ -2,6 +2,10 @@ package pt.umaia.cesto.ui
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -9,6 +13,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
@@ -24,16 +29,22 @@ const val ROTA_DETALHE = "detalhe/{id}"
 fun Navegacao() {
     val nav = rememberNavController()
     val contexto = LocalContext.current
+    val preferencias = remember { Preferencias(contexto) }
+    val lista by preferencias.lista.collectAsState(initial = null)
+
+    val mostrarCodigo = {
+        Toast.makeText(contexto, "Lista ${lista?.codigo.orEmpty()}: em breve", Toast.LENGTH_SHORT).show()
+    }
     val emBreve = {
         Toast.makeText(contexto, "Em breve: lista partilhada", Toast.LENGTH_SHORT).show()
     }
 
     NavHost(navController = nav, startDestination = ROTA_ENTRADA) {
 
-        composable(ROTA_ENTRADA) { ecra ->
+        composable(ROTA_ENTRADA) {
             val vm: EntradaViewModel = viewModel()
-            val irParaProdutos = {
-                if (ecra.ativo()) {
+            LaunchedEffect(vm.estado.pronto) {
+                if (vm.estado.pronto) {
                     nav.navigate(ROTA_PRODUTOS) {
                         popUpTo(ROTA_ENTRADA) { inclusive = true }
                     }
@@ -43,14 +54,8 @@ fun Navegacao() {
                 estado = vm.estado,
                 onNomeChange = vm::mudarNome,
                 onCodigoChange = vm::mudarCodigo,
-                onCriar = {
-                    vm.criarLista()
-                    if (vm.estado.pronto) irParaProdutos()
-                },
-                onEntrar = {
-                    vm.entrarNaLista()
-                    if (vm.estado.pronto) irParaProdutos()
-                },
+                onCriar = vm::criarLista,
+                onEntrar = vm::entrarNaLista,
             )
         }
 
@@ -60,7 +65,7 @@ fun Navegacao() {
                 estado = vm.estado,
                 onFiltro = vm::escolherFiltro,
                 onProdutoClick = { id -> if (ecra.ativo()) nav.navigate("detalhe/$id") },
-                onLista = emBreve,
+                onLista = mostrarCodigo,
             )
         }
 

@@ -1,7 +1,7 @@
 package pt.umaia.cesto.data
 
 import pt.umaia.cesto.data.model.Produto
-/* dados apenas para testes; serão apagados quando os produtos vierem da Firebase */
+/* dados só para as pré-visualizações (@Preview). a app lê os produtos da Firebase */
 
 object ProdutosFalsos {
     val lista = listOf(

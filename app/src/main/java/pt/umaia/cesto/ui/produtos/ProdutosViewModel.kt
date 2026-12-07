@@ -4,7 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import pt.umaia.cesto.data.ProdutosFalsos
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.launch
+import pt.umaia.cesto.data.RepositorioProdutos
 import pt.umaia.cesto.data.model.Produto
 import java.text.Collator
 import java.util.Locale
@@ -31,11 +35,35 @@ data class ProdutosEstado(
 
 class ProdutosViewModel : ViewModel() {
 
-    var estado by mutableStateOf(ProdutosEstado(produtos = ordenar(ProdutosFalsos.lista)))
+    var estado by mutableStateOf(ProdutosEstado(aCarregar = true))
         private set
+
+    init {
+        viewModelScope.launch {
+            RepositorioProdutos.todos()
+                .retryWhen { _, _ ->
+                    mostrarErro()
+                    delay(5_000)
+                    true
+                }
+                .collect { lista ->
+                    estado = estado.copy(aCarregar = false, erro = null, produtos = ordenar(lista))
+                }
+        }
+        viewModelScope.launch {
+            delay(10_000)
+            if (estado.aCarregar) mostrarErro()
+        }
+    }
 
     fun escolherFiltro(filtro: String) {
         estado = estado.copy(filtro = filtro)
+    }
+
+    private fun mostrarErro() {
+        if (estado.produtos.isEmpty()) {
+            estado = estado.copy(aCarregar = false, erro = "Não foi possível carregar os produtos.")
+        }
     }
 }
 

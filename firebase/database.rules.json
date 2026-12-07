@@ -3,6 +3,25 @@
     "produtos": {
       ".read": "auth != null",
       ".write": false
+    },
+    "listas": {
+      "$codigo": {
+        ".read": "auth != null && data.child('membros').hasChild(auth.uid)",
+        ".write": "auth != null && !data.exists() && newData.child('membros').hasChild(auth.uid)",
+        ".validate": "$codigo.matches(/^[A-Z0-9]{6}$/) && newData.hasChildren(['criadaEm', 'membros'])",
+        "criadaEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "membros": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+          }
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
     }
   }
 }

@@ -5,7 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import pt.umaia.cesto.data.ProdutosFalsos
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.launch
+import pt.umaia.cesto.data.RepositorioProdutos
 import pt.umaia.cesto.data.model.Produto
 
 data class DetalheEstado(
@@ -20,8 +24,19 @@ class DetalheViewModel(argumentos: SavedStateHandle) : ViewModel() {
 
     private val id: String = argumentos["id"] ?: ""
 
-    var estado by mutableStateOf(DetalheEstado(produto = ProdutosFalsos.lista.find { it.id == id }))
+    var estado by mutableStateOf(DetalheEstado())
         private set
+
+    init {
+        viewModelScope.launch {
+            RepositorioProdutos.um(id)
+                .retryWhen { _, _ ->
+                    delay(5_000)
+                    true
+                }
+                .collect { produto -> estado = estado.copy(produto = produto) }
+        }
+    }
 
     fun aumentar() {
         if (estado.quantidade < 99) estado = estado.copy(quantidade = estado.quantidade + 1)

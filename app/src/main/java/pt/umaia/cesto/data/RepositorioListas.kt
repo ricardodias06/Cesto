@@ -1,0 +1,69 @@
+package pt.umaia.cesto.data
+
+import com.google.firebase.Firebase
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.database.DatabaseException
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.ServerValue
+import com.google.firebase.database.database
+import com.google.firebase.database.getValue
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+
+class SemLigacao : Exception()
+class ListaNaoExiste : Exception()
+
+private const val LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+fun novoCodigo(): String = (1..6).map { LETRAS.random() }.joinToString("")
+
+object RepositorioListas {
+
+    private val listas get() = Firebase.database.reference.child("listas")
+
+    suspend fun criar(nome: String): String {
+        val uid = prepararEscrita()
+        repeat(5) {
+            val codigo = novoCodigo()
+            val lista = mapOf(
+                "criadaEm" to ServerValue.TIMESTAMP,
+                "membros" to mapOf(uid to nome),
+            )
+            if (escrever(listas.child(codigo), lista)) return codigo
+        }
+        throw IllegalStateException("Não foi possível criar a lista")
+    }
+
+    suspend fun entrar(nome: String, codigo: String) {
+        val uid = prepararEscrita()
+        val aceite = escrever(listas.child(codigo).child("membros").child(uid), nome)
+        if (!aceite) throw ListaNaoExiste()
+    }
+
+    private suspend fun prepararEscrita(): String {
+        val uid = try {
+            Sessao.garantir()
+        } catch (e: FirebaseNetworkException) {
+            throw SemLigacao()
+        }
+        val ligacao = Firebase.database.getReference(".info/connected")
+        val ligado = withTimeoutOrNull(10_000) {
+            ouvir(ligacao) { it.getValue<Boolean>() == true }.first { it }
+        }
+        if (ligado == null) throw SemLigacao()
+        return uid
+    }
+
+    private suspend fun escrever(sitio: DatabaseReference, valor: Any): Boolean =
+        try {
+            withTimeout(20_000) { sitio.setValue(valor).await() }
+            true
+        } catch (e: DatabaseException) {
+            false
+        } catch (e: TimeoutCancellationException) {
+            throw SemLigacao()
+        }
+}
