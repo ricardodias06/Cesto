@@ -8,6 +8,7 @@ import com.google.firebase.database.ServerValue
 import com.google.firebase.database.database
 import com.google.firebase.database.getValue
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
@@ -32,6 +33,7 @@ object RepositorioListas {
                 "criadaEm" to ServerValue.TIMESTAMP,
                 "membros" to mapOf(uid to nome),
             )
+            RegistoSync.evento("ENVIO", "listas/$codigo")
             if (escrever(listas.child(codigo), lista)) return codigo
         }
         throw IllegalStateException("Não foi possível criar a lista")
@@ -39,9 +41,13 @@ object RepositorioListas {
 
     suspend fun entrar(nome: String, codigo: String) {
         val uid = prepararEscrita()
+        RegistoSync.evento("ENVIO", "listas/$codigo/membros/$uid")
         val aceite = escrever(listas.child(codigo).child("membros").child(uid), nome)
         if (!aceite) throw ListaNaoExiste()
     }
+
+    fun membros(codigo: String): Flow<Set<String>> =
+        ouvir(listas.child(codigo).child("membros")) { dados -> dados.children.mapNotNull { it.key }.toSet() }
 
     private suspend fun prepararEscrita(): String {
         val uid = try {

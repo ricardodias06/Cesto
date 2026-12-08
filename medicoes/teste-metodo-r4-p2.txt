@@ -1,0 +1,7 @@
+--------- beginning of main
+         1796747505.965 12903 12903 I RegistoSync: evento=ENVIO sitio=listas/59XU34/membros/uJuxGQbuhbPuCuuQ4MVu7vLhNEH2 abordagem=A t=1796747505965
+         1796747506.380 12903 12903 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/TQSxefZpTcOQXLIUVuJZGQQcMPN2 abordagem=A t=1796747506380
+         1796747506.381 12903 12903 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/gxRI52Hb8rh2bgWphO4I9fqvnem1 abordagem=A t=1796747506381
+         1796747506.381 12903 12903 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/kuPwi14bEmazrrt0QOnCBo8au7J2 abordagem=A t=1796747506381
+         1796747506.381 12903 12903 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747506381
+         1796747506.381 12903 12903 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/uJuxGQbuhbPuCuuQ4MVu7vLhNEH2 abordagem=A t=1796747506381

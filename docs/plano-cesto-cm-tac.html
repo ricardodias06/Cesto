@@ -497,7 +497,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <li>Passa os números para o <code>resultados.csv</code><span>: 4 cenários × 2 abordagens × 5 repetições = 40 linhas.</span></li>
           <li>Commit <code>TAC:</code><span> com os ficheiros dessa sessão.</span></li>
         </ol>
-        <p class="nota">Os dois emuladores usam o relógio do PC, por isso as horas de um e de outro comparam-se diretamente. Com um telemóvel real (extra A) isso já não é verdade: aí mede-se com cronómetro ou só a ordem dos eventos.</p>
+        <p class="nota">Os relógios dos emuladores não batem certo com o do PC: nos testes houve diferenças de 0,1 a 0,6 s, e mudam de um arranque para o outro. Por isso, no início e no fim de cada sessão mede-se a diferença de cada telemóvel para o PC e os tempos são corrigidos com ela. O mesmo serve para um telemóvel real ligado ao PC (extra A).</p>
       </div>
       <div>
         <h3>Resultados (preenches no fim)</h3>
@@ -643,7 +643,7 @@ const SEMANAS = [
     { id: 'cm4a', t: '<b>4.1</b> Guardar no telemóvel o nome e o código da lista (DataStore) e criar as listas na Firebase.' },
     { id: 'cm4b', t: '<b>4.2</b> Ecrã de entrada: criar uma lista ou entrar com o código. Testar com 2 emuladores.', d: 'O aspeto do ecrã já está feito (adiantado a 2 dez). Nesta semana liga-se à Firebase e ao DataStore.' } ] },
   tac: { meta: 'a app regista os eventos de sincronização com a hora, e o método de medição já foi testado uma vez.', horas: 3, mapa: 'Registo', tarefas: [
-    { id: 'tac3a', t: 'Acrescentar à app um registo de eventos com a hora em milissegundos.', d: 'Só escreve no registo do sistema (Logcat): quem usa a app não vê nada de diferente. Os dois emuladores usam o relógio do PC, por isso os tempos de um e de outro comparam-se.' },
+    { id: 'tac3a', t: 'Acrescentar à app um registo de eventos com a hora em milissegundos.', d: 'Só escreve no registo do sistema (Logcat): quem usa a app não vê nada de diferente. Os relógios dos dois emuladores não batem certo com o do PC, por isso mede-se a diferença de cada um em cada sessão e os tempos são corrigidos com ela.' },
     { id: 'tac3b', t: 'Primeiro teste do método: criar a lista num emulador e entrar no outro.', d: 'Mede-se o tempo entre os dois eventos. Serve para validar o método antes de a lista partilhada existir.' },
     { id: 'tac3c', t: 'Preparar a folha de resultados.', d: 'Uma linha por repetição: cenário, abordagem, tempos, perdas e notas.' } ] },
   lig: 'O registo de eventos entra na app de CM, mas não muda nada do que o utilizador vê.' },

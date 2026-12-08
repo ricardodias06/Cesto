@@ -14,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import pt.umaia.cesto.data.Preferencias
+import pt.umaia.cesto.data.RegistoSync
 import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
@@ -31,6 +32,10 @@ fun Navegacao() {
     val contexto = LocalContext.current
     val preferencias = remember { Preferencias(contexto) }
     val lista by preferencias.lista.collectAsState(initial = null)
+
+    LaunchedEffect(lista?.codigo) {
+        lista?.codigo?.let { RegistoSync.ouvirMembros(it) }
+    }
 
     val mostrarCodigo = {
         Toast.makeText(contexto, "Lista ${lista?.codigo.orEmpty()}: em breve", Toast.LENGTH_SHORT).show()

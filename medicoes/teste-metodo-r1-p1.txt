@@ -1,0 +1,2 @@
+--------- beginning of main
+         1796747407.292  4610  4610 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747407292

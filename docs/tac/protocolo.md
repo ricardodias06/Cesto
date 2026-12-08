@@ -33,7 +33,7 @@ A app vai ter um interruptor (MODO_SYNC) que escolhe A ou B. Assim mede-se a mes
 
 ## 4. Comandos
 
-Correm na consola do PC (PowerShell ou Git Bash). O `adb` está em `%LOCALAPPDATA%\Android\Sdk\platform-tools`. O primeiro emulador a arrancar fica `emulator-5554` e o segundo `emulator-5556` (confirmar com `adb devices`). Nos exemplos, `<serial>` é um destes dois.
+Correm na consola do PC (PowerShell ou Git Bash), na pasta do projeto. O `adb` está em `%LOCALAPPDATA%\Android\Sdk\platform-tools` e o `emulator` em `%LOCALAPPDATA%\Android\Sdk\emulator`. O primeiro emulador a arrancar fica `emulator-5554` e o segundo `emulator-5556` (confirmar com `adb devices`). Nos exemplos, `<serial>` é um destes dois. Os ficheiros das medições ficam na pasta `medicoes` do projeto.
 
 | Para quê | Comando |
 |---|---|
@@ -49,6 +49,8 @@ Correm na consola do PC (PowerShell ou Git Bash). O `adb` está em `%LOCALAPPDAT
 | Hora do emulador em ms | `adb -s <serial> shell date +%s%3N` |
 | Limpar o registo | `adb -s <serial> logcat -c` |
 | Guardar o registo | `adb -s <serial> logcat -d -v epoch -s RegistoSync > medicoes\<nome>.txt` |
+| Apagar os dados da app (entrar como pessoa nova) | `adb -s <serial> shell pm clear pt.umaia.cesto` |
+| Arrancar a frio (se um emulador ficar sem internet) | `emulator -avd Pixel_9 -port 5554 -no-snapshot-load` (ou `Pixel_9_2` e `5556`) |
 
 ### Cuidados com a rede lenta (descobertos a 7 dez)
 
@@ -66,39 +68,47 @@ Correm na consola do PC (PowerShell ou Git Bash). O `adb` está em `%LOCALAPPDAT
 
 O plano partia do princípio de que os dois emuladores têm a hora do PC. O teste de 7 dez mostrou que não é bem assim: o Pixel_9 estava cerca de 0,6 s atrasado em relação ao PC e o Pixel_9_2 cerca de 0,1 s. Meio segundo de diferença estraga a medição do cenário normal, onde se espera menos de 1 s.
 
-Por isso, no início de cada sessão:
+A 8 dez as diferenças já eram outras e mudaram de um arranque para o outro: o Pixel_9 estava a -606 ms e, depois de um arranque a frio, a -249 ms; o Pixel_9_2 estava a -530 ms. Não há um valor fixo, por isso mede-se em todas as sessões.
 
-1. Para cada emulador, ler a hora do PC e a do emulador seguidas, 3 vezes (em PowerShell):
+Em cada sessão:
+
+1. Para cada emulador, medir 3 vezes a diferença para o PC (em PowerShell). O comando lê a hora do PC antes e depois de ler a do emulador e usa o meio, porque o próprio `adb` demora 40 a 150 ms:
 
    ```powershell
-   $pc = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $emu = [long](adb -s emulator-5554 shell date +%s%3N); $emu - $pc
+   $a = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $emu = [long](adb -s emulator-5554 shell date +%s%3N); $b = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $emu - [long](($a + $b) / 2)
    ```
 
-2. Guardar os 3 valores de cada emulador em `medicoes/relogios-AAAA-MM-DD.txt` e usar o do meio.
-3. Nos tempos, corrigir: tempo real = (receção na Pessoa 2 - diferença da Pessoa 2) - (envio na Pessoa 1 - diferença da Pessoa 1).
+2. Fazer isto no início e no fim da sessão e guardar tudo em `medicoes/relogios-AAAA-MM-DD.txt`. Nos cálculos usa-se o valor do meio das 3 medições do início.
+3. Nos tempos, corrigir: tempo real = (receção - diferença de quem recebe) - (envio - diferença de quem envia). O `tempos.py` faz esta conta (ponto 9).
 
-O erro deste método é de algumas centenas de milissegundos quando o PC está com pouca memória. Se os resultados do cenário normal ficarem perto desse erro, diz-se isso na nota técnica.
+A 8 dez, as 3 leituras de cada emulador variaram até 20 ms e a diferença entre os dois relógios só mudou 5 ms em 4 minutos. Com o PC sem memória o erro pode ser maior. Se os resultados do cenário normal ficarem perto do erro, diz-se isso na nota técnica.
 
 ## 6. Registo de eventos
 
-A app vai escrever no Logcat (tarefa tac3a), com a etiqueta `RegistoSync`, uma linha por evento. Quem usa a app não vê nada. Formato de cada linha:
+A app escreve no Logcat (`RegistoSync.kt`, feito a 8 dez na tarefa tac3a), com a etiqueta `RegistoSync`, uma linha por evento. Quem usa a app não vê nada. Formato de cada linha:
 
 ```
-evento=ENVIO produto=p05 pessoa=1 abordagem=A t=1796650402146
+evento=ENVIO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747406884
 ```
 
-- `evento`: ENVIO (a pessoa tocou no produto), RECECAO (o outro telemóvel recebeu a alteração), e só na B: PENDENTE, CONFIRMADA e RECUSADA.
+- `evento`: ENVIO (a app vai escrever na Firebase, depois de confirmar que há ligação), RECECAO (a app viu esse sítio pela primeira vez: chegou de outro telemóvel ou já lá estava quando a app abriu), e só na B: PENDENTE, CONFIRMADA e RECUSADA.
+- `sitio`: o caminho na Firebase. É o que liga o envio num telemóvel à receção no outro. Para já há `listas/<código>` (criar uma lista) e `listas/<código>/membros/<uid>` (entrar numa lista). Na semana 4 junta-se a marcação de cada produto.
+- `abordagem`: A ou B. Para já é sempre A.
 - `t`: hora do telemóvel em milissegundos (`System.currentTimeMillis()`).
+
+Quem é a Pessoa 1 ou a Pessoa 2 vê-se pelo nome do ficheiro do registo (ponto 9).
 
 ## 7. Preparação de cada sessão
 
 1. Fechar as apps pesadas do PC (ponto 3).
 2. Abrir os dois emuladores e confirmar com `adb devices`.
-3. Escolher a abordagem no interruptor, compilar e instalar a mesma APK nos dois.
-4. Medir os relógios (ponto 5).
-5. No Pixel_9, a Pessoa 1 cria uma lista. No Pixel_9_2, a Pessoa 2 entra com o código.
-6. A Pessoa 1 adiciona à lista os produtos dos cenários: p01, p05, p07, p11, p13, p15, p17 e p19, todos por marcar.
-7. Antes de cada repetição: os dois com rede normal e Wi-Fi ligado, todos os produtos por marcar, e `logcat -c` nos dois.
+3. Confirmar que os dois têm internet com o pedido HTTP do ponto 4 (deve aparecer `HTTP/1.0 200 OK`). Se um não responder, desligá-lo e arrancá-lo a frio (ponto 4). A 8 dez o Pixel_9 ficou duas vezes sem internet depois de um arranque rápido.
+4. Escolher a abordagem no interruptor, compilar e instalar a mesma APK nos dois.
+5. Medir os relógios (ponto 5).
+6. No Pixel_9, a Pessoa 1 cria uma lista. No Pixel_9_2, a Pessoa 2 entra com o código.
+7. A Pessoa 1 adiciona à lista os produtos dos cenários: p01, p05, p07, p11, p13, p15, p17 e p19, todos por marcar.
+8. Antes de cada repetição: os dois com rede normal e Wi-Fi ligado, todos os produtos por marcar, e `logcat -c` nos dois.
+9. No fim da sessão, medir outra vez os relógios.
 
 ## 8. Cenários
 
@@ -145,7 +155,13 @@ Esperado: o tempo sobe com EDGE e mais ainda com GPRS, sem perdas. Na B o relóg
 
 **Registos:** um ficheiro por telemóvel e por repetição, em `medicoes/`, com o nome `<abordagem>-<cenário>-r<repetição>-p<pessoa>.txt`. Exemplo: `A-falha-r3-p1.txt` é o registo da Pessoa 1 na 3.ª repetição do cenário de falha com a abordagem A. Cenários: `normal`, `falha`, `limite`, `recuperacao`.
 
-**Tabela:** `medicoes/resultados.csv`, uma linha por repetição (40 linhas), com estas colunas:
+**Tempos:** o `tempos.py` lê o registo de quem envia e o de quem recebe e mostra, para cada envio, o tempo já corrigido com os relógios, ou "não chegou":
+
+```
+py medicoes\tempos.py <registo de quem envia> <diferença dele> <registo de quem recebe> <diferença dele>
+```
+
+**Tabela:** `medicoes/resultados.csv`, uma linha por repetição (40 linhas, já criadas a 8 dez com a abordagem, o cenário e a repetição preenchidos), com estas colunas:
 
 | Coluna | O que leva |
 |---|---|
@@ -173,3 +189,31 @@ Ainda não há lista partilhada, por isso só se confirmou que cada falha se rep
 | Fechar à força | `am force-stop pt.umaia.cesto` | O processo da app desaparece (`pidof` vazio) e volta a abrir sem erros. |
 | Rede lenta | Wi-Fi desligado e perfis `edge` e `gprs` | Pedido HTTP: cerca de 110 ms com rede normal, 1300 a 1600 ms com GPRS. App acabada de instalar: com rede normal a primeira resposta da Firebase chegou em 2,5 a 3 s; com EDGE, entrar numa lista respondeu em 12 s; com GPRS, a primeira tentativa acabou em "Sem ligação". |
 | Relógios | `date +%s%3N` no PC e nos emuladores | Pixel_9 cerca de 0,6 s atrasado, Pixel_9_2 cerca de 0,1 s (ponto 5). |
+
+## 11. Teste do método: entrar numa lista (8 dez)
+
+Ainda não há lista partilhada, por isso testei o método com o que já existe: a Pessoa 2 entra numa lista e mede-se quanto tempo a Pessoa 1 leva a ver o novo membro. Serve para confirmar que o registo, os relógios e o `tempos.py` funcionam juntos antes das medições a sério.
+
+Como fiz:
+
+1. Medi os relógios: Pessoa 1 (Pixel_9) -249 ms, Pessoa 2 (Pixel_9_2) -530 ms (`relogios-2026-12-08.txt`).
+2. No Pixel_9, a Pessoa 1 criou a lista 59XU34 e deixou a app aberta nos produtos.
+3. Em cada repetição: `logcat -c` nos dois; no Pixel_9_2, apagar os dados da app (para entrar como pessoa nova), abrir, escrever "Pessoa 2" e o código e tocar em "Entrar na lista"; esperar 10 s e guardar os registos `teste-metodo-r<n>-p1.txt` e `teste-metodo-r<n>-p2.txt`.
+4. Calcular com `py medicoes\tempos.py medicoes\teste-metodo-r<n>-p2.txt -530 medicoes\teste-metodo-r<n>-p1.txt -249`.
+
+| Repetição | Sem corrigir (ms) | Corrigido (ms) | Escrita da Pessoa 2 até a ver no seu telemóvel (ms) |
+|---|---|---|---|
+| 1 | 408 | 127 | 377 |
+| 2 | 397 | 116 | 306 |
+| 3 | 477 | 196 | 524 |
+| 4 | 481 | 200 | 416 |
+| 5 | 1198 | 917 | 1092 |
+
+Corrigido: média 311 ms, mediana 196 ms, pior caso 917 ms. As 5 entradas chegaram (0 perdas).
+
+O que isto mostra:
+
+- O método funciona: os dois registos ligam-se pelo `sitio` e o `tempos.py` dá o tempo sem contas à mão.
+- Sem a correção dos relógios, cada tempo vinha 281 ms mais alto: mais do dobro do tempo real nas repetições 1 e 2.
+- A repetição 5 foi lenta já no telemóvel da Pessoa 2: a sua própria escrita demorou cerca de 1,1 s a aparecer (nas outras, 0,3 a 0,5 s). O atraso veio da rede ou da Firebase nesse momento, não do método. O PC estava com 0,5 GB livres.
+- O Pixel_9 ficou duas vezes sem internet depois de um arranque rápido (a ligação era recusada). Um arranque a frio resolveu. Daí o passo 3 do ponto 7.

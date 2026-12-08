@@ -1,0 +1,4 @@
+--------- beginning of main
+         1796747406.884 11049 11049 I RegistoSync: evento=ENVIO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747406884
+         1796747407.261 11049 11049 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/gxRI52Hb8rh2bgWphO4I9fqvnem1 abordagem=A t=1796747407261
+         1796747407.261 11049 11049 I RegistoSync: evento=RECECAO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747407261
