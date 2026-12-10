@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="setaVerde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00463c"/></marker>
+    <marker id="setaLaranja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+    <marker id="setaCinza" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="setaClara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+  </defs>
+
+  <rect width="1600" height="1060" fill="#ffffff"/>
+
+  <!-- Título -->
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#0f172a">Cesto · arquitetura</text>
+  <text x="40" y="80" font-size="15" fill="#475569">Lista de compras partilhada · o que acontece a uma marcação feita sem rede · TAC M2, 9 dez 2026</text>
+
+  <!-- Legenda -->
+  <g font-size="13" fill="#334155">
+    <rect x="930" y="34" width="28" height="18" rx="4" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="966" y="48">CM, feito</text>
+    <rect x="1050" y="34" width="28" height="18" rx="4" fill="#fff8e1" stroke="#a67c00" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="1086" y="48">CM, por fazer</text>
+    <rect x="1200" y="34" width="28" height="18" rx="4" fill="#f3f8ff" stroke="#1d72c9" stroke-width="2"/>
+    <text x="1236" y="48">TAC, feito</text>
+    <rect x="1330" y="34" width="28" height="18" rx="4" fill="#eef6ff" stroke="#1d72c9" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="1366" y="48">TAC, por fazer</text>
+    <line x1="930" y1="72" x2="958" y2="72" stroke="#00463c" stroke-width="2.5"/>
+    <text x="966" y="77">internet (Wi-Fi ou dados)</text>
+    <line x1="1160" y1="72" x2="1188" y2="72" stroke="#ea580c" stroke-width="2.5"/>
+    <text x="1196" y="77">SMS pela rede móvel</text>
+    <line x1="1360" y1="72" x2="1388" y2="72" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="1396" y="77">medição</text>
+  </g>
+
+  <!-- ===================== Telemóvel da Pessoa 1 ===================== -->
+  <rect x="40" y="110" width="680" height="790" rx="28" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+  <text x="68" y="146" font-size="18" font-weight="700" fill="#0f172a">Telemóvel da Pessoa 1</text>
+  <text x="692" y="146" font-size="13" fill="#64748b" text-anchor="end">Android · Kotlin</text>
+
+  <!-- Interface -->
+  <text x="68" y="180" font-size="12" font-weight="700" fill="#64748b" letter-spacing="0.6">INTERFACE · JETPACK COMPOSE</text>
+  <g font-size="14" fill="#0f172a" text-anchor="middle">
+    <rect x="64" y="192" width="145" height="44" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="136.5" y="219">Entrada</text>
+    <rect x="219" y="192" width="145" height="44" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="291.5" y="219">Produtos</text>
+    <rect x="374" y="192" width="145" height="44" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="446.5" y="219">Detalhe</text>
+    <rect x="529" y="192" width="167" height="44" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="612.5" y="219">Lista partilhada</text>
+  </g>
+  <rect x="64" y="246" width="632" height="40" rx="8" fill="#eef6ff" stroke="#1d72c9" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="80" y="271" font-size="13" fill="#334155">Cada item (B):  “Vou eu”  ·  até onde chegou: ⏱ → ✓ → ✓✓  ·  ⚠ a dobrar</text>
+
+  <line x1="380" y1="290" x2="380" y2="336" stroke="#94a3b8" stroke-width="2" marker-end="url(#setaClara)"/>
+
+  <!-- Dados -->
+  <text x="68" y="330" font-size="12" font-weight="700" fill="#64748b" letter-spacing="0.6">DADOS · REPOSITÓRIOS</text>
+  <g text-anchor="middle">
+    <rect x="64" y="342" width="150" height="56" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="139" y="366" font-size="13" font-weight="700" fill="#0f172a">RepositorioListas</text>
+    <text x="139" y="386" font-size="12" fill="#475569">criar, entrar, membros</text>
+    <rect x="222" y="342" width="160" height="56" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="302" y="366" font-size="13" font-weight="700" fill="#0f172a">RepositorioProdutos</text>
+    <text x="302" y="386" font-size="12" fill="#475569">catálogo de 20</text>
+    <rect x="390" y="342" width="110" height="56" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="445" y="366" font-size="13" font-weight="700" fill="#0f172a">Sessao</text>
+    <text x="445" y="386" font-size="12" fill="#475569">conta anónima</text>
+    <rect x="508" y="342" width="188" height="56" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+    <text x="602" y="366" font-size="13" font-weight="700" fill="#0f172a">Preferencias</text>
+    <text x="602" y="386" font-size="12" fill="#475569">DataStore: nome e código</text>
+  </g>
+
+  <line x1="380" y1="402" x2="380" y2="456" stroke="#94a3b8" stroke-width="2" marker-end="url(#setaClara)"/>
+
+  <!-- Sincronização -->
+  <text x="68" y="446" font-size="12" font-weight="700" fill="#64748b" letter-spacing="0.6">SINCRONIZAÇÃO SEM REDE</text>
+  <rect x="574" y="430" width="122" height="24" rx="12" fill="#eef6ff" stroke="#1d72c9" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="635" y="447" font-size="12" font-weight="700" fill="#15569a" text-anchor="middle">MODO_SYNC</text>
+
+  <rect x="64" y="462" width="306" height="126" rx="10" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+  <text x="80" y="488" font-size="15" font-weight="700" fill="#7a5a00">A · Fila do Firebase</text>
+  <g font-size="13" fill="#334155">
+    <text x="80" y="512">persistência offline do SDK</text>
+    <text x="80" y="532">envia sozinha quando volta a rede</text>
+    <text x="80" y="552">conflito: fica a última escrita</text>
+    <text x="80" y="572">o ecrã não mostra o que falta enviar</text>
+  </g>
+
+  <rect x="390" y="462" width="306" height="126" rx="10" fill="#eef6ff" stroke="#1d72c9" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="406" y="488" font-size="15" font-weight="700" fill="#15569a">B · Fila própria no Room</text>
+  <g font-size="13" fill="#334155">
+    <text x="406" y="512">cada alteração guarda até onde chegou:</text>
+    <text x="406" y="532">telemóvel → servidor → outro telemóvel</text>
+    <text x="406" y="552">envia por ordem, por internet ou SMS</text>
+    <text x="406" y="572">conflito: junta e avisa “a dobrar”</text>
+  </g>
+
+  <line x1="543" y1="590" x2="543" y2="620" stroke="#94a3b8" stroke-width="2" marker-end="url(#setaClara)"/>
+
+  <!-- Canal SMS -->
+  <text x="68" y="612" font-size="12" font-weight="700" fill="#64748b" letter-spacing="0.6">SEM DADOS MÓVEIS · CANAL SMS (SÓ B)</text>
+  <rect x="64" y="624" width="632" height="150" rx="10" fill="#eef6ff" stroke="#1d72c9" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="548" y="636" width="136" height="24" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="616" y="653" font-size="12" font-weight="700" fill="#166534" text-anchor="middle">ensaio 9 dez ✓</text>
+  <text x="80" y="656" font-size="14" font-weight="700" fill="#15569a">Envio</text>
+  <g font-size="13" fill="#334155">
+    <text x="80" y="680">SmsManager, envio automático</text>
+    <text x="80" y="700">pede SEND_SMS; num .apk é preciso</text>
+    <text x="80" y="720">“Permitir definições restritas” 1 vez</text>
+  </g>
+  <text x="390" y="656" font-size="14" font-weight="700" fill="#15569a">Receção</text>
+  <g font-size="13" fill="#334155">
+    <text x="390" y="680">SMS Retriever, sem permissões</text>
+    <text x="390" y="700">só apanha SMS com o código da app</text>
+    <text x="390" y="720">apanhou-o logo, também em 2.º plano</text>
+  </g>
+  <line x1="80" y1="734" x2="680" y2="734" stroke="#cfe3f7" stroke-width="1"/>
+  <text x="80" y="756" font-size="13" fill="#334155">Cada SMS leva uma assinatura (HMAC): SMS falsos são recusados e repetidos ignorados</text>
+
+  <!-- Medição -->
+  <text x="68" y="806" font-size="12" font-weight="700" fill="#64748b" letter-spacing="0.6">MEDIÇÃO</text>
+  <rect x="64" y="818" width="632" height="50" rx="10" fill="#f3f8ff" stroke="#1d72c9" stroke-width="2"/>
+  <text x="80" y="848" font-size="13" fill="#334155"><tspan font-weight="700" fill="#15569a">RegistoSync</tspan>: cada evento vai para o Logcat com a hora em milissegundos</text>
+
+  <!-- ===================== Meio: decisões e Firebase ===================== -->
+  <rect x="770" y="110" width="420" height="200" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="790" y="138" font-size="14" font-weight="700" fill="#0f172a">Decisões até 9 dez</text>
+  <g font-size="13" fill="#334155">
+    <text x="790" y="164">• Sem dados: o próprio telemóvel envia um SMS.</text>
+    <text x="802" y="184">A Firebase não envia SMS com alterações.</text>
+    <text x="790" y="210">• Envio automático: desbloqueio uma vez por pessoa.</text>
+    <text x="790" y="236">• A ou B: decido no fim, com as medições.</text>
+    <text x="790" y="262">• Conflito na B: junta as duas e avisa “a dobrar”.</text>
+    <text x="790" y="288">• A app é distribuída como .apk no GitHub.</text>
+  </g>
+
+  <rect x="820" y="330" width="340" height="250" rx="16" fill="#f1f6f3" stroke="#0f1f1b" stroke-width="2"/>
+  <text x="840" y="362" font-size="17" font-weight="700" fill="#0f1f1b">Firebase · plano gratuito</text>
+  <rect x="840" y="378" width="300" height="118" rx="8" fill="#ffffff" stroke="#4a5e58" stroke-width="1.5"/>
+  <text x="856" y="402" font-size="14" font-weight="700" fill="#0f172a">Realtime Database</text>
+  <g font-size="13" fill="#334155" font-family="Consolas, monospace">
+    <text x="856" y="426">/listas/{código}/membros</text>
+    <text x="856" y="448">/listas/{código}/itens <tspan font-family="Segoe UI, Arial, sans-serif" fill="#a67c00">(por fazer)</tspan></text>
+    <text x="856" y="470">/produtos <tspan font-family="Segoe UI, Arial, sans-serif" fill="#64748b">(catálogo)</tspan></text>
+  </g>
+  <rect x="840" y="508" width="300" height="56" rx="8" fill="#ffffff" stroke="#4a5e58" stroke-width="1.5"/>
+  <text x="856" y="532" font-size="14" font-weight="700" fill="#0f172a">Authentication anónima</text>
+  <text x="856" y="552" font-size="13" fill="#334155">cada telemóvel tem um uid</text>
+
+  <!-- Ligações pela internet -->
+  <line x1="722" y1="525" x2="818" y2="525" stroke="#00463c" stroke-width="2.5" marker-start="url(#setaVerde)" marker-end="url(#setaVerde)"/>
+  <text x="770" y="515" font-size="12" fill="#00463c" text-anchor="middle">internet</text>
+  <line x1="1162" y1="525" x2="1238" y2="525" stroke="#00463c" stroke-width="2.5" marker-start="url(#setaVerde)" marker-end="url(#setaVerde)"/>
+  <text x="1200" y="515" font-size="12" fill="#00463c" text-anchor="middle">internet</text>
+
+  <!-- Ligação por SMS -->
+  <line x1="722" y1="700" x2="1238" y2="700" stroke="#ea580c" stroke-width="2.5" marker-start="url(#setaLaranja)" marker-end="url(#setaLaranja)"/>
+  <text x="980" y="688" font-size="13" font-weight="700" fill="#c2410c" text-anchor="middle">SMS pela rede móvel, sem dados</text>
+  <text x="980" y="724" font-size="13" font-style="italic" fill="#9a3412" text-anchor="middle">“Cesto: a Pessoa 1 pôs o leite no carrinho” + código</text>
+
+  <!-- ===================== Telemóvel da Pessoa 2 ===================== -->
+  <rect x="1240" y="110" width="320" height="790" rx="28" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+  <text x="1264" y="146" font-size="18" font-weight="700" fill="#0f172a">Telemóvel da Pessoa 2</text>
+  <text x="1264" y="168" font-size="13" fill="#64748b">a mesma app</text>
+
+  <rect x="1264" y="192" width="272" height="94" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+  <text x="1280" y="220" font-size="14" font-weight="700" fill="#0f172a">Interface</text>
+  <text x="1280" y="244" font-size="13" fill="#334155">vê “No carrinho da Pessoa 1”</text>
+  <text x="1280" y="264" font-size="13" fill="#334155">e, na B, o aviso “a dobrar”</text>
+
+  <rect x="1264" y="342" width="272" height="56" rx="8" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+  <text x="1280" y="376" font-size="14" font-weight="700" fill="#0f172a">Repositórios e DataStore</text>
+
+  <rect x="1264" y="462" width="272" height="126" rx="10" fill="#fff8e1" stroke="#a67c00" stroke-width="2"/>
+  <text x="1280" y="490" font-size="14" font-weight="700" fill="#0f172a">Sincronização</text>
+  <g font-size="13" fill="#334155">
+    <text x="1280" y="514">A ou B, igual à Pessoa 1</text>
+    <text x="1280" y="534">ouve a lista em tempo real</text>
+  </g>
+
+  <rect x="1264" y="624" width="272" height="150" rx="10" fill="#eef6ff" stroke="#1d72c9" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1280" y="656" font-size="14" font-weight="700" fill="#15569a">Canal SMS</text>
+  <g font-size="13" fill="#334155">
+    <text x="1280" y="680">o SMS Retriever apanha a mensagem</text>
+    <text x="1280" y="700">e aplica a alteração na lista local;</text>
+    <text x="1280" y="720">sobe para o Firebase quando</text>
+    <text x="1280" y="740">voltar a rede</text>
+  </g>
+
+  <rect x="1264" y="818" width="272" height="50" rx="10" fill="#f3f8ff" stroke="#1d72c9" stroke-width="2"/>
+  <text x="1280" y="848" font-size="13" fill="#334155"><tspan font-weight="700" fill="#15569a">RegistoSync</tspan> → Logcat</text>
+
+  <!-- ===================== Medições ===================== -->
+  <path d="M380 902 L380 995 L516 995" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#setaCinza)"/>
+  <path d="M1400 902 L1400 995 L1084 995" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#setaCinza)"/>
+  <rect x="520" y="960" width="560" height="70" rx="12" fill="#f3f8ff" stroke="#1d72c9" stroke-width="2"/>
+  <text x="540" y="989" font-size="14" font-weight="700" fill="#15569a" font-family="Consolas, monospace">medicoes/tempos.py</text>
+  <text x="540" y="1012" font-size="13" fill="#334155">junta os registos dos dois telemóveis, acerta os relógios → resultados.csv</text>
+</svg>

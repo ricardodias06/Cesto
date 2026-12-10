@@ -1,0 +1,17 @@
+# Ensaio do SMS, 9 dez 2026. Linhas do Logcat (etiqueta EnsaioSms) no emulator-5554, que faz de Pessoa 1 e envia.
+# Protocolo, ponto 12. A hora "t" é a do emulador, em milissegundos.
+# 1) App instalada com o adb: envio para o 5556 e para o número completo. Os dois saem (ok=true), mas nenhum chega ao 5556.
+1796845607.228  3536  3536 I EnsaioSms: evento=ABRIU hash=iyUyGEctPD/ t=1796845607227
+1796845613.881  3536  3536 I EnsaioSms: evento=ENVIO n=1 para=5556 bytes=59 t=1796845613880
+1796845622.956  3536  3536 I EnsaioSms: evento=ENVIO_RESULTADO n=1 ok=true codigo=-1 t=1796845622956
+1796845626.858  3536  3536 I EnsaioSms: evento=ESCUTA_INICIADA t=1796845626858
+1796845784.584  3536  3536 I EnsaioSms: evento=ENVIO n=2 para=15555215556 bytes=59 t=1796845784584
+1796845785.288  3536  3536 I EnsaioSms: evento=ENVIO_RESULTADO n=2 ok=true codigo=-1 t=1796845785288
+# 2) App instalada como descarregada (pm install --package-source 4). O pedido de permissão é recusado ("App was denied access to SMS").
+#    Depois de permitir as definições restritas, a permissão é dada e o SMS sai.
+12-09 19:55:31.868 13978 13978 I EnsaioSms: evento=ABRIU hash=iyUyGEctPD/ t=1796846131866
+12-09 19:55:32.690 13978 13978 I EnsaioSms: evento=ESCUTA_INICIADA t=1796846132690
+12-09 19:56:03.655 13978 13978 I EnsaioSms: evento=PERMISSAO nome=android.permission.SEND_SMS dada=false t=1796846163655
+12-09 19:56:48.468 13978 13978 I EnsaioSms: evento=PERMISSAO nome=android.permission.SEND_SMS dada=true t=1796846208468
+12-09 19:56:48.479 13978 13978 I EnsaioSms: evento=ENVIO n=1 para=5556 bytes=59 t=1796846208479
+12-09 19:56:49.032 13978 13978 I EnsaioSms: evento=ENVIO_RESULTADO n=1 ok=true codigo=-1 t=1796846209032

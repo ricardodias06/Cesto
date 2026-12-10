@@ -7,7 +7,9 @@ Como comparo as duas abordagens de sincronização sem rede (A e B) com a mesma 
 A decisão a estudar: o que acontece a uma marcação feita sem rede, dentro do supermercado?
 
 - **Abordagem A, fila do Firebase.** O SDK guarda a escrita no telemóvel (persistência offline ligada) e envia-a quando houver rede. Se duas pessoas marcarem o mesmo produto, fica a última escrita. O ecrã não mostra o que está por enviar.
-- **Abordagem B, fila própria no Room.** Cada alteração fica numa tabela do Room com um estado (PENDENTE, CONFIRMADA ou RECUSADA) e é enviada por ordem quando a rede volta. A marcação usa uma transação: fica quem chegou primeiro e o outro recebe um aviso. O ecrã mostra um relógio enquanto está pendente e um visto quando o servidor confirma.
+- **Abordagem B, fila própria no Room, com SMS.** Cada alteração fica numa tabela do Room e guarda até onde chegou: só no telemóvel, no servidor ou já no telemóvel do outro. Com internet vai por ordem para a Firebase; sem dados vai por SMS (ponto 12). Se duas pessoas mexerem no mesmo produto sem rede, a app junta as duas alterações e avisa "a dobrar". O ecrã mostra um relógio enquanto a alteração está só no telemóvel, um visto quando chega ao servidor e dois vistos quando chega ao outro telemóvel.
+
+Revisto a 9 dez: na proposta, o conflito da B era resolvido com uma transação (ficava quem chegasse primeiro). Com o SMS, as alterações também viajam sem passar pelo servidor, por isso passou a ser "junta e avisa". A razão está na nota técnica, secção 4.
 
 A app vai ter um interruptor (MODO_SYNC) que escolhe A ou B. Assim mede-se a mesma app e só muda a abordagem.
 
@@ -16,8 +18,8 @@ A app vai ter um interruptor (MODO_SYNC) que escolhe A ou B. Assim mede-se a mes
 | Critério | Como se mede | Unidade |
 |---|---|---|
 | Perda de dados | Marcações que não chegam ao outro telemóvel ou que são sobrescritas sem aviso | N.º em 5 repetições |
-| Tempo até o outro ver | Hora de receção na Pessoa 2 menos hora de envio na Pessoa 1, tiradas do Logcat e corrigidas com a diferença de relógio (ponto 5) | ms (média e pior caso) |
-| Clareza para o utilizador | O ecrã diz o que ainda está por enviar? | Sim ou não, com captura |
+| Tempo até o outro ver | Hora de receção na Pessoa 2 menos hora de envio na Pessoa 1, tiradas do Logcat e corrigidas com a diferença de relógio (ponto 5). Na B também sem dados (SMS) | ms (média e pior caso) |
+| Clareza para o utilizador | O ecrã diz o que ainda está por enviar e até onde chegou? | Sim ou não, com captura |
 | Esforço | Alterações nos commits de cada abordagem | Linhas e ficheiros |
 
 ## 3. Material
@@ -43,6 +45,8 @@ Correm na consola do PC (PowerShell ou Git Bash), na pasta do projeto. O `adb` e
 | Fechar a app à força | `adb -s <serial> shell am force-stop pt.umaia.cesto` |
 | Modo de avião ligado / desligado | `adb -s <serial> shell cmd connectivity airplane-mode enable` / `disable` |
 | Desligar / ligar o Wi-Fi | `adb -s <serial> shell svc wifi disable` / `enable` |
+| Desligar / ligar os dados móveis | `adb -s <serial> shell svc data disable` / `enable` |
+| Simular a chegada de um SMS | `adb -s <serial> emu sms send <número de quem envia> "<texto>"` |
 | Rede lenta | `adb -s <serial> emu network speed edge` e `adb -s <serial> emu network delay edge` (ou `gprs`) |
 | Voltar à rede normal | `adb -s <serial> emu network speed full` e `adb -s <serial> emu network delay none` |
 | Ver o perfil de rede atual | `adb -s <serial> emu network status` |
@@ -91,7 +95,7 @@ A app escreve no Logcat (`RegistoSync.kt`, feito a 8 dez na tarefa tac3a), com a
 evento=ENVIO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747406884
 ```
 
-- `evento`: ENVIO (a app vai escrever na Firebase, depois de confirmar que há ligação), RECECAO (a app viu esse sítio pela primeira vez: chegou de outro telemóvel ou já lá estava quando a app abriu), e só na B: PENDENTE, CONFIRMADA e RECUSADA.
+- `evento`: ENVIO (a app vai escrever na Firebase, depois de confirmar que há ligação), RECECAO (a app viu esse sítio pela primeira vez: chegou de outro telemóvel ou já lá estava quando a app abriu) e, só na B, os eventos de até onde chegou cada alteração e do SMS (definidos na semana 5).
 - `sitio`: o caminho na Firebase. É o que liga o envio num telemóvel à receção no outro. Para já há `listas/<código>` (criar uma lista) e `listas/<código>/membros/<uid>` (entrar numa lista). Na semana 4 junta-se a marcação de cada produto.
 - `abordagem`: A ou B. Para já é sempre A.
 - `t`: hora do telemóvel em milissegundos (`System.currentTimeMillis()`).
@@ -112,7 +116,7 @@ Quem é a Pessoa 1 ou a Pessoa 2 vê-se pelo nome do ficheiro do registo (ponto 
 
 ## 8. Cenários
 
-5 repetições de cada cenário com cada abordagem: 4 cenários × 2 abordagens × 5 repetições = 40 repetições.
+5 repetições de cada cenário com cada abordagem: 4 cenários × 2 abordagens × 5 repetições = 40 repetições, mais 5 do cenário sem dados, que só existe na B. 45 no total.
 
 ### Normal
 
@@ -139,7 +143,7 @@ Esperado: as 3 chegam depois de reabrir. Mede-se o tempo desde que a app reabre 
 3. Desligar o modo de avião no Pixel_9. Esperar 5 s. Desligar no Pixel_9_2.
 4. Esperar 30 s. Guardar os registos e uma captura dos dois ecrãs.
 
-Esperado: na A fica a marcação de quem ligou por último e a outra desaparece sem aviso (conta como 1 perda). Na B fica a primeira e a Pessoa 2 vê "Já estava no carrinho da Pessoa 1" (0 perdas).
+Esperado: na A fica a marcação de quem ligou por último e a outra desaparece sem aviso (conta como 1 perda). Na B ficam as duas: a app junta-as e os dois veem o aviso "a dobrar" (0 perdas).
 
 ### Recuperação
 
@@ -151,9 +155,18 @@ Esperado: na A fica a marcação de quem ligou por último e a outra desaparece 
 
 Esperado: o tempo sobe com EDGE e mais ainda com GPRS, sem perdas. Na B o relógio mostra a espera.
 
+### Sem dados (só na B)
+
+1. No Pixel_9 (a Pessoa 1, na loja): desligar o Wi-Fi e os dados móveis. Fica só com rede para chamadas e SMS.
+2. No Pixel_9_2, a Pessoa 2 (em casa, com internet) acrescenta p20 à lista.
+3. O SMS não passa de um emulador para o outro (ponto 12). Por isso, nos emuladores, copia-se o texto do SMS do registo da Pessoa 2 e simula-se a chegada no Pixel_9 com o comando de SMS da consola. Com dois telemóveis reais, o SMS segue pela rede móvel.
+4. Esperar 30 s. Guardar os registos e uma captura dos dois ecrãs.
+
+Esperado: o p20 aparece no telemóvel da Pessoa 1 com uma notificação e com a indicação de que veio por SMS; no da Pessoa 2 aparecem os dois vistos. Nos emuladores mede-se só se chega e o que o ecrã mostra. O tempo do SMS só se mede com dois telemóveis reais (extra A). A regra de quando a app manda um SMS fecha-se na semana 5, quando a B existir.
+
 ## 9. Onde ficam os resultados
 
-**Registos:** um ficheiro por telemóvel e por repetição, em `medicoes/`, com o nome `<abordagem>-<cenário>-r<repetição>-p<pessoa>.txt`. Exemplo: `A-falha-r3-p1.txt` é o registo da Pessoa 1 na 3.ª repetição do cenário de falha com a abordagem A. Cenários: `normal`, `falha`, `limite`, `recuperacao`.
+**Registos:** um ficheiro por telemóvel e por repetição, em `medicoes/`, com o nome `<abordagem>-<cenário>-r<repetição>-p<pessoa>.txt`. Exemplo: `A-falha-r3-p1.txt` é o registo da Pessoa 1 na 3.ª repetição do cenário de falha com a abordagem A. Cenários: `normal`, `falha`, `limite`, `recuperacao` e, só na B, `semdados`.
 
 **Tempos:** o `tempos.py` lê o registo de quem envia e o de quem recebe e mostra, para cada envio, o tempo já corrigido com os relógios, ou "não chegou":
 
@@ -161,12 +174,12 @@ Esperado: o tempo sobe com EDGE e mais ainda com GPRS, sem perdas. Na B o relóg
 py medicoes\tempos.py <registo de quem envia> <diferença dele> <registo de quem recebe> <diferença dele>
 ```
 
-**Tabela:** `medicoes/resultados.csv`, uma linha por repetição (40 linhas, já criadas a 8 dez com a abordagem, o cenário e a repetição preenchidos), com estas colunas:
+**Tabela:** `medicoes/resultados.csv`, uma linha por repetição (45 linhas: 40 criadas a 8 dez e 5 do cenário sem dados acrescentadas a 9 dez, com a abordagem, o cenário e a repetição preenchidos), com estas colunas:
 
 | Coluna | O que leva |
 |---|---|
 | abordagem | A ou B |
-| cenario | normal, falha, limite ou recuperacao |
+| cenario | normal, falha, limite, recuperacao ou semdados |
 | repeticao | 1 a 5 |
 | data | AAAA-MM-DD |
 | enviadas | marcações feitas |
@@ -217,3 +230,32 @@ O que isto mostra:
 - Sem a correção dos relógios, cada tempo vinha 281 ms mais alto: mais do dobro do tempo real nas repetições 1 e 2.
 - A repetição 5 foi lenta já no telemóvel da Pessoa 2: a sua própria escrita demorou cerca de 1,1 s a aparecer (nas outras, 0,3 a 0,5 s). O atraso veio da rede ou da Firebase nesse momento, não do método. O PC estava com 0,5 GB livres.
 - O Pixel_9 ficou duas vezes sem internet depois de um arranque rápido (a ligação era recusada). Um arranque a frio resolveu. Daí o passo 3 do ponto 7.
+
+## 12. Ensaio do SMS (9 dez)
+
+O SMS é a dependência mais incerta da abordagem B: se não funcionar, a B fica só com a internet. Antes de o pôr na Cesto, testei-o numa app à parte (`pt.umaia.ensaiosms`, fora do projeto), nos dois emuladores. A app escreve no Logcat com a etiqueta `EnsaioSms`.
+
+Três perguntas:
+
+1. A app consegue receber um SMS sem pedir permissões?
+2. Um SMS enviado num emulador chega ao outro?
+3. Numa app instalada por .apk, como a Cesto vai ser distribuída, o envio automático funciona?
+
+Como fiz:
+
+1. Instalei a app nos dois emuladores. Ao abrir, a app mostra o seu código de 11 caracteres (`iyUyGEctPD/`, com a chave de debug) e começa a escutar com o SMS Retriever. O SMS Retriever não pede permissões e só entrega à app os SMS que trazem esse código.
+2. No emulator-5554 (Pessoa 1), a app enviou com o SmsManager um SMS para o 5556 e depois para o número completo do 5556 (15555215556).
+3. Como o SMS não chegou (ver abaixo), simulei a chegada no emulator-5556 com o comando de SMS da consola (ponto 4): um SMS da Cesto com o código, outro igual com a app em 2.º plano e um sem o código.
+4. Instalei a app no 5554 como se tivesse sido descarregada da internet (`pm install --package-source 4`) e tentei enviar outra vez.
+
+| Pergunta | O que vi | Evidência |
+|---|---|---|
+| Receber sem permissões | Sim. A app apanhou o SMS da Cesto logo que chegou, também com a app em 2.º plano. O SMS sem o código foi ignorado, como devia. | `medicoes/ensaio-sms/registo-p2.txt` |
+| De um emulador para o outro | Não chega. O envio sai sem erro (`ok=true`), mas o outro emulador nunca o recebe, nem com o número curto nem com o completo. É uma limitação desta versão do emulador (37.3.10). | `medicoes/ensaio-sms/registo-p1.txt` |
+| Enviar numa app instalada por .apk | Bloqueado à primeira. Ao pedir a permissão de enviar SMS, o Android 17 mostra "App was denied access to SMS". Depois de Definições → Apps → a app → ⋮ → "Allow restricted settings" (num telemóvel real pede o PIN), aparece o pedido normal e o SMS sai. | `medicoes/ensaio-sms/aviso-sms-bloqueado.png` e `registo-p1.txt` |
+
+O que decidi com isto:
+
+- O envio é automático, como na proposta. Cada pessoa desbloqueia as definições restritas uma vez, e a app vai ter um ecrã-guia com esses passos. Sem a permissão, a Cesto funciona só com internet.
+- Nos emuladores, a chegada de um SMS simula-se pela consola. A prova completa, de um telemóvel ao outro, faz-se com dois telemóveis reais (extra A).
+- Não meço o tempo do SMS nos emuladores. A chegada pela consola não passa pela rede móvel, e neste ensaio não medi os relógios (ponto 5), que a 8 dez estavam até 0,6 s atrasados. O tempo do SMS só se mede com telemóveis reais.

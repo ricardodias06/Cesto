@@ -56,3 +56,16 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
 - **Correção:** o atalho passou a tocar no botão de esconder do teclado. O Pixel_9 voltou a ter rede com um arranque a frio, e o protocolo manda confirmar a internet antes de medir. A medição dos relógios usa o meio entre a hora antes e a hora depois do `adb` e faz-se no início e no fim da sessão. O script aceita UTF-8 e UTF-16.
 - **Como verifiquei:** compilei e corri nos dois emuladores. Em 5 repetições, a Pessoa 2 entrou na lista e a Pessoa 1 viu-a chegar em 127, 116, 196, 200 e 917 ms, já corrigidos com os relógios (sem a correção seriam mais 281 ms). Testei o script com os registos em UTF-8 e em UTF-16 e deu o mesmo tempo. Os registos e as medições dos relógios estão em `medicoes/` e o resumo no protocolo, ponto 11.
 - **O que aprendi:** o método tem de ser testado antes das medições, porque os relógios mudam de um arranque para o outro e um emulador pode ficar sem rede sem dar sinal. Um tempo alto também tem de ser explicado: na repetição 5, a própria escrita da Pessoa 2 já tinha sido lenta.
+
+## 6. Ensaio do SMS, diagrama e plano revisto (9 dez 2026)
+
+- **Sugestão:** o ensaio do SMS foi feito com ajuda de IA: uma app à parte, fora do projeto, que envia um SMS com o `SmsManager` e recebe com o SMS Retriever, e os testes nos dois emuladores. O diagrama da arquitetura (`docs/tac/arquitetura.svg`) e a revisão da parte de TAC do plano também foram feitos com ajuda de IA.
+- **O que aconteceu:**
+    - a IA esperava que o SMS chegasse de um emulador ao outro. O envio dizia que tinha saído (`ok=true`), mas o outro emulador nunca o recebeu, com nenhum dos números;
+    - para testar a app como um .apk descarregado, a primeira tentativa foi instalá-la pela app Ficheiros do emulador, e o instalador recusou;
+    - a primeira versão do diagrama dizia que, na B, "fica quem chega primeiro" (a transação da proposta), mas já tínhamos decidido juntar as duas alterações e avisar "a dobrar";
+    - o diagrama dizia que a app apanhou o SMS "em 0,3 s". Esse tempo foi tirado sem corrigir os relógios dos emuladores, que a 8 dez estavam até 0,6 s atrasados;
+    - o diagrama também dizia que a Firebase "só envia SMS no plano pago". Não está certo: a Firebase só envia SMS com códigos de verificação, no login por telefone, e nunca SMS com alterações a uma lista.
+- **Correção:** a chegada do SMS passou a ser simulada com o comando de SMS da consola do emulador, e a prova completa fica para dois telemóveis reais. A app foi instalada com `pm install --package-source 4`, que a marca como descarregada. No diagrama: "junta e avisa 'a dobrar'", "apanhou-o logo" sem o número e "a Firebase não envia SMS com alterações".
+- **Como verifiquei:** li os registos dos dois emuladores (`medicoes/ensaio-sms/`). Com a app instalada como descarregada, vi o aviso "App was denied access to SMS" (captura `aviso-sms-bloqueado.png`). Depois de permitir as definições restritas, o registo passou a `dada=true` e o SMS saiu. Comparei o diagrama com o que tinha decidido e com o protocolo, ponto 5, sobre os relógios.
+- **O que aprendi:** um envio que diz "saiu" não prova que chegou: é preciso ver o outro lado. Um tempo sem a correção dos relógios não vale como medição. O diagrama tem de ser comparado com as decisões, porque a IA pode repetir o que estava na proposta.

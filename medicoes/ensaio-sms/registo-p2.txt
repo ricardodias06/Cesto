@@ -1,0 +1,16 @@
+# Ensaio do SMS, 9 dez 2026. Linhas do Logcat (etiqueta EnsaioSms) no emulator-5556, que faz de Pessoa 2 e recebe.
+# Protocolo, ponto 12. A hora "t" é a do emulador, em milissegundos.
+# 1) A app escuta, mas os SMS enviados pelo 5554 nunca chegam (limitação do emulador).
+1796845603.782  4691  4691 I EnsaioSms: evento=ABRIU hash=iyUyGEctPD/ t=1796845603782
+1796845610.779  4691  4691 I EnsaioSms: evento=ESCUTA_INICIADA t=1796845610779
+# 2) Chegada simulada pela consola: emu sms send 5554 "Cesto: a Pessoa 1 pos o leite no carrinho (consola). iyUyGEctPD/"
+1796845773.894  7622  7622 I EnsaioSms: evento=ABRIU hash=iyUyGEctPD/ t=1796845773894
+1796845774.849  7622  7622 I EnsaioSms: evento=ESCUTA_INICIADA t=1796845774849
+1796845776.537  7622  7622 I EnsaioSms: evento=RECECAO sms=[Cesto: a Pessoa 1 pos o leite no carrinho (consola). iyUyGEctPD/] t=1796845776537
+1796845776.571  7622  7622 I EnsaioSms: evento=ESCUTA_INICIADA t=1796845776571
+# 3) SMS sem o código da app: emu sms send 5554 "Cesto: SMS sem codigo da app (n3)". Não aparece nenhuma RECECAO: foi ignorado.
+# 4) Com a app em 2.º plano: emu sms send 5554 "Cesto: a Pessoa 1 pos o pao no carrinho (n4). iyUyGEctPD/"
+1796846235.796 12530 12530 I EnsaioSms: evento=ABRIU hash=iyUyGEctPD/ t=1796846235796
+1796846236.413 12530 12530 I EnsaioSms: evento=ESCUTA_INICIADA t=1796846236413
+1796846246.482 12530 12530 I EnsaioSms: evento=RECECAO sms=[Cesto: a Pessoa 1 pos o pao no carrinho (n4). iyUyGEctPD/] t=1796846246482
+1796846246.761 12530 12530 I EnsaioSms: evento=ESCUTA_INICIADA t=1796846246761

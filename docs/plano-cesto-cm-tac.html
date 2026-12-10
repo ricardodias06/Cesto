@@ -245,7 +245,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
     <div class="cab">
       <div>
         <h1>Plano Cesto: Computação Móvel e Tópicos Avançados</h1>
-        <p class="lead">A Cesto é a app de CM e, em TAC, o protótipo do M2: a mesma lista partilhada, estudada no momento em que a rede falha dentro do supermercado. O percurso principal de TAC mostra-se a 17 dez e tudo fica pronto até <b id="fimTxt">30 dez</b>. Janeiro fica para as defesas.</p>
+        <p class="lead">A Cesto é a app de CM e, em TAC, o protótipo do M2: a mesma lista partilhada, estudada no momento em que a rede falha dentro do supermercado. O percurso principal de TAC mostra-se a 17 dez e tudo fica pronto até <b id="fimTxt">30 dez</b>. Janeiro fica para as defesas: as de TAC estão previstas para 13 e 14 jan.</p>
       </div>
       <dl class="figs" id="figs"></dl>
     </div>
@@ -292,24 +292,37 @@ tr.feito td:not(:first-child){color:var(--mut)}
         <p>A Cesto tem essa decisão no centro: <b>o que acontece a uma marcação feita sem rede?</b> Por isso, em vez de dois projetos soltos, há um protótipo com duas avaliações diferentes:</p>
         <ul class="estrut">
           <li><b>CM avalia a app</b><span>: os ecrãs, a Firebase, o Room e a lista partilhada.</span></li>
-          <li><b>TAC avalia o estudo da sincronização</b><span>: a segunda abordagem (uma fila própria com estados e uma regra de conflito), as medições em dois telemóveis e a nota técnica com a decisão.</span></li>
+          <li><b>TAC avalia o estudo da sincronização</b><span>: a segunda abordagem (uma fila própria no telemóvel, que envia por internet ou, sem dados, por SMS, e junta as alterações sem perdas), as medições em dois telemóveis e a nota técnica com a decisão.</span></li>
         </ul>
         <p>Para as duas avaliações não se misturarem, a proposta de TAC diz claramente que a base é o projeto de CM, cada commit indica a UC (<code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>) e o material de TAC fica numa pasta própria do repositório.</p>
       </div>
     </div>
-    <h3>Estado a 2 de dezembro</h3>
+    <h3>O que a torna diferente</h3>
+    <p>O professor de TAC pediu uma funcionalidade que se destaque e que dê mesmo jeito a quem usa a app. A resposta cabe numa frase: <b>a Cesto continua a funcionar quando a internet falha dentro do supermercado.</b> Quatro coisas, todas da abordagem B e todas de TAC:</p>
+    <ul class="estrut">
+      <li><b>Chega mesmo sem dados</b><span>: sem internet, a alteração segue por SMS, enviado pelo próprio telemóvel. A Pessoa 2, em casa, lembra-se do detergente e ele chega ao telemóvel da Pessoa 1, que está na loja, com uma notificação.</span></li>
+      <li><b>Nada se perde</b><span>: se os dois mexem no mesmo produto sem rede, a app junta as duas alterações e avisa “leite a dobrar”, em vez de apagar uma em silêncio.</span></li>
+      <li><b>Sabes o que o outro já sabe</b><span>: cada produto mostra até onde chegou a alteração (no teu telemóvel, no servidor ou no telemóvel do outro) e se foi por internet ou por SMS.</span></li>
+      <li><b>“Vou eu”</b><span>: antes de ir ao corredor, reservas o produto e o outro não vai também.</span></li>
+    </ul>
+    <p>Cada SMS vai assinado, para um SMS falso ser recusado e um repetido ser ignorado. Só se usam serviços gratuitos: a Firebase no plano gratuito e o SMS do próprio telemóvel. A app é distribuída como .apk no GitHub.</p>
+    <h3>Estado a 9 de dezembro</h3>
     <div class="tw"><table class="stack">
       <thead><tr><th>O quê</th><th>Estado</th><th>Evidência</th></tr></thead>
       <tbody>
-        <tr><td>Projeto Android criado e configurado (Firebase, Room, DataStore e Navigation)</td><td class="s">Feito</td><td>Commits no GitHub</td></tr>
-        <tr><td>Firebase: Realtime Database e login anónimo</td><td class="s">Feito</td><td>Consola da Firebase</td></tr>
+        <tr><td>Projeto Android configurado (Firebase, Room, DataStore e Navigation) e repositório com o professor de CM</td><td class="s">Feito</td><td>Commits no GitHub</td></tr>
         <tr><td>Design dos 4 ecrãs e dos 5 estados</td><td class="s">Feito</td><td><a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Figma</a></td></tr>
-        <tr><td>Modelo de produto e dados de teste</td><td class="s">Feito</td><td>Commit <code>CM: Modelo Produto e dados de teste</code></td></tr>
-        <tr><td>Ecrã de entrada, só o aspeto (adiantado da semana 3; a ligação à Firebase vem depois)</td><td class="s">Feito</td><td>Commit <code>CM: implementação do ecrã de entrada</code></td></tr>
-        <tr><td>Proposta do M2</td><td class="s">Submetida</td><td>Moodle e pasta de TAC no repositório</td></tr>
-        <tr><td>Diário de bordo e registo de IA</td><td class="s">Iniciados</td><td>Commit <code>TAC: diário e registo de IA</code></td></tr>
-        <tr><td>Professor de CM no repositório e confirmação das duas UCs</td><td>Por fazer</td><td></td></tr>
-        <tr><td>Semana 2: tema com as cores do Figma, ecrãs de produtos e detalhe, protocolo de medição</td><td>Em curso</td><td></td></tr>
+        <tr><td>Ecrãs de entrada, produtos e detalhe iguais ao Figma, com a navegação</td><td class="s">Feito</td><td>Commits <code>d8fa813</code> e <code>9b52851</code></td></tr>
+        <tr><td>Catálogo de 20 produtos e regras de acesso na Firebase</td><td class="s">Feito</td><td>Commit <code>27b5b2e</code></td></tr>
+        <tr><td>App ligada à Firebase (login anónimo, produtos e listas) e ao DataStore</td><td class="s">Feito</td><td>Commit <code>d1ac2d1</code></td></tr>
+        <tr><td>Proposta do M2</td><td class="s">Submetida</td><td>Moodle e <code>docs/tac/proposta.md</code></td></tr>
+        <tr><td>Protocolo de medição e secções 1 e 2 da nota técnica</td><td class="s">Feito</td><td><code>docs/tac/</code></td></tr>
+        <tr><td>Registo de eventos e primeiro teste do método (mediana de 196 ms, 0 perdas)</td><td class="s">Feito</td><td>Commit <code>36c92e7</code> e <code>medicoes/</code></td></tr>
+        <tr><td>Ensaio do SMS entre dois telemóveis (a dependência mais incerta)</td><td class="s">Feito</td><td><code>docs/tac/protocolo.md</code>, ponto 12</td></tr>
+        <tr><td>Diagrama da arquitetura</td><td class="s">Feito</td><td><code>docs/tac/arquitetura.svg</code></td></tr>
+        <tr><td>Registo semanal de 10/12</td><td class="s">Submetido</td><td>Moodle</td></tr>
+        <tr><td>Revisão de TAC: diagrama, alternativas e primeiro teste</td><td>9 ou 10 dez</td><td></td></tr>
+        <tr><td>Lista partilhada nos dois telemóveis</td><td>Por fazer, até 16 dez</td><td></td></tr>
       </tbody>
     </table></div>
   </div>
@@ -361,13 +374,17 @@ tr.feito td:not(:first-child){color:var(--mut)}
     </div>
     <div class="rota" aria-label="Caminho de uma marcação">
       <div class="no ncm"><span class="tipo">Telemóvel A</span><b>A Pessoa 1 marca o leite sem rede</b><span class="q">Cesto, com a abordagem A ou B</span></div>
-      <div class="seta"><span class="t">Quando volta a rede</span><span class="b">A: fila do Firebase · B: fila no Room</span></div>
-      <div class="no nfb"><span class="tipo">Partilhada</span><b>Firebase Realtime Database</b><span class="q">listas/K7MP2Q/itens</span></div>
-      <div class="seta scm"><span class="t">Tempo real</span><span class="b">listener do Firebase</span></div>
-      <div class="no ncm"><span class="tipo">Telemóvel B</span><b>A Pessoa 2 vê “No carrinho da Pessoa 1”</b><span class="q">e o tempo que demorou</span></div>
+      <div class="seta"><span class="t">Internet ou SMS</span><span class="b">A: fila do Firebase · B: fila no Room e SMS sem dados</span></div>
+      <div class="no nfb"><span class="tipo">Partilhada</span><b>Firebase Realtime Database</b><span class="q">listas/K7MP2Q/itens (o SMS vai direto ao outro telemóvel)</span></div>
+      <div class="seta scm"><span class="t">Tempo real</span><span class="b">listener do Firebase ou SMS Retriever</span></div>
+      <div class="no ncm"><span class="tipo">Telemóvel B</span><b>A Pessoa 2 vê “No carrinho da Pessoa 1”</b><span class="q">e, na B, até onde chegou</span></div>
       <div class="seta"><span class="t">Registo de eventos</span><span class="b">nos dois telemóveis</span></div>
       <div class="no ntac"><span class="tipo">TAC</span><b>Medições</b><span class="q">medicoes/ e resultados.csv</span></div>
     </div>
+    <figure style="margin:0 0 30px">
+      <a href="tac/arquitetura.svg" target="_blank" rel="noopener"><img src="tac/arquitetura.png" alt="Diagrama da arquitetura da Cesto: os dois telemóveis, a Firebase, o canal SMS e a medição" style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:#fff"></a>
+      <figcaption class="nota">Diagrama da arquitetura (9 dez). Amarelo é CM e azul é TAC; contorno cheio é feito e tracejado é por fazer. Toca na imagem para a abrir em grande.</figcaption>
+    </figure>
     <div class="duas">
       <div>
         <h3>Quem faz o quê</h3>
@@ -376,9 +393,10 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <tbody>
             <tr><td>Ecrãs, Firebase, Room e lista partilhada</td><td>É o projeto</td><td>Base do protótipo (abordagem A)</td></tr>
             <tr><td>Registo de eventos com a hora</td><td></td><td>Contribuição de TAC</td></tr>
-            <tr><td>Fila no Room, regra de conflito e indicador pendente/sincronizado</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
-            <tr><td>Protocolo, medições e nota técnica</td><td></td><td>Contribuição de TAC</td></tr>
-            <tr><td>Testes unitários</td><td>Testes do total, do código e do preço</td><td>Testes da regra de conflito</td></tr>
+            <tr><td>Fila no Room, junção sem perdas, “Vou eu” e até onde chegou cada alteração</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
+            <tr><td>Canal SMS: envio, receção e assinatura</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
+            <tr><td>Ensaios, diagrama, protocolo, medições e nota técnica</td><td></td><td>Contribuição de TAC</td></tr>
+            <tr><td>Testes unitários</td><td>Testes do total, do código e do preço</td><td>Testes da junção e da assinatura do SMS</td></tr>
           </tbody>
         </table></div>
       </div>
@@ -389,8 +407,9 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <tbody>
             <tr><td><code>app/</code></td><td>O código da app, das duas UCs</td></tr>
             <tr><td><code>firebase/</code></td><td>O catálogo de teste e as regras</td></tr>
-            <tr><td><code>docs/tac/</code></td><td>Protocolo, diário, registo de IA e nota técnica</td></tr>
-            <tr><td><code>medicoes/</code></td><td>Os registos de cada repetição e o <code>resultados.csv</code></td></tr>
+            <tr><td><code>docs/tac/</code></td><td>Protocolo, diário, registo de IA, rascunho da nota técnica e diagrama da arquitetura</td></tr>
+            <tr><td><code>relatorio/</code></td><td>A nota técnica em LaTeX, feita com o modelo do M2, e as figuras (pedida no enunciado)</td></tr>
+            <tr><td><code>medicoes/</code></td><td>Os registos de cada repetição, os do ensaio do SMS e o <code>resultados.csv</code></td></tr>
             <tr><td>Prefixo dos commits</td><td><code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>, para se ver de que UC é cada mudança</td></tr>
           </tbody>
         </table></div>
@@ -403,13 +422,14 @@ tr.feito td:not(:first-child){color:var(--mut)}
   <div class="wrap">
     <div class="sechead">
       <h2>Regras para as duas UCs não se atropelarem</h2>
-      <p>Sete regras que valem até à entrega, mais o plano B para o que pode correr mal.</p>
+      <p>Oito regras que valem até à entrega, mais o plano B para o que pode correr mal.</p>
     </div>
     <ul class="regras">
       <li><b>A CM funciona com a abordagem A.</b>Se a B não ficar pronta a tempo, a CM entrega-se com a abordagem do plano da Cesto e a TAC compara o que tiver medido.</li>
       <li><b>Um interruptor, duas abordagens.</b>Um interruptor na app escolhe A ou B, para medir as duas com a mesma app. A versão entregue fica com a abordagem escolhida no fim.</li>
       <li><b>Cada commit diz de que UC é.</b>Começa por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code> (quando mexe nas duas). Assim a contribuição própria de TAC vê-se no histórico, como pede a grelha.</li>
       <li><b>Transparência com os dois professores.</b>Ambos sabem que a base é a mesma e o que cada UC avalia. Fica escrito na proposta (questão 8).</li>
+      <li><b>Só serviços gratuitos.</b>A Firebase fica no plano gratuito e o SMS é enviado pelo próprio telemóvel. Nada que precise de um plano pago.</li>
       <li><b>Só dados de teste.</b>Os 20 produtos fictícios e nomes genéricos (Pessoa 1 e Pessoa 2). Nada de dados reais de pessoas.</li>
       <li><b>Registo de IA desde o primeiro dia.</b><code>docs/tac/ia.md</code>: o que a IA sugeriu, se aceitaste, corrigiste ou descartaste, e como verificaste.</li>
       <li><b>Medir antes de opinar.</b>Cada frase da nota técnica sobre resultados aponta para uma linha do <code>resultados.csv</code> ou para um ficheiro de <code>medicoes/</code>.</li>
@@ -418,12 +438,16 @@ tr.feito td:not(:first-child){color:var(--mut)}
     <div class="tw"><table class="stack">
       <thead><tr><th>Problema</th><th>Plano B</th></tr></thead>
       <tbody>
+        <tr><td>O professor de TAC acha que a Cesto não se destaca</td><td>O núcleo novo responde a isso: o SMS sem dados, a junção sem perdas e até onde chegou cada alteração. Mostra-se na revisão de 9 ou 10 dez, com o ensaio do SMS, e ajusta-se ao que ele disser.</td></tr>
         <tr><td>O professor de TAC não aceita a Cesto como base</td><td>A mesma decisão noutro contexto: o Exemplo B do enunciado (inspeções sem rede), reaproveitando o registo de eventos e a fila no Room.</td></tr>
         <tr><td>Firebase em baixo ou sem quota</td><td>Firebase Local Emulator Suite: a mesma base de dados a correr no PC, sem internet nem limites.</td></tr>
         <tr><td>Dois emuladores são pesados demais para o PC</td><td>Um emulador e um telemóvel real (extra A). Mede com cronómetro ou compara só a ordem dos eventos.</td></tr>
-        <tr><td>A abordagem B atrasa</td><td>Entrega a B sem a regra de conflito (só a fila com estados) e explica na nota técnica o que ficou por medir.</td></tr>
+        <tr><td>O emulador não entrega SMS de um emulador para o outro (confirmado a 9 dez)</td><td>A chegada simula-se com o comando de SMS da consola do emulador. A prova completa faz-se com dois telemóveis reais.</td></tr>
+        <tr><td>Dentro do supermercado também não sai SMS</td><td>Conta como resultado: um teste que contraria a hipótese vale se for explicado. A B continua a guardar a alteração e a mostrar que ainda não chegou.</td></tr>
+        <tr><td>Quem instala o .apk não quer permitir o envio de SMS</td><td>A Cesto funciona na mesma, só com internet. O ecrã-guia mostra os passos uma vez e explica porquê.</td></tr>
+        <tr><td>A abordagem B atrasa</td><td>Cortam-se primeiro as partes “se houver tempo” (verificação antes da caixa e teste de caos) e depois o “Vou eu”. A fila, a junção e o SMS não saem.</td></tr>
         <tr><td>O percurso principal de 17 dez está em risco</td><td>Mostra o que houver: entrada, produtos e a lista sem rede. A semana 4 é a prioridade absoluta.</td></tr>
-        <tr><td>Ficas uma semana atrasado</td><td>Cortam-se primeiro os extras e o vídeo. As medições de A e B e a nota técnica não saem.</td></tr>
+        <tr><td>Ficas uma semana atrasado</td><td>Cortam-se primeiro os extras, o vídeo e as partes “se houver tempo”. As medições de A e B e a nota técnica não saem.</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -438,13 +462,15 @@ tr.feito td:not(:first-child){color:var(--mut)}
     <div class="tw"><table class="stack">
       <thead><tr><th></th><th>A · Fila do Firebase</th><th>B · Fila própria no Room</th></tr></thead>
       <tbody>
-        <tr><td>Como funciona</td><td>O SDK guarda a escrita no telemóvel e envia-a quando houver rede (persistência offline, já ligada no plano de CM).</td><td>Cada alteração fica numa tabela do Room com um estado e é enviada por ordem quando a app deteta que a rede voltou.</td></tr>
-        <tr><td>O que o utilizador vê</td><td>Nada. A marcação parece feita, mesmo que ainda não tenha chegado.</td><td>Um relógio enquanto está pendente e um visto quando o servidor confirma.</td></tr>
-        <tr><td>Duas pessoas marcam o mesmo produto</td><td>Fica quem escreveu por último. A primeira marcação é apagada sem aviso.</td><td>Fica quem chegou primeiro (transação). O segundo vê “Já estava no carrinho da Pessoa 1”.</td></tr>
+        <tr><td>Como funciona</td><td>O SDK guarda a escrita no telemóvel e envia-a quando houver rede (persistência offline, já ligada no plano de CM).</td><td>Cada alteração fica numa tabela do Room e é enviada por ordem: pela internet quando há, por SMS quando não há dados.</td></tr>
+        <tr><td>Sem dados móveis</td><td>A alteração espera até voltar a internet.</td><td>Vai por SMS, enviado pelo próprio telemóvel, e o outro recebe-a com uma notificação.</td></tr>
+        <tr><td>O que o utilizador vê</td><td>Nada. A marcação parece feita, mesmo que ainda não tenha chegado.</td><td>Até onde chegou cada alteração: no telemóvel (relógio), no servidor (visto) ou no telemóvel do outro (dois vistos), e se foi por internet ou por SMS.</td></tr>
+        <tr><td>Duas pessoas marcam o mesmo produto</td><td>Fica quem escreveu por último. A primeira marcação é apagada sem aviso.</td><td>Ficam as duas. A app junta-as e avisa “leite a dobrar”.</td></tr>
         <tr><td>App fechada sem rede</td><td>O SDK guarda a fila em disco. A medição confirma se sobrevive.</td><td>A fila está no Room, por isso sobrevive ao fecho e ao reinício.</td></tr>
-        <tr><td>Esforço</td><td>Já existe no plano de CM.</td><td>Uma tabela nova, um sincronizador, uma transação e um ícone no ecrã.</td></tr>
+        <tr><td>Esforço</td><td>Já existe no plano de CM.</td><td>Uma tabela nova, um sincronizador, a junção, o canal SMS e os estados no ecrã.</td></tr>
       </tbody>
     </table></div>
+    <p class="nota"><b>Mudança desde a proposta:</b> na B, o conflito passou de “fica quem chega primeiro” (uma transação no servidor) para “junta as duas e avisa”. Com o SMS, as alterações também viajam sem passar pelo servidor, por isso deixa de haver quem decida quem chegou primeiro. Juntar dá o mesmo resultado em qualquer ordem e mostra o que aconteceu de facto: o leite está nos dois carrinhos.</p>
     <div class="duas">
       <div>
         <h3>Critérios</h3>
@@ -452,19 +478,20 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <thead><tr><th>Critério</th><th>Como se mede</th><th>Unidade</th></tr></thead>
           <tbody>
             <tr><td>Perda de dados</td><td>Alterações que não chegam ou que são sobrescritas sem aviso</td><td>N.º em 5 repetições</td></tr>
-            <tr><td>Tempo até o outro ver</td><td>Hora de receção na Pessoa 2 menos hora de envio na Pessoa 1, no Logcat</td><td>ms (média e pior caso)</td></tr>
-            <tr><td>Clareza para o utilizador</td><td>O ecrã diz o que está por enviar?</td><td>Sim ou não, com captura</td></tr>
+            <tr><td>Tempo até o outro ver</td><td>Hora de receção na Pessoa 2 menos hora de envio na Pessoa 1, no Logcat, com rede normal, lenta e sem dados</td><td>ms (média e pior caso)</td></tr>
+            <tr><td>Clareza para o utilizador</td><td>O ecrã diz o que está por enviar e até onde chegou?</td><td>Sim ou não, com captura</td></tr>
             <tr><td>Esforço</td><td>Alterações nos commits de cada abordagem</td><td>Linhas e ficheiros</td></tr>
           </tbody>
         </table></div>
       </div>
       <div>
         <h3>Se uma hipótese mudar</h3>
-        <p>O enunciado pede que na defesa expliques como adaptavas o projeto. Três respostas preparadas:</p>
+        <p>O enunciado pede que na defesa expliques como adaptavas o projeto e o que acontece se uma dependência falhar. Quatro respostas preparadas:</p>
         <ul class="estrut">
-          <li><b>Se o supermercado tivesse sempre boa rede</b><span>: a A chega, com menos código e o mesmo resultado no caso normal.</span></li>
-          <li><b>Se o que se marca valesse dinheiro</b><span> (encomendas, stock): a B passa a obrigatória e a regra de conflito muda para o servidor (Cloud Functions), onde ninguém a contorna.</span></li>
-          <li><b>Se a lista tivesse muitas pessoas ao mesmo tempo</b><span>: mede-se com 3 ou mais emuladores, e talvez “primeiro ganha” dê lugar a atribuir cada produto a uma pessoa antes de entrar na loja.</span></li>
+          <li><b>Se o supermercado tivesse sempre boa rede</b><span>: a A chega, com menos código e o mesmo resultado no caso normal. O SMS deixa de ser preciso.</span></li>
+          <li><b>Se o que se marca valesse dinheiro</b><span> (encomendas, stock): a regra de conflito passa para o servidor (Cloud Functions), onde ninguém a contorna, e o SMS só avisa, sem mudar nada.</span></li>
+          <li><b>Se a lista tivesse muitas pessoas ao mesmo tempo</b><span>: cada alteração passa a custar um SMS por pessoa. Juntam-se mais alterações em cada SMS ou manda-se só a quem está na loja, e mede-se com 3 ou mais emuladores.</span></li>
+          <li><b>Se a Firebase ou o SMS falharem</b><span>: sem Firebase, a alteração vai por SMS; sem SMS, fica na fila e o ecrã mostra que ainda não chegou. Se o SMS fosse pago ou bloqueado, desliga-se o interruptor do SMS e a B continua com a fila e os vistos.</span></li>
         </ul>
       </div>
     </div>
@@ -474,8 +501,9 @@ tr.feito td:not(:first-child){color:var(--mut)}
       <tbody>
         <tr><td>Normal</td><td>Os dois com rede. A Pessoa 1 marca 3 produtos.</td><td>A Pessoa 2 vê-os em menos de 1 s. 0 perdas.</td><td>Igual à A, e o visto aparece logo.</td></tr>
         <tr><td>Falha</td><td>A Pessoa 1 em modo de avião marca 3 produtos e a app é fechada à força. Reabre e liga a rede.</td><td>As 3 chegam depois de reabrir (a confirmar). Nada indicava que estavam pendentes.</td><td>Relógio nos 3, que passam a visto ao ligar. A Pessoa 2 recebe os 3.</td></tr>
-        <tr><td>Caso-limite</td><td>Os dois sem rede marcam o mesmo produto. Ligam-se com 5 s de diferença.</td><td>Fica o último. O primeiro perde a marcação sem saber.</td><td>Fica o primeiro. O segundo recebe o aviso.</td></tr>
+        <tr><td>Caso-limite</td><td>Os dois sem rede marcam o mesmo produto. Ligam-se com 5 s de diferença.</td><td>Fica o último. O primeiro perde a marcação sem saber.</td><td>Ficam as duas. Os dois veem o aviso “a dobrar”.</td></tr>
         <tr><td>Recuperação</td><td>Rede EDGE e depois GPRS no emulador da Pessoa 2. A Pessoa 1 marca 1 produto.</td><td>O tempo sobe. 0 perdas.</td><td>Tempo semelhante. O relógio mostra a espera.</td></tr>
+        <tr><td>Sem dados</td><td>A Pessoa 1 fica sem dados móveis, mas com rede para SMS. A Pessoa 2, em casa, acrescenta o papel higiénico.</td><td>Só chega quando a Pessoa 1 voltar a ter dados.</td><td>Chega por SMS, com uma notificação. No emulador, a chegada simula-se pela consola.</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -494,10 +522,11 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <li>Abre os dois emuladores<span>: um faz de Pessoa 1 e o outro de Pessoa 2. Entram os dois na mesma lista.</span></li>
           <li>Escolhe a abordagem<span> no interruptor da app e instala-a nos dois.</span></li>
           <li>Limpa o registo dos dois telemóveis<span>, faz o cenário e guarda o registo de cada um em <code>medicoes/</code>, com um nome que diga a abordagem, o cenário e a repetição.</span></li>
-          <li>Passa os números para o <code>resultados.csv</code><span>: 4 cenários × 2 abordagens × 5 repetições = 40 linhas.</span></li>
+          <li>Passa os números para o <code>resultados.csv</code><span>: 4 cenários × 2 abordagens × 5 repetições = 40 linhas, mais 5 do cenário sem dados na B.</span></li>
           <li>Commit <code>TAC:</code><span> com os ficheiros dessa sessão.</span></li>
         </ol>
         <p class="nota">Os relógios dos emuladores não batem certo com o do PC: nos testes houve diferenças de 0,1 a 0,6 s, e mudam de um arranque para o outro. Por isso, no início e no fim de cada sessão mede-se a diferença de cada telemóvel para o PC e os tempos são corrigidos com ela. O mesmo serve para um telemóvel real ligado ao PC (extra A).</p>
+        <p class="nota">O SMS de um emulador para o outro não chega na versão atual do emulador (ensaio de 9 dez): o envio sai, mas o outro nunca o recebe. Por isso, no cenário sem dados, a chegada simula-se com o comando de SMS da consola do emulador, e a prova completa faz-se com dois telemóveis reais.</p>
       </div>
       <div>
         <h3>Resultados (preenches no fim)</h3>
@@ -508,6 +537,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
             <tr><td>Falha</td><td></td><td></td><td></td><td></td></tr>
             <tr><td>Caso-limite</td><td></td><td></td><td></td><td></td></tr>
             <tr><td>Recuperação (EDGE e GPRS)</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Sem dados (SMS)</td><td></td><td></td><td></td><td></td></tr>
           </tbody>
         </table></div>
       </div>
@@ -524,44 +554,42 @@ tr.feito td:not(:first-child){color:var(--mut)}
     <div class="tw"><table class="stack">
       <thead><tr><th></th><th>Computação Móvel</th><th>Tópicos Avançados (M2, 50% da nota)</th></tr></thead>
       <tbody>
-        <tr><td>Avaliam</td><td>A app Cesto: ecrãs, Firebase, Room, lista partilhada</td><td>A decisão sobre a sincronização sem rede, a implementação da B e as medições</td></tr>
-        <tr><td>Repositório</td><td colspan="2"><code>ricardodias06/Cesto</code> (o mesmo, com <code>docs/tac/</code> e <code>medicoes/</code>)</td></tr>
-        <tr><td>Entregas</td><td>Código com tag v1.0, README e defesa</td><td>Código e README para reproduzir a demonstração, nota técnica de 2 a 3 páginas e defesa individual</td></tr>
-        <tr><td>Datas</td><td>Defesa a confirmar com o professor</td><td>Percurso principal a 17 dez, entrega a 30 dez, apresentação nas primeiras aulas de janeiro</td></tr>
+        <tr><td>Avaliam</td><td>A app Cesto: ecrãs, Firebase, Room, lista partilhada</td><td>A decisão sobre a sincronização sem rede, a abordagem B (com o canal SMS) e as medições</td></tr>
+        <tr><td>Repositório</td><td colspan="2"><code>ricardodias06/Cesto</code> (o mesmo, com <code>docs/tac/</code>, <code>medicoes/</code> e <code>relatorio/</code>). O enunciado de TAC prefere um repositório privado com o docente convidado.</td></tr>
+        <tr><td>Entregas</td><td>Código com tag v1.0, README e defesa</td><td>Arquivo do código com o README (instalar, carregar os dados de teste e repetir a demonstração) e a pasta <code>relatorio/</code>; nota técnica em LaTeX (2 a 3 páginas, modelo do M2) em PDF, com o diagrama e a tabela de testes; link do repositório e hash do commit final; defesa individual</td></tr>
+        <tr><td>Datas</td><td>Defesa a confirmar com o professor</td><td>Revisão a 9 ou 10 dez, percurso principal a 17 dez, entrega a 30 dez às 23h59, defesas previstas para 13 e 14 jan (5 minutos de demonstração e 5 de discussão)</td></tr>
       </tbody>
     </table></div>
     <h3>Grelha de TAC e o que a cobre</h3>
     <div class="tw"><table class="stack">
       <thead><tr><th>Critério</th><th>Valores</th><th>O que o cobre neste plano</th></tr></thead>
       <tbody>
-        <tr><td>Problema e âmbito</td><td>2</td><td>Questões 3 e 4 da proposta e a secção 1 da nota técnica</td></tr>
-        <tr><td>Implementação e contribuição própria</td><td>6</td><td>O registo de eventos, a abordagem B inteira e os commits <code>TAC:</code></td></tr>
-        <tr><td>Decisão e validação</td><td>5</td><td>Os 4 cenários nas duas abordagens, o <code>resultados.csv</code> e a escolha justificada</td></tr>
-        <tr><td>Documentação e reprodução</td><td>3</td><td>README com os comandos de medição e os dados de teste</td></tr>
-        <tr><td>Demonstração e defesa</td><td>4</td><td>Roteiro abaixo, vídeo de reserva e as respostas a “se uma hipótese mudar”</td></tr>
+        <tr><td>Problema, proposta de valor e soluções existentes</td><td>4</td><td>O público e a dificuldade, o que se espera ganhar e o que se observou no supermercado, e a comparação com o Bring!, o Listonic e o Google Keep, com fontes</td></tr>
+        <tr><td>Arquitetura, integração dos componentes e decisão técnica</td><td>5</td><td>O diagrama da arquitetura e a comparação A contra B com 4 critérios, com a escolha justificada</td></tr>
+        <tr><td>MVP funcional e contributo próprio</td><td>4</td><td>O percurso a funcionar nos dois telemóveis, o canal SMS, a junção sem perdas, os commits <code>TAC:</code> e a tabela da base partilhada com CM</td></tr>
+        <tr><td>Validação e reprodução</td><td>3</td><td>A tabela de testes (normal, falha, caso-limite e recuperação), o <code>resultados.csv</code>, os testes unitários e o README</td></tr>
+        <tr><td>Defesa e domínio do trabalho</td><td>4</td><td>Seguir uma alteração pela app, abrir a junção no código e explicar o que acontece se a Firebase ou o SMS falharem</td></tr>
       </tbody>
     </table></div>
     <div class="duas">
       <div>
-        <h3>Estrutura da nota técnica (2 a 3 páginas)</h3>
+        <h3>Estrutura da nota técnica (LaTeX, 2 a 3 páginas)</h3>
         <ol class="estrut">
-          <li>Problema e público<span>: quem usa, em que situação e porquê</span></li>
-          <li>A decisão<span>: as duas abordagens e os critérios</span></li>
-          <li>O que implementei<span>: separando o que é de CM do que é de TAC</span></li>
-          <li>Método<span>: emuladores, cenários, repetições e o registo de eventos</span></li>
-          <li>Resultados<span>: a tabela, com o caso normal, a falha e o caso-limite</span></li>
-          <li>Decisão<span>: o que ganho e o que perco com a escolha</span></li>
-          <li>Se uma hipótese mudar</li>
-          <li>Uso de IA<span>: uma sugestão aceite, corrigida ou descartada e como a verifiquei</span></li>
+          <li>Problema e público-alvo<span>: quem precisa, em que situação e como resolve hoje</span></li>
+          <li>Proposta de valor<span>: o que espero ganhar, como o verifico e o que observei</span></li>
+          <li>Soluções existentes<span>: 2 ou 3 apps ou processos, com a fonte de cada um</span></li>
+          <li>Arquitetura e decisão técnica<span>: o diagrama, A contra B com os critérios, a escolha e o que muda se uma hipótese mudar</span></li>
+          <li>Testes e evidências<span>: a tabela com o caso normal, a falha e o caso-limite ou de recuperação (esperado, observado e onde está a evidência)</span></li>
+          <li>Contributo próprio e uso de IA<span>: o que reutilizei, o que fiz, a tabela da base partilhada com CM e uma sugestão da IA aceite, corrigida ou descartada</span></li>
         </ol>
-        <h3>Roteiro da defesa de TAC</h3>
+        <h3>Roteiro da defesa de TAC (5 + 5 minutos)</h3>
         <ol class="horario">
-          <li><span class="h">0:00</span><div><b>O problema</b><p>A lista partilhada dentro de um supermercado sem rede.</p></div></li>
-          <li><span class="h">1:00</span><div><b>Percurso normal</b><p>Dois emuladores lado a lado: criar a lista, entrar com o código, marcar.</p></div></li>
-          <li><span class="h">2:30</span><div><b>Falha</b><p>Modo de avião, marcar, fechar a app à força, reabrir e ligar a rede.</p></div></li>
-          <li><span class="h">4:00</span><div><b>Caso-limite</b><p>Os dois marcam o mesmo produto sem rede: A sobrescreve, B avisa.</p></div></li>
-          <li><span class="h">5:30</span><div><b>Resultados e decisão</b><p>A tabela das duas abordagens e porque escolheste uma.</p></div></li>
-          <li><span class="h">7:00</span><div><b>IA e hipóteses</b><p>A sugestão do Kotlin corrigida e o que mudava se a rede fosse boa.</p></div></li>
+          <li><span class="h">0:00</span><div><b>O problema</b><p>A lista partilhada dentro de um supermercado sem dados.</p></div></li>
+          <li><span class="h">0:30</span><div><b>Percurso normal</b><p>Dois telemóveis lado a lado: criar a lista, entrar com o código, marcar.</p></div></li>
+          <li><span class="h">1:30</span><div><b>Sem dados</b><p>A Pessoa 2 acrescenta o detergente e ele chega por SMS à Pessoa 1, com os vistos a mostrar até onde chegou.</p></div></li>
+          <li><span class="h">2:30</span><div><b>Caso-limite</b><p>Os dois marcam o leite sem rede: a A apaga um em silêncio, a B junta e avisa “a dobrar”.</p></div></li>
+          <li><span class="h">3:30</span><div><b>Evidência e decisão</b><p>Abrir o <code>resultados.csv</code> e dizer que abordagem fica e porquê.</p></div></li>
+          <li><span class="h">5:00</span><div><b>Discussão</b><p>Seguir uma alteração pela app, abrir a junção no código, o que acontece se a Firebase ou o SMS falharem e como verifiquei o que a IA sugeriu.</p></div></li>
         </ol>
       </div>
       <div>
@@ -569,16 +597,19 @@ tr.feito td:not(:first-child){color:var(--mut)}
         <div class="tw"><table class="stack" id="matriz">
           <thead><tr><th>Ok</th><th>Teste</th><th>Esperado</th><th>Sem.</th></tr></thead>
           <tbody>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt1" aria-label="Teste 1 passou"><span class="box"></span></label></td><td>Normal, abordagem A</td><td>A Pessoa 2 vê em menos de 1 s, 0 perdas</td><td>4</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt2" aria-label="Teste 2 passou"><span class="box"></span></label></td><td>Falha, abordagem A</td><td>As marcações chegam depois de reabrir com rede</td><td>4</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt3" aria-label="Teste 3 passou"><span class="box"></span></label></td><td>Caso-limite, abordagem A</td><td>Fica o último; contado como sobrescrita</td><td>4</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt4" aria-label="Teste 4 passou"><span class="box"></span></label></td><td>Recuperação, abordagem A (EDGE e GPRS)</td><td>Tempos no CSV</td><td>4</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt5" aria-label="Teste 5 passou"><span class="box"></span></label></td><td>Normal, abordagem B</td><td>Visto em menos de 1 s</td><td>5</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt6" aria-label="Teste 6 passou"><span class="box"></span></label></td><td>Falha, abordagem B</td><td>Relógio e depois visto; 0 perdas</td><td>5</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt7" aria-label="Teste 7 passou"><span class="box"></span></label></td><td>Caso-limite, abordagem B</td><td>Fica o primeiro; aviso ao segundo</td><td>5</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt8" aria-label="Teste 8 passou"><span class="box"></span></label></td><td>Recuperação, abordagem B (EDGE e GPRS)</td><td>Tempos no CSV</td><td>5</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt9" aria-label="Teste 9 passou"><span class="box"></span></label></td><td>Testes unitários da regra de conflito</td><td>Todos verdes</td><td>5</td></tr>
-            <tr><td><label class="mini"><input type="checkbox" data-id="mt10" aria-label="Teste 10 passou"><span class="box"></span></label></td><td>README seguido do zero</td><td>A demonstração reproduz-se sem ajuda</td><td>6</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt13" aria-label="Ensaio do SMS (dependência mais incerta): passou"><span class="box"></span></label></td><td>Ensaio do SMS (dependência mais incerta)</td><td>Receção sem permissões; envio bloqueado até permitir</td><td>3</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt1" aria-label="Normal, abordagem A: passou"><span class="box"></span></label></td><td>Normal, abordagem A</td><td>A Pessoa 2 vê em menos de 1 s, 0 perdas</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt2" aria-label="Falha, abordagem A: passou"><span class="box"></span></label></td><td>Falha, abordagem A</td><td>As marcações chegam depois de reabrir com rede</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt3" aria-label="Caso-limite, abordagem A: passou"><span class="box"></span></label></td><td>Caso-limite, abordagem A</td><td>Fica o último; contado como sobrescrita</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt4" aria-label="Recuperação, abordagem A (EDGE e GPRS): passou"><span class="box"></span></label></td><td>Recuperação, abordagem A (EDGE e GPRS)</td><td>Tempos no CSV</td><td>4</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt5" aria-label="Normal, abordagem B: passou"><span class="box"></span></label></td><td>Normal, abordagem B</td><td>Dois vistos em menos de 1 s</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt6" aria-label="Falha, abordagem B: passou"><span class="box"></span></label></td><td>Falha, abordagem B</td><td>Relógio e depois visto; 0 perdas</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt7" aria-label="Caso-limite, abordagem B: passou"><span class="box"></span></label></td><td>Caso-limite, abordagem B</td><td>Ficam as duas; aviso “a dobrar” nos dois</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt8" aria-label="Recuperação, abordagem B (EDGE e GPRS): passou"><span class="box"></span></label></td><td>Recuperação, abordagem B (EDGE e GPRS)</td><td>Tempos no CSV</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt11" aria-label="Sem dados, abordagem B (SMS): passou"><span class="box"></span></label></td><td>Sem dados, abordagem B (SMS)</td><td>Chega por SMS, com notificação</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt12" aria-label="SMS falso e SMS repetido: passou"><span class="box"></span></label></td><td>SMS falso e SMS repetido</td><td>O falso é recusado e o repetido ignorado</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt9" aria-label="Testes unitários da junção: passou"><span class="box"></span></label></td><td>Testes unitários da junção</td><td>As duas listas ficam iguais, em qualquer ordem</td><td>5</td></tr>
+            <tr><td><label class="mini"><input type="checkbox" data-id="mt10" aria-label="README seguido do zero: passou"><span class="box"></span></label></td><td>README seguido do zero</td><td>A demonstração reproduz-se sem ajuda</td><td>6</td></tr>
           </tbody>
         </table></div>
       </div>
@@ -589,7 +620,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
 
 <footer class="rodape band">
   <div class="wrap">
-    <p>Plano feito a 25 nov 2026 e revisto a 30 nov. A parte de TAC segue o enunciado do M2, com a Cesto como base. Os prazos de TAC vêm do enunciado: percurso principal a 17 dez, entrega a 30 dez e apresentações nas primeiras aulas de janeiro.</p>
+    <p>Plano feito a 25 nov 2026 e revisto a 30 nov e a 9 dez. A revisão de 9 dez refez a parte de TAC: o canal SMS, a junção sem perdas, o ensaio do SMS e o enunciado do M2 atualizado (grelha, nota técnica em LaTeX e datas). Os prazos de TAC vêm do enunciado: revisão a 9 ou 10 dez, percurso principal a 17 dez, entrega a 30 dez às 23h59 e defesas previstas para 13 e 14 jan.</p>
     <p>Este documento é só o plano: o que fazer, quando e porquê. Os passos técnicos de CM estão no <a href="https://claude.ai/artifact/1Uk8MnJzE2omxvABsEjmkQ" target="_blank" rel="noopener">guia de implementação</a>, o código está no repositório e o design no <a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Figma</a>.</p>
     <p>Para pequenas mudanças, usa Configurar e “Acrescentar uma tarefa tua” em cada semana. O progresso marcado fica guardado neste browser.</p>
   </div>
@@ -642,48 +673,62 @@ const SEMANAS = [
     { id: 'cm3c', t: '<b>3.3</b> Ecrãs a ler os dados da Firebase.', d: 'Teste: mudar um preço na consola da Firebase e ver a app atualizar sozinha.' },
     { id: 'cm4a', t: '<b>4.1</b> Guardar no telemóvel o nome e o código da lista (DataStore) e criar as listas na Firebase.' },
     { id: 'cm4b', t: '<b>4.2</b> Ecrã de entrada: criar uma lista ou entrar com o código. Testar com 2 emuladores.', d: 'O aspeto do ecrã já está feito (adiantado a 2 dez). Nesta semana liga-se à Firebase e ao DataStore.' } ] },
-  tac: { meta: 'a app regista os eventos de sincronização com a hora, e o método de medição já foi testado uma vez.', horas: 3, mapa: 'Registo', tarefas: [
+  tac: { meta: 'a app regista os eventos com a hora, o método de medição está testado e a revisão de 9 ou 10 dez tem o diagrama, as alternativas e o ensaio do SMS.', horas: 7, mapa: 'Revisão', tarefas: [
     { id: 'tac3a', t: 'Acrescentar à app um registo de eventos com a hora em milissegundos.', d: 'Só escreve no registo do sistema (Logcat): quem usa a app não vê nada de diferente. Os relógios dos dois emuladores não batem certo com o do PC, por isso mede-se a diferença de cada um em cada sessão e os tempos são corrigidos com ela.' },
     { id: 'tac3b', t: 'Primeiro teste do método: criar a lista num emulador e entrar no outro.', d: 'Mede-se o tempo entre os dois eventos. Serve para validar o método antes de a lista partilhada existir.' },
-    { id: 'tac3c', t: 'Preparar a folha de resultados.', d: 'Uma linha por repetição: cenário, abordagem, tempos, perdas e notas.' } ] },
-  lig: 'O registo de eventos entra na app de CM, mas não muda nada do que o utilizador vê.' },
+    { id: 'tac3c', t: 'Preparar a folha de resultados.', d: 'Uma linha por repetição: cenário, abordagem, tempos, perdas e notas.' },
+    { id: 'tac3d', t: 'Ensaio da dependência mais incerta: um SMS entre dois telemóveis, numa app à parte.', d: 'Feito a 9 dez. A app recebe o SMS sem pedir permissões (SMS Retriever) e ignora os SMS sem o código dela. Numa app instalada por .apk, o envio fica bloqueado até a pessoa permitir as definições restritas. O emulador não entrega SMS de um emulador para o outro, por isso a chegada simula-se pela consola. Os pormenores estão no protocolo, ponto 12.' },
+    { id: 'tac3e', t: 'Diagrama da arquitetura.', d: 'Os dois telemóveis, a Firebase, o canal SMS e a medição, com o que é de CM e de TAC e o que já está feito. Está em <code>docs/tac/arquitetura.svg</code> e em <a href="#ligacao">Como se ligam</a>.' },
+    { id: 'tac3f', t: 'Registo semanal de 10/12 no Moodle.' },
+    { id: 'tac3g', t: 'Revisão com o professor (9 ou 10 dez): o diagrama, as alternativas A e B e o ensaio do SMS.', d: 'Pedir a opinião dele sobre o canal por SMS e a junção sem perdas antes de os implementar. O guião e as perguntas estão em <code>docs/tac/revisao.md</code>, onde também se anota o que ele disse.' },
+    { id: 'tac3h', t: 'Teste no supermercado: em 2 ou 3 supermercados, ver onde há dados e onde sai um SMS.', d: 'Só com o telemóvel: em vários sítios da loja, anotar se uma página abre e se um SMS sai. Mostra se a hipótese do SMS se confirma, como pede o enunciado (benefício esperado contra observado). A folha para preencher está em <code>medicoes/teste-supermercado.md</code>.' },
+    { id: 'tac3i', t: 'Dar ao docente de TAC acesso ao repositório.', d: 'O enunciado prefere um repositório privado com o docente convidado. Se o repositório passar a privado, convidar também o professor de CM.' } ] },
+  lig: 'O registo de eventos entra na app de CM, mas não muda nada do que o utilizador vê. O ensaio do SMS foi feito numa app à parte, fora do projeto.' },
 
 { id: 's4', dias: 7, nome: 'Lista partilhada e percurso', troca: true,
   cm: { meta: 'a lista partilhada funciona em tempo real e sem internet, com o design do Figma, até 16 dez.', horas: 7, mapa: 'Lista', tarefas: [
     { id: 'cm5a', t: '<b>5.1</b> Base de dados local (Room) para a cópia da lista no telemóvel.' },
     { id: 'cm5b', t: '<b>5.2</b> Sincronização entre a Firebase e a cópia local.' },
     { id: 'cm5c', t: '<b>5.3</b> Ecrã da lista partilhada e barra de navegação. Testar com 2 emuladores e modo de avião, até 16 dez.', d: 'É a semana mais importante das duas UCs: sem a lista partilhada não há percurso principal de TAC a 17 dez.' } ] },
-  tac: { meta: 'o percurso principal foi mostrado a 17 dez e a abordagem A está medida nos 4 cenários.', horas: 4, mapa: 'Medir A', tarefas: [
+  tac: { meta: 'o percurso principal e um resultado de teste foram mostrados a 17 dez, os estados novos estão no Figma e a abordagem A está medida nos 4 cenários.', horas: 7, mapa: 'Medir A', tarefas: [
+    { id: 'tac4d', t: 'Desenhar no Figma os estados novos da lista.', d: '“Vou eu”, até onde chegou cada alteração (relógio, visto e dois vistos, por internet ou SMS), o aviso “a dobrar” e o ecrã-guia para permitir o envio de SMS. Os ecrãs da app têm de ficar iguais ao Figma.' },
     { id: 'tac4a', t: 'Registar os eventos “enviado” e “recebido” em cada alteração da lista.' },
-    { id: 'tac4b', t: 'Mostrar o percurso principal ao professor (17 dez).', d: 'Com a abordagem A: criar a lista, entrar com o código no segundo emulador, adicionar produtos, marcar sem rede, voltar a ligar e ver a marcação chegar ao outro.' },
-    { id: 'tac4c', t: 'Medir a abordagem A nos 4 cenários, com 5 repetições cada.', d: 'Normal, falha, caso-limite e recuperação, como em <a href="#decisao">A decisão</a>. Os registos de cada repetição e a folha de resultados ficam no repositório.' } ] },
+    { id: 'tac4b', t: 'Mostrar o percurso principal e pelo menos um resultado de teste ao professor (17 dez).', d: 'Com a abordagem A: criar a lista, entrar com o código no segundo emulador, adicionar produtos, marcar sem rede, voltar a ligar e ver a marcação chegar ao outro. O resultado de teste pode ser o tempo do caso normal ou o ensaio do SMS.' },
+    { id: 'tac4e', t: 'Registo semanal de 17/12 no Moodle, com o ensaio do SMS.' },
+    { id: 'tac4c', t: 'Medir a abordagem A nos 4 cenários, com 5 repetições cada.', d: 'Normal, falha, caso-limite e recuperação, como em <a href="#decisao">A decisão</a>. Os registos de cada repetição e a folha de resultados ficam no repositório.' },
+    { id: 'tac4f', t: 'Comparar a Cesto com 2 ou 3 apps que já existem (Bring!, Listonic e Google Keep), com fontes.', d: 'O que cada uma faz quando não há dados e o que a Cesto faz de diferente. É o critério das soluções existentes, na grelha.' } ] },
   lig: 'É aqui que as duas UCs se cruzam: a lista partilhada de CM é o percurso principal de TAC, mostrado a <b>17 de dezembro</b>.' },
 
-{ id: 's5', dias: 7, nome: 'Abordagem B', troca: true,
+{ id: 's5', dias: 7, nome: 'Abordagem B e SMS', troca: true,
   cm: { meta: 'os testes unitários passam e os testes manuais estão feitos.', horas: 3, mapa: 'Testes', tarefas: [
     { id: 'cm6a', t: '<b>6.1</b> Testes unitários: total da lista, código da lista e formatação do preço.' },
     { id: 'cm6b', t: '<b>6.2</b> Testes manuais: sem internet, códigos errados, duas pessoas a marcar ao mesmo tempo e rodar o ecrã.', d: 'Duas pessoas a marcar o mesmo produto é também o caso-limite de TAC.' } ] },
-  tac: { meta: 'a abordagem B funciona, tem testes e está medida nos mesmos 4 cenários.', horas: 7, mapa: 'Fila B', tarefas: [
-    { id: 'tac5a', t: 'Fila de alterações no telemóvel (Room), com um estado em cada alteração: pendente, confirmada ou recusada.' },
-    { id: 'tac5b', t: 'Enviar a fila por ordem quando a app deteta que a rede voltou, e só marcar como confirmada quando o servidor responde.' },
-    { id: 'tac5c', t: 'Regra de conflito: quem chega primeiro ao servidor fica com o produto, e o outro recebe um aviso.', d: 'Usa uma transação na Firebase: a marcação só é aceite se ninguém a tiver feito antes.' },
-    { id: 'tac5d', t: 'Mostrar em cada item se está pendente ou sincronizado, e um interruptor para escolher A ou B.', d: 'O interruptor permite medir as duas abordagens com a mesma app.' },
-    { id: 'tac5e', t: 'Testes unitários da regra de conflito.', d: 'O mesmo produto, duas marcações, por ordens diferentes.' },
-    { id: 'tac5f', t: 'Medir a abordagem B nos mesmos 4 cenários, com 5 repetições cada.' },
-    { id: 'tac5g', extra: 'A', t: 'Repetir o cenário de falha com um telemóvel real e um emulador.', d: 'Mostra que o resultado não depende do emulador.' } ] },
-  lig: 'A abordagem B muda a app de CM: a lista passa a mostrar o que está por enviar. A CM continua a funcionar com a abordagem A.' },
+  tac: { meta: 'a abordagem B funciona (a fila, a junção sem perdas, o “Vou eu”, até onde chegou cada alteração e o SMS), tem testes e está medida nos mesmos cenários.', horas: 11, mapa: 'B e SMS', tarefas: [
+    { id: 'tac5a', t: 'Fila de alterações no telemóvel (Room), em que cada alteração guarda até onde chegou: no telemóvel, no servidor ou no telemóvel do outro.' },
+    { id: 'tac5b', t: 'Enviar a fila por ordem quando a app deteta que a rede voltou, e só avançar o estado quando o servidor ou o outro telemóvel confirmam.' },
+    { id: 'tac5c', t: 'Regra de conflito: juntar as duas alterações e avisar “a dobrar”, em vez de apagar uma.', d: 'Com o SMS, as alterações também viajam sem passar pelo servidor, por isso não há quem decida quem chegou primeiro. Juntar dá o mesmo resultado em qualquer ordem.' },
+    { id: 'tac5h', t: '“Vou eu”: reservar um produto antes de ir ao corredor.', d: 'Se os dois reservarem o mesmo sem rede, a app junta as duas reservas e avisa “os dois vão buscar o leite”.' },
+    { id: 'tac5i', t: 'Canal SMS: sem dados, a alteração vai por SMS e o outro telemóvel recebe-a com uma notificação.', d: 'Envio automático com a permissão de enviar SMS e receção com o SMS Retriever, que não pede permissões. Várias alterações vão num só SMS e há um interruptor para desligar o SMS. Um ecrã-guia explica, uma vez, como permitir o envio numa app instalada por .apk.' },
+    { id: 'tac5j', t: 'SMS assinado: um SMS falso é recusado e um repetido é ignorado.', d: 'Cada SMS leva uma assinatura feita com uma chave que só os membros da lista têm.' },
+    { id: 'tac5d', t: 'Mostrar em cada item até onde chegou e por onde foi, e um interruptor para escolher A ou B.', d: 'O interruptor permite medir as duas abordagens com a mesma app.' },
+    { id: 'tac5e', t: 'Testes unitários da junção e da assinatura.', d: 'As mesmas alterações, em ordens diferentes, dão sempre a mesma lista. Um SMS com a assinatura errada é recusado.' },
+    { id: 'tac5f', t: 'Medir a abordagem B nos mesmos 4 cenários e no cenário sem dados, com 5 repetições cada.' },
+    { id: 'tac5k', t: 'Se houver tempo: verificação antes da caixa e teste de caos.', d: 'Um toque mostra o que falta, o que está a dobrar e o que ainda não chegou ao outro. O teste de caos liga e desliga a rede dos dois emuladores ao acaso durante 2 minutos e confirma no fim que as duas listas são iguais.' },
+    { id: 'tac5g', extra: 'A', t: 'Repetir o cenário de falha e o do SMS com dois telemóveis reais.', d: 'Mostra que o resultado não depende do emulador, e é a única forma de ver um SMS a ir de um telemóvel ao outro.' } ] },
+  lig: 'A abordagem B muda a app de CM: a lista passa a mostrar até onde chegou cada alteração, o “Vou eu” e o aviso “a dobrar”. A CM continua a funcionar com a abordagem A.' },
 
 { id: 's6', dias: 3, nome: 'Decisão e entrega', troca: true,
   cm: { meta: 'testada, com README e a versão 1.0 marcada: pronta para a defesa.', horas: 3, mapa: 'Pronta', tarefas: [
     { id: 'cm6c', t: '<b>6.3</b> Ícone da app e teste num telemóvel real (opcional).' },
     { id: 'cm7a', t: 'README: o que faz a app, como a correr e capturas de ecrã.' },
     { id: 'cm7b', t: 'Build limpo, commit final e marcar a versão 1.0.' } ] },
-  tac: { meta: 'a decisão está tomada, a nota técnica e o README estão feitos e o M2 está entregue (30 dez).', horas: 7, mapa: 'Entrega', tarefas: [
+  tac: { meta: 'a decisão está tomada, a nota técnica em LaTeX e o README estão feitos e o M2 está entregue (30 dez, até às 23h59).', horas: 8, mapa: 'Entrega', tarefas: [
     { id: 'tac6a', t: 'Comparar A e B com os resultados e decidir.', d: 'Médias e piores casos por cenário. A decisão diz o que se ganha e o que se perde, como pede o enunciado.' },
-    { id: 'tac6b', t: 'Nota técnica: resultados, decisão, “se uma hipótese mudar” e uso de IA.', d: '2 a 3 páginas no total, com a estrutura de <a href="#entregas">Entregas e defesa</a>.' },
-    { id: 'tac6c', t: 'README de reprodução.', d: 'Como montar os dois emuladores, carregar os dados de teste, escolher a abordagem, correr os cenários e onde ficam os resultados.' },
+    { id: 'tac6b', t: 'Nota técnica em LaTeX, com o modelo do M2, na pasta <code>relatorio/</code>.', d: '2 a 3 páginas, com a estrutura de <a href="#entregas">Entregas e defesa</a>: o diagrama, a tabela de testes, a comparação com as apps que já existem e a tabela da base partilhada com CM. Os rascunhos de <code>docs/tac/</code> passam para lá.' },
+    { id: 'tac6c', t: 'README de reprodução.', d: 'Como instalar a app (o .apk ou pelo Android Studio), carregar os dados de teste, montar os dois emuladores, escolher a abordagem, correr os cenários e onde ficam os resultados.' },
+    { id: 'tac6f', t: 'Publicar o .apk na página de versões do GitHub.', d: 'Com os passos para instalar e para permitir o envio de SMS.' },
     { id: 'tac6d', extra: 'B', t: 'Vídeo de 2 a 3 minutos do percurso, como reserva para a defesa.' },
-    { id: 'tac6e', t: 'Marcar a versão entregue e submeter no Moodle (30 dez).' } ] },
+    { id: 'tac6e', t: 'Marcar a versão entregue e submeter no Moodle até 30 dez às 23h59.', d: 'O PDF da nota técnica, o arquivo do código (com a pasta <code>relatorio/</code>), o link do repositório e o hash do commit final. O código anexado tem de ser o desse commit.' } ] },
   lig: 'A 30 de dezembro o M2 fica entregue e a CM fica pronta.' },
 
 { id: 'sf', rotulo: 'Folga', dias: 7, nome: 'Folga até à defesa e à apresentação', folga: true,
@@ -692,14 +737,14 @@ const SEMANAS = [
     { id: 'cm7d', t: 'Levar um telemóvel real e um emulador para mostrar a lista partilhada lado a lado.' },
     { id: 'cm8a', t: 'Na véspera, confirmar que a app compila e corre num emulador limpo.' } ] },
   tac: { meta: 'a apresentação está ensaiada e as perguntas difíceis têm resposta.', horas: 2, mapa: 'Defesa', tarefas: [
-    { id: 'tac7a', t: 'Ensaiar a defesa com o roteiro e cronometrar.' },
-    { id: 'tac7b', t: 'Preparar a resposta a “e se uma hipótese mudasse?”.', d: 'Três respostas prontas em <a href="#decisao">A decisão</a>.' },
-    { id: 'tac7c', t: 'Confirmar o horário da apresentação (primeiras aulas de janeiro).' } ] },
-  lig: 'A folga serve para ensaiar e corrigir. As apresentações de TAC são nas primeiras aulas de janeiro, em horários a confirmar.' }
+    { id: 'tac7a', t: 'Ensaiar a defesa com o roteiro e cronometrar: 5 minutos de demonstração e 5 de discussão.' },
+    { id: 'tac7b', t: 'Preparar as perguntas que o enunciado avisa: seguir um dado pela app, localizar uma decisão no código e o que acontece se uma dependência falhar.', d: 'As respostas a “e se uma hipótese mudasse?” estão em <a href="#decisao">A decisão</a>.' },
+    { id: 'tac7c', t: 'Confirmar o horário da defesa (previstas para 13 e 14 jan).' } ] },
+  lig: 'A folga serve para ensaiar e corrigir. As defesas de TAC estão previstas para 13 e 14 de janeiro, com horários a confirmar.' }
 ];
 
 const BASE = { cfg: { inicio: '2026-11-23', defesaCM: '', percursoTAC: '2026-12-17', entregaTAC: '2026-12-30', extraA: false, extraB: true, filtro: 'ambas', esconder: false },
-  feito: { cm1a: true, cm1b: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, tac1a: true, tac1c: true, tac1d: true }, notas: {}, extra: {} };
+  feito: { cm1a: true, cm1b: true, cm1c: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, cm2e: true, cm2c: true, cm2d: true, cm3a: true, cm3b: true, cm3x: true, cm3c: true, cm4a: true, cm4b: true, tac1a: true, tac1c: true, tac1d: true, tac2a: true, tac2b: true, tac2c: true, tac2d: true, tac3a: true, tac3b: true, tac3c: true, tac3d: true, tac3e: true, tac3f: true, mt13: true }, notas: {}, extra: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function juntar(r) {
   const s = clone(BASE);
