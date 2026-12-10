@@ -20,6 +20,7 @@ object CestoColors {
     val Placeholder = Color(0xFFA9AEA3)
     val PromoFundo = Color(0xFFFFE3CC)
     val PromoTexto = Color(0xFF8A3F00)
+    val Online = Color(0xFF2E9E4A)
     val Erro = Color(0xFFB3261E)
     val ErroFundo = Color(0xFFF9DEDC)
     val ErroTexto = Color(0xFF8C1D18)

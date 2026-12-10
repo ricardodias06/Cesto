@@ -28,4 +28,11 @@ class Preferencias(private val context: Context) {
             guardado[CODIGO] = codigo
         }
     }
+
+    suspend fun esquecer() {
+        context.dataStore.edit { guardado ->
+            guardado.remove(NOME)
+            guardado.remove(CODIGO)
+        }
+    }
 }

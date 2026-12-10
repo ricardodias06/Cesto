@@ -13,18 +13,24 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
+import pt.umaia.cesto.CestoApp
 import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RegistoSync
+import pt.umaia.cesto.data.RepositorioItens
 import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
 import pt.umaia.cesto.ui.entrada.EntradaViewModel
+import pt.umaia.cesto.ui.lista.ListaScreen
+import pt.umaia.cesto.ui.lista.ListaViewModel
 import pt.umaia.cesto.ui.produtos.ProdutosScreen
 import pt.umaia.cesto.ui.produtos.ProdutosViewModel
 
 const val ROTA_ENTRADA = "entrada"
 const val ROTA_PRODUTOS = "produtos"
 const val ROTA_DETALHE = "detalhe/{id}"
+const val ROTA_LISTA = "lista"
 
 @Composable
 fun Navegacao() {
@@ -34,14 +40,10 @@ fun Navegacao() {
     val lista by preferencias.lista.collectAsState(initial = null)
 
     LaunchedEffect(lista?.codigo) {
-        lista?.codigo?.let { RegistoSync.ouvirMembros(it) }
-    }
-
-    val mostrarCodigo = {
-        Toast.makeText(contexto, "Lista ${lista?.codigo.orEmpty()}: em breve", Toast.LENGTH_SHORT).show()
-    }
-    val emBreve = {
-        Toast.makeText(contexto, "Em breve: lista partilhada", Toast.LENGTH_SHORT).show()
+        val codigo = lista?.codigo ?: return@LaunchedEffect
+        val dao = (contexto.applicationContext as CestoApp).baseDados.itens()
+        launch { RegistoSync.ouvirMembros(codigo) }
+        launch { RepositorioItens.manterCopia(codigo, dao) }
     }
 
     NavHost(navController = nav, startDestination = ROTA_ENTRADA) {
@@ -70,7 +72,7 @@ fun Navegacao() {
                 estado = vm.estado,
                 onFiltro = vm::escolherFiltro,
                 onProdutoClick = { id -> if (ecra.ativo()) nav.navigate("detalhe/$id") },
-                onLista = mostrarCodigo,
+                onLista = { if (ecra.ativo()) nav.navigate(ROTA_LISTA) { launchSingleTop = true } },
             )
         }
 
@@ -81,7 +83,29 @@ fun Navegacao() {
                 onVoltar = { if (ecra.ativo()) nav.popBackStack() },
                 onDiminuir = vm::diminuir,
                 onAumentar = vm::aumentar,
-                onAdicionar = emBreve,
+                onAdicionar = {
+                    vm.adicionar {
+                        Toast.makeText(contexto, "Adicionado à lista", Toast.LENGTH_SHORT).show()
+                        if (ecra.ativo()) nav.popBackStack()
+                    }
+                },
+            )
+        }
+
+        composable(ROTA_LISTA) { ecra ->
+            val vm: ListaViewModel = viewModel()
+            ListaScreen(
+                estado = vm.estado,
+                onMarcar = vm::marcar,
+                onRemover = vm::remover,
+                onSair = {
+                    vm.sair {
+                        nav.navigate(ROTA_ENTRADA) {
+                            popUpTo(nav.graph.id) { inclusive = true }
+                        }
+                    }
+                },
+                onProdutos = { if (ecra.ativo()) nav.popBackStack(ROTA_PRODUTOS, inclusive = false) },
             )
         }
     }
