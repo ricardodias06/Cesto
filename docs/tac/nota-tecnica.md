@@ -1,6 +1,6 @@
 # Nota técnica - Cesto: a lista de compras partilhada quando a internet falha
 
-TAC, M2. Rascunho em Markdown, com as 6 partes que o enunciado pede. As secções 1, 2 e 4 estão escritas (revistas a 9 dez) e a 5 já tem os primeiros testes. A versão final é feita em LaTeX, com o modelo do M2, na pasta `relatorio/`.
+TAC, M2. Rascunho em Markdown, com as 6 partes que o enunciado pede. As secções 1, 2 e 4 estão escritas (revistas a 9 dez), a 3 foi escrita a 11 dez e a 5 já tem os primeiros testes. A versão final é feita em LaTeX, com o modelo do M2, na pasta `relatorio/`.
 
 ## 1. Problema e público-alvo
 
@@ -34,7 +34,34 @@ O que observei: (por preencher com o teste no supermercado e as medições).
 
 ## 3. Soluções existentes
 
-(por escrever na semana 4: o Bring!, o Listonic e o Google Keep, com a fonte de cada um. O que fazem quando não há dados e o que a Cesto faz de diferente.)
+Vi o que três apps conhecidas dizem fazer quando não há rede. Usei as páginas oficiais, consultadas a 11 dez 2026. Onde não encontrei informação oficial, digo-o.
+
+| | Bring! | Listonic | Google Keep | Cesto (abordagem B) |
+|---|---|---|---|---|
+| Marcar sem rede | Não encontrei informação oficial | Sim: vê, marca e edita sem ligação [2] | Sim | Sim |
+| Quando envia | Sincroniza a lista entre aparelhos [1]; não diz o que faz sem rede | Quando a rede volta [2], também nas listas partilhadas [3] | Quando volta a ligação [4] | Com internet, pela Firebase; sem dados, por SMS |
+| Sem dados, mas com rede para SMS | Não encontrei | Espera pela internet | Espera pela internet | Envia por SMS |
+| Duas pessoas mexem no mesmo sem rede | Não encontrei | Não encontrei | Avisa "Conflicting edits found" e a pessoa escolhe uma versão ou guarda as duas [5] | Junta as duas sozinha e avisa "a dobrar" |
+| Mostra o que ainda não chegou ao outro | Não encontrei | Avisa quando alguém muda a lista [6], mas não mostra o que está por enviar | Não encontrei | Relógio, visto e dois vistos em cada produto |
+| Reservar antes de ir ao corredor | Não encontrei | Não encontrei | Não | "Vou eu" |
+
+O que tiro daqui:
+
+- **Marcar sem rede e enviar depois já existe.** O Listonic e o Keep fazem isso, por isso a abordagem A, sozinha, não traz nada de novo. A diferença está na B.
+- **Nenhuma das três envia sem dados.** Todas esperam pela internet. A Cesto é a única que manda a alteração por SMS quando só há rede para chamadas.
+- **No conflito, o Keep pergunta.** Mostra as duas versões e a pessoa escolhe. A Cesto junta as duas sem perguntar e avisa. No supermercado, com o carrinho na mão, ninguém quer escolher versões.
+- **Nenhuma mostra até onde chegou cada alteração.** O Listonic avisa quando alguém muda a lista, mas não diz se a minha marcação já saiu do telemóvel.
+
+Limite desta comparação: vem do que as apps dizem nas páginas delas. Falta confirmar com um teste rápido em modo de avião, sobretudo no Bring!, que não diz nada sobre o uso sem rede.
+
+Fontes:
+
+1. Bring! Shopping List & Recipes, App Store: https://apps.apple.com/us/app/-/id580669177
+2. Listonic, "Every Listonic feature, explained" (pergunta "Does Listonic work offline?"): https://listonic.com/features
+3. Listonic, listas partilhadas: https://listonic.com/features/share-lists
+4. Google Keep, página do produto: https://workspace.google.com/intl/en_ie/products/keep
+5. Ajuda do Google Keep, "Fix problems with Google Keep" (secção "Conflicting edits in a note"): https://support.google.com/keep/answer/6102239?hl=en&co=GENIE.Platform%3DAndroid
+6. Listonic, avisos quando alguém muda a lista: https://listonic.com/features/notifications
 
 ## 4. Arquitetura e decisão técnica
 
@@ -77,8 +104,12 @@ Os cenários são cinco: normal, falha (marcar sem rede e fechar a app à força
 | SMS sem o código da app | Falha | É ignorado | Foi ignorado | Protocolo ponto 12 |
 | SMS de um emulador para o outro | Falha | Chega ao outro emulador | O envio saiu sem erro, mas não chegou: limitação do emulador | `medicoes/ensaio-sms/registo-p1.txt` |
 | Enviar SMS numa app instalada por .apk | Caso-limite | Aparece o pedido de permissão | Bloqueado ("App was denied access to SMS") até permitir as definições restritas; depois o SMS saiu | `medicoes/ensaio-sms/aviso-sms-bloqueado.png` |
+| Abordagem A, normal: a Pessoa 1 marca 3 produtos (11 dez) | Normal | Chegam em menos de 1 s, 0 perdas | 15 de 15 chegaram; mediana 39 ms, pior caso 62 ms | `medicoes/A-normal-*`, protocolo ponto 13 |
+| Abordagem A, falha: marca 3 sem rede, fecha a app e reabre com rede | Falha | Chegam depois de reabrir; nada mostra que estão pendentes | 15 de 15 chegaram, 2,3 a 3,9 s depois de reabrir. Sem rede, cada produto dizia "No teu carrinho", e só a faixa geral avisava que não havia internet | `medicoes/A-falha-*`, `A-falha-r1-p1.png` |
+| Abordagem A, caso-limite: os dois marcam o mesmo produto sem rede | Caso-limite | Fica uma marcação e a outra perde-se sem aviso | 1 perda em cada uma das 5 repetições, sempre sem aviso. Em 4 ficou a da Pessoa 2 e numa a da Pessoa 1: fica quem chega por último ao servidor | `medicoes/A-limite-*` e capturas da repetição 1 |
+| Abordagem A, recuperação: a Pessoa 2 em EDGE e depois em GPRS | Recuperação | O tempo sobe com EDGE e mais com GPRS, 0 perdas | 10 de 10 chegaram, em 43 a 58 ms: quase o mesmo que com rede normal. No teste extra, com a Pessoa 2 em GPRS a enviar, 81 a 90 ms. Uma alteração tem poucas centenas de bytes, e o limite do emulador corta sobretudo a velocidade | `medicoes/A-recuperacao-*`, protocolo ponto 13 |
 
-(As medições de A e B entram aqui nas semanas 4 e 5.)
+(As medições da B entram aqui na semana 5.)
 
 ## 6. Contributo próprio e uso de IA
 

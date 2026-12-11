@@ -1,0 +1,14 @@
+Diferença de relógio de cada emulador para o PC (hora do emulador - hora do PC), em ms.
+Método: hora do PC antes e depois de ler a do emulador (adb shell date +%s%3N), e usa-se o meio. Três leituras em cada emulador; fica o valor do meio.
+
+18:48, início das medições da abordagem A (os dois arrancados a frio, sem janela)
+emulator-5554 (Pixel_9, Pessoa 1):   -738   -787   -774   -> -774
+emulator-5556 (Pixel_9_2, Pessoa 2): -614   -677   -682   -> -677
+
+19:45, fim das medições (depois da recuperação e do teste extra)
+emulator-5554 (Pixel_9, Pessoa 1):   -810   -821   -822   -> -821
+emulator-5556 (Pixel_9_2, Pessoa 2): -740   -740   -741   -> -740
+
+Usado nos cálculos: Pessoa 1 -774, Pessoa 2 -677 (os do início).
+No início, as 3 leituras de cada emulador variaram até 49 ms (5554) e 68 ms (5556).
+Em quase uma hora, cada relógio mexeu cerca de 50 a 60 ms, mas a diferença entre os dois só mudou 16 ms (97 para 81).

@@ -1,0 +1,15 @@
+--------- beginning of main
+         1797018080.181 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/membros/KfYl8rnhxDS77P4p2IgDDKbCjtZ2 abordagem=A t=1797018080181
+         1797018080.181 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/membros/TSUDKmxmZTfhPCiPvs9Z1hHRe8h2 abordagem=A t=1797018080181
+         1797018080.181 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p01 abordagem=A t=1797018080181
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p05 abordagem=A t=1797018080182
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p07 abordagem=A t=1797018080182
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p11 abordagem=A t=1797018080182
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p13 abordagem=A t=1797018080182
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p15 abordagem=A t=1797018080182
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p17 abordagem=A t=1797018080182
+         1797018080.182 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p19 abordagem=A t=1797018080182
+         1797018126.858 11701 11701 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p19 abordagem=A t=1797018126858
+         1797018126.879 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p19 abordagem=A t=1797018126879
+         1797018154.151 11701 11701 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p19 abordagem=A t=1797018154151
+         1797018154.188 11701 11701 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p19 abordagem=A t=1797018154188

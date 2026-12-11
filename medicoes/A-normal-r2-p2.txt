@@ -1,0 +1,4 @@
+--------- beginning of main
+         1797015651.784 14710 14710 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p01 abordagem=A t=1797015651784
+         1797015655.008 14710 14710 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p05 abordagem=A t=1797015655008
+         1797015658.217 14710 14710 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p07 abordagem=A t=1797015658217

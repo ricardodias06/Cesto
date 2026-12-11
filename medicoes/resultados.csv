@@ -1,24 +1,24 @@
 abordagem,cenario,repeticao,data,enviadas,recebidas,perdas,tempo_1_ms,tempo_2_ms,tempo_3_ms,pendente_visivel,notas
-A,normal,1,,,,,,,,,
-A,normal,2,,,,,,,,,
-A,normal,3,,,,,,,,,
-A,normal,4,,,,,,,,,
-A,normal,5,,,,,,,,,
-A,falha,1,,,,,,,,,
-A,falha,2,,,,,,,,,
-A,falha,3,,,,,,,,,
-A,falha,4,,,,,,,,,
-A,falha,5,,,,,,,,,
-A,limite,1,,,,,,,,,
-A,limite,2,,,,,,,,,
-A,limite,3,,,,,,,,,
-A,limite,4,,,,,,,,,
-A,limite,5,,,,,,,,,
-A,recuperacao,1,,,,,,,,,
-A,recuperacao,2,,,,,,,,,
-A,recuperacao,3,,,,,,,,,
-A,recuperacao,4,,,,,,,,,
-A,recuperacao,5,,,,,,,,,
+A,normal,1,2026-12-11,3,3,0,44,38,35,não,"p01, p05 e p07. Relógios: -774 (Pessoa 1) e -677 (Pessoa 2); as 3 leituras de cada um variaram até 68 ms, da mesma ordem que os tempos"
+A,normal,2,2026-12-11,3,3,0,38,36,41,não,"p01, p05 e p07. Relógios: -774 (Pessoa 1) e -677 (Pessoa 2); as 3 leituras de cada um variaram até 68 ms, da mesma ordem que os tempos"
+A,normal,3,2026-12-11,3,3,0,35,35,37,não,"p01, p05 e p07. Relógios: -774 (Pessoa 1) e -677 (Pessoa 2); as 3 leituras de cada um variaram até 68 ms, da mesma ordem que os tempos"
+A,normal,4,2026-12-11,3,3,0,44,40,62,não,"p01, p05 e p07. Relógios: -774 (Pessoa 1) e -677 (Pessoa 2); as 3 leituras de cada um variaram até 68 ms, da mesma ordem que os tempos"
+A,normal,5,2026-12-11,3,3,0,61,39,46,não,"p01, p05 e p07. Relógios: -774 (Pessoa 1) e -677 (Pessoa 2); as 3 leituras de cada um variaram até 68 ms, da mesma ordem que os tempos"
+A,falha,1,2026-12-11,3,3,0,2712,2727,2762,não,"p11, p13 e p15. Tempo desde que a app reabriu (desde no tempos.py). Sem rede só aparece a faixa geral; cada produto diz No teu carrinho"
+A,falha,2,2026-12-11,3,3,0,3808,3826,3867,não,"p11, p13 e p15. Tempo desde que a app reabriu (desde no tempos.py). Sem rede só aparece a faixa geral; cada produto diz No teu carrinho. Refeita: na 1.ª vez marcou o produto errado"
+A,falha,3,2026-12-11,3,3,0,2313,2343,2346,não,"p11, p13 e p15. Tempo desde que a app reabriu (desde no tempos.py). Sem rede só aparece a faixa geral; cada produto diz No teu carrinho"
+A,falha,4,2026-12-11,3,3,0,3552,3635,3651,não,"p11, p13 e p15. Tempo desde que a app reabriu (desde no tempos.py). Sem rede só aparece a faixa geral; cada produto diz No teu carrinho. Refeita: na 1.ª vez marcou o produto errado"
+A,falha,5,2026-12-11,3,3,0,2738,2748,2783,não,"p11, p13 e p15. Tempo desde que a app reabriu (desde no tempos.py). Sem rede só aparece a faixa geral; cada produto diz No teu carrinho"
+A,limite,1,2026-12-11,2,1,1,,,,não,p17 marcado pelos dois sem rede. Ficou a marcação da Pessoa 2 nos dois ecrãs; a da Pessoa 1 perdeu-se sem aviso. Sem tempo: conta a perda
+A,limite,2,2026-12-11,2,1,1,,,,não,p17 marcado pelos dois sem rede. Ficou a marcação da Pessoa 2 nos dois ecrãs; a da Pessoa 1 perdeu-se sem aviso. Sem tempo: conta a perda
+A,limite,3,2026-12-11,2,1,1,,,,não,p17 marcado pelos dois sem rede. Ficou a marcação da Pessoa 1 nos dois ecrãs; a da Pessoa 2 perdeu-se sem aviso. Sem tempo: conta a perda. A Pessoa 1 ligou primeiro mas foi a sua escrita que chegou por último ao servidor
+A,limite,4,2026-12-11,2,1,1,,,,não,p17 marcado pelos dois sem rede. Ficou a marcação da Pessoa 2 nos dois ecrãs; a da Pessoa 1 perdeu-se sem aviso. Sem tempo: conta a perda
+A,limite,5,2026-12-11,2,1,1,,,,não,p17 marcado pelos dois sem rede. Ficou a marcação da Pessoa 2 nos dois ecrãs; a da Pessoa 1 perdeu-se sem aviso. Sem tempo: conta a perda
+A,recuperacao,1,2026-12-11,2,2,0,51,55,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 525 ms em EDGE e 645 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
+A,recuperacao,2,2026-12-11,2,2,0,58,49,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 341 ms em EDGE e 745 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
+A,recuperacao,3,2026-12-11,2,2,0,50,43,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 651 ms em EDGE e 673 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
+A,recuperacao,4,2026-12-11,2,2,0,51,49,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 415 ms em EDGE e 615 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
+A,recuperacao,5,2026-12-11,2,2,0,53,58,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 386 ms em EDGE e 701 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
 B,normal,1,,,,,,,,,
 B,normal,2,,,,,,,,,
 B,normal,3,,,,,,,,,

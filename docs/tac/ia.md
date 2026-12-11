@@ -69,3 +69,31 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
 - **Correção:** a chegada do SMS passou a ser simulada com o comando de SMS da consola do emulador, e a prova completa fica para dois telemóveis reais. A app foi instalada com `pm install --package-source 4`, que a marca como descarregada. No diagrama: "junta e avisa 'a dobrar'", "apanhou-o logo" sem o número e "a Firebase não envia SMS com alterações".
 - **Como verifiquei:** li os registos dos dois emuladores (`medicoes/ensaio-sms/`). Com a app instalada como descarregada, vi o aviso "App was denied access to SMS" (captura `aviso-sms-bloqueado.png`). Depois de permitir as definições restritas, o registo passou a `dada=true` e o SMS saiu. Comparei o diagrama com o que tinha decidido e com o protocolo, ponto 5, sobre os relógios.
 - **O que aprendi:** um envio que diz "saiu" não prova que chegou: é preciso ver o outro lado. Um tempo sem a correção dos relógios não vale como medição. O diagrama tem de ser comparado com as decisões, porque a IA pode repetir o que estava na proposta.
+
+## 7. Medições da abordagem A, soluções existentes e estados novos no Figma (11 dez 2026)
+
+- **Sugestão:** as tarefas de TAC da semana 4 foram feitas com ajuda de IA:
+    - a correção do `medicoes/tempos.py`;
+    - as 20 repetições da abordagem A nos dois emuladores, com os toques no ecrã feitos pelo `adb`;
+    - a secção 3 da nota técnica, que compara a Cesto com o Bring!, o Listonic e o Google Keep, com as fontes;
+    - os estados novos da lista no Figma: até onde chegou cada alteração, sem dados por SMS, "Vou eu", "a dobrar" e o ecrã-guia para permitir o SMS.
+- **O que aconteceu:**
+    - o `tempos.py` guardava só a primeira receção de cada produto. Na recuperação, o p19 é marcado e depois desmarcado, por isso a desmarcação ficava ligada à receção errada. Também não havia forma de contar o tempo a partir de quando a app reabre, como pede o cenário de falha;
+    - na falha, as repetições 2 e 4 marcaram o produto errado: a procura pelo nome não encontrava "Água Mineral", e o p15 ficou desmarcado em vez de marcado;
+    - na primeira volta do caso-limite, o p17 não foi encontrado, porque a faixa "sem internet" empurra a lista para baixo. Nenhuma marcação foi feita, mas o script continuou;
+    - na recuperação, esperava que os tempos subissem com EDGE e GPRS, como diz o protocolo, mas ficaram em 43 a 58 ms, quase como com rede normal. O pedido HTTP de teste do script só media até à primeira linha da resposta, por isso não dá para o comparar com o de 7 dez;
+    - no Figma, dois textos novos ficaram cortados no item da lista ("Já chegou à Pessoa 1 por SMS" e "No teu carrinho e no da Pessoa 1").
+- **Correção:**
+    - o script passou a ligar cada envio à primeira receção do mesmo produto que vem depois dele e aceita a hora de reabrir (`desde`);
+    - refiz as repetições 2 e 4 da falha, com a procura em qualquer parte do nome, e o caso-limite todo, com a lista a deslizar até ao produto;
+    - no Figma, os textos ficaram mais curtos ("Já chegou por SMS" e "Nos dois carrinhos").
+- **Como verifiquei:**
+    - para explicar a recuperação, fiz um teste extra com o telemóvel lento a enviar (81 a 90 ms) e medi a página inteira em GPRS (14,5 s);
+    - corri o script novo nos registos de 8 dez e deu os mesmos tempos (127, 116, 196, 200 e 917 ms). Também o testei com um registo inventado de marcar e desmarcar;
+    - no fim de cada repetição li o estado do produto nos ecrãs (na recuperação, o da Pessoa 2 só no fim da sessão) e, no caso-limite, guardei capturas. As repetições que falharam foram refeitas e não entraram nos resultados;
+    - a secção 3 baseia-se nas páginas das próprias apps (6 fontes, listadas na nota técnica). Falta um teste rápido em modo de avião, sobretudo no Bring!;
+    - vi as capturas dos 5 ecrãs novos do Figma.
+- **O que aprendi:**
+    - uma repetição automática também falha sem dar sinal, por isso tem de se ver o estado final de cada uma;
+    - na A, num conflito fica quem chega por último ao servidor, que nem sempre é quem liga por último (repetição 3 do caso-limite);
+    - um resultado que contraria o esperado também conta, se for explicado: pelo que medi, o limite do emulador corta sobretudo a velocidade, e as alterações da Firebase são tão pequenas que quase não o sentem.

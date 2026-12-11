@@ -1,0 +1,17 @@
+--------- beginning of main
+         1797016253.621 29645 29645 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p11 abordagem=A t=1797016253621
+         1797016253.651 29645 29645 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p11 abordagem=A t=1797016253651
+         1797016257.141 29645 29645 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p13 abordagem=A t=1797016257141
+         1797016257.182 29645 29645 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p13 abordagem=A t=1797016257182
+         1797016260.675 29645 29645 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p15 abordagem=A t=1797016260674
+         1797016260.714 29645 29645 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p15 abordagem=A t=1797016260714
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/membros/KfYl8rnhxDS77P4p2IgDDKbCjtZ2 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/membros/TSUDKmxmZTfhPCiPvs9Z1hHRe8h2 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p01 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p05 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p07 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p11 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p13 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p15 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p17 abordagem=A t=1797016271770
+         1797016271.770 30995 30995 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p19 abordagem=A t=1797016271770

@@ -1,0 +1,7 @@
+--------- beginning of main
+         1797015760.174  7957  7957 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p01 abordagem=A t=1797015760174
+         1797015760.194  7957  7957 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p01 abordagem=A t=1797015760194
+         1797015763.397  7957  7957 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p05 abordagem=A t=1797015763397
+         1797015763.410  7957  7957 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p05 abordagem=A t=1797015763410
+         1797015766.623  7957  7957 I RegistoSync: evento=ENVIO sitio=listas/GNHN7J/itens/p07 abordagem=A t=1797015766623
+         1797015766.642  7957  7957 I RegistoSync: evento=RECECAO sitio=listas/GNHN7J/itens/p07 abordagem=A t=1797015766642

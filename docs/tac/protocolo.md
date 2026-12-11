@@ -259,3 +259,45 @@ O que decidi com isto:
 - O envio é automático, como na proposta. Cada pessoa desbloqueia as definições restritas uma vez, e a app vai ter um ecrã-guia com esses passos. Sem a permissão, a Cesto funciona só com internet.
 - Nos emuladores, a chegada de um SMS simula-se pela consola. A prova completa, de um telemóvel ao outro, faz-se com dois telemóveis reais (extra A).
 - Não meço o tempo do SMS nos emuladores. A chegada pela consola não passa pela rede móvel, e neste ensaio não medi os relógios (ponto 5), que a 8 dez estavam até 0,6 s atrasados. O tempo do SMS só se mede com telemóveis reais.
+
+## 13. Medições da abordagem A (11 dez)
+
+As 20 repetições da abordagem A (4 cenários × 5), com a app do commit 56f8775 e a lista GNHN7J. A Pessoa 1 está no Pixel_9 (emulator-5554) e a Pessoa 2 no Pixel_9_2 (emulator-5556). Os registos estão em `medicoes/A-<cenário>-r<n>-p1.txt` e `-p2.txt`, e as linhas no `resultados.csv`.
+
+Como preparei:
+
+1. Arranquei os dois emuladores a frio e sem janela (`-no-snapshot-load -no-window`), para poupar memória: com os dois ligados e o Android Studio aberto, o PC ficou com 0,4 GB livres. O pedido HTTP do ponto 4 deu 200 OK nos dois.
+2. Instalei a app compilada numa cópia do projeto e apaguei os dados da app nos dois. A Pessoa 1 criou a lista GNHN7J e pôs 8 produtos: p01, p05, p07, p11, p13, p15, p17 e p19. A Pessoa 2 entrou com o código.
+3. Medi os relógios: Pessoa 1 -774 ms, Pessoa 2 -677 ms (`relogios-2026-12-11.txt`). No fim da sessão estavam em -821 e -740 ms: cada um mexeu 50 a 60 ms, mas a diferença entre os dois só mudou 16 ms.
+4. Os toques foram feitos pelo `adb` (`input tap`), na posição de cada produto lida com `uiautomator dump`. No fim de cada repetição li o estado do produto nos dois ecrãs.
+
+Antes de medir, mudei o `tempos.py`:
+
+- cada envio liga-se à primeira receção do mesmo produto que vem depois dele. Antes, o script guardava só a primeira receção de cada produto. Na recuperação, o p19 é marcado e depois desmarcado, e a desmarcação ficava ligada à receção errada;
+- aceita um 5.º valor, `desde`: a hora do PC a partir da qual se conta o tempo. Na falha é a hora em que a app reabriu;
+- no fim diz quantas chegaram, a média, a mediana e o pior caso.
+
+Com os registos de 8 dez o script novo dá os mesmos tempos (127, 116, 196, 200 e 917 ms). Também o testei com um registo inventado de marcar e desmarcar o mesmo produto.
+
+Resultados (tempos corrigidos com os relógios):
+
+| Cenário | Chegaram | Perdas | Mediana | Pior caso | O ecrã mostra o que ainda não chegou? |
+|---|---|---|---|---|---|
+| Normal | 15 de 15 | 0 | 39 ms | 62 ms | Não se aplica: chegou tudo logo |
+| Falha (desde que a app reabre) | 15 de 15 | 0 | 2762 ms | 3867 ms | Não. Só a faixa geral "sem internet"; cada produto diz "No teu carrinho" |
+| Caso-limite | 5 de 10 | 5 (1 em cada repetição) | — | — | Não. Os dois viram "No teu carrinho" sem rede, e uma das marcações desapareceu sem aviso |
+| Recuperação (Pessoa 2 em EDGE e depois em GPRS) | 10 de 10 | 0 | 51 ms | 58 ms | Não |
+
+O que isto mostra:
+
+- **Normal:** a A chega em 35 a 62 ms. As 3 leituras de cada relógio variaram até 68 ms, por isso o erro da correção é da mesma ordem que os próprios tempos. Serve para dizer "menos de 0,1 s", não para comparar milissegundos.
+- **Falha:** nada se perdeu. Depois de reabrir, as 3 marcações chegaram em 2,3 a 3,9 s, quase todo o tempo a voltar a ligar (login anónimo e ligação à Firebase). Enquanto estava sem rede, a Pessoa 1 via "No teu carrinho" em todos, como se já tivessem chegado (captura `A-falha-r1-p1.png`).
+- **Caso-limite:** em todas as repetições, uma das duas marcações perdeu-se sem aviso. Em 4 ficou a da Pessoa 2, que ligou por último. Na repetição 3 ficou a da Pessoa 1, apesar de ter ligado primeiro: pelos registos, a sua escrita chegou ao servidor depois da da Pessoa 2. Na A fica quem chega por último ao servidor, não quem liga por último. Capturas da repetição 1: `A-limite-r1-p1-sem-rede.png`, `A-limite-r1-p2-sem-rede.png`, `A-limite-r1-p1.png` e `A-limite-r1-p2.png`.
+- **Recuperação:** nada se perdeu, mas os tempos não subiram como esperava: em EDGE a marcação chegou em 50 a 58 ms e em GPRS a desmarcação em 43 a 58 ms, quase o mesmo que com rede normal. A rede lenta estava mesmo ligada: o pedido HTTP de teste da Pessoa 2 demorou 341 a 651 ms em EDGE e 615 a 745 ms em GPRS (só até à primeira linha da resposta).
+- **Teste extra (fora dos 5 × 4):** para perceber porquê, pus a Pessoa 2 em GPRS a enviar, e a Pessoa 1 a receber, 3 vezes (marcar e desmarcar o p19; `A-recuperacao-extra-r<n>-*.txt`). As 6 alterações chegaram em 81 a 90 ms, cerca de 40 ms mais do que com rede normal. No mesmo GPRS, a página inteira do pedido HTTP demorou 14,5 s. Pelo que medi, o limite do emulador corta sobretudo a velocidade, e uma alteração da Firebase tem poucas centenas de bytes, por isso quase não se nota. O atraso fixo do perfil (`delay`) não se viu nas mensagens da Firebase. Conclusão: nos emuladores, a rede lenta não é o que faz a A perder ou atrasar alterações; o que pesa é ficar sem rede (falha) e os conflitos (caso-limite). Com telemóveis reais num supermercado o resultado pode ser outro (`teste-supermercado.md`).
+- No fim de cada repetição, a Pessoa 1 tinha o p19 "Por apanhar". Na Pessoa 2 a leitura automática deu "?", porque a app reabre no ecrã de produtos. Os registos mostram a desmarcação a chegar em todas, e no fim da sessão confirmei "Por apanhar" no ecrã da lista.
+
+O que correu mal e o que refiz:
+
+- Na falha, as repetições 2 e 4 marcaram o produto errado: a procura pelo nome não encontrava "Água Mineral" e o p15 ficou desmarcado em vez de marcado. Refiz as duas com a procura em qualquer parte do nome. Os ficheiros guardados são os da segunda vez.
+- Na primeira volta do caso-limite, o p17 não foi encontrado: a faixa "sem internet" empurra a lista para baixo e o produto ficava fora do ecrã. Nenhuma marcação foi feita. Apaguei esses registos e refiz as 5 repetições, com a lista a deslizar até ao produto.
