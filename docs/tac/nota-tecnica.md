@@ -75,6 +75,8 @@ A pergunta é: o que acontece a uma alteração feita sem rede? Comparo duas abo
 
 **Mudança desde a proposta.** Na proposta, o conflito da B resolvia-se com uma transação no servidor: ficava quem chegasse primeiro. Com o SMS, as alterações também viajam sem passar pelo servidor, por isso deixa de haver quem decida quem chegou primeiro. Juntar as duas dá o mesmo resultado em qualquer ordem e mostra o que aconteceu de facto: o leite está nos dois carrinhos.
 
+**Como junta.** Cada alteração tem um identificador. Desmarcar e remover levam a lista das alterações que a pessoa via no ecrã e só anulam essas: o que o outro fez ao mesmo tempo, sem rede, fica. Se ficarem duas marcações do mesmo produto, a app avisa "a dobrar". Se duas pessoas acrescentarem o mesmo produto, as quantidades somam, até 99. Uma alteração repetida, como um SMS que chega duas vezes, só conta uma vez. A lista depende só do conjunto de alterações e não da ordem em que chegam, por isso os dois telemóveis acabam iguais. O código está em `app/src/main/java/pt/umaia/cesto/data/Juncao.kt`.
+
 **O SMS num .apk.** A app é distribuída como .apk no GitHub. O ensaio de 9 dez (secção 5) mostrou que, numa app instalada assim, o Android 17 bloqueia o envio de SMS até a pessoa permitir as definições restritas uma vez. A app vai ter um ecrã-guia com esses passos. Sem essa permissão, a Cesto funciona só com internet.
 
 Comparo as duas com quatro critérios:
@@ -108,6 +110,7 @@ Os cenários são cinco: normal, falha (marcar sem rede e fechar a app à força
 | Abordagem A, falha: marca 3 sem rede, fecha a app e reabre com rede | Falha | Chegam depois de reabrir; nada mostra que estão pendentes | 15 de 15 chegaram, 2,3 a 3,9 s depois de reabrir. Sem rede, cada produto dizia "No teu carrinho", e só a faixa geral avisava que não havia internet | `medicoes/A-falha-*`, `A-falha-r1-p1.png` |
 | Abordagem A, caso-limite: os dois marcam o mesmo produto sem rede | Caso-limite | Fica uma marcação e a outra perde-se sem aviso | 1 perda em cada uma das 5 repetições, sempre sem aviso. Em 4 ficou a da Pessoa 2 e numa a da Pessoa 1: fica quem chega por último ao servidor | `medicoes/A-limite-*` e capturas da repetição 1 |
 | Abordagem A, recuperação: a Pessoa 2 em EDGE e depois em GPRS | Recuperação | O tempo sobe com EDGE e mais com GPRS, 0 perdas | 10 de 10 chegaram, em 43 a 58 ms: quase o mesmo que com rede normal. No teste extra, com a Pessoa 2 em GPRS a enviar, 81 a 90 ms. Uma alteração tem poucas centenas de bytes, e o limite do emulador corta sobretudo a velocidade | `medicoes/A-recuperacao-*`, protocolo ponto 13 |
+| Junção da B, testes unitários (17 dez) | Caso-limite | Os dois marcam o p17 sem rede: ficam as duas marcações e o aviso "a dobrar". As mesmas alterações, em qualquer ordem, dão a mesma lista | 11 de 11 testes passaram, incluindo as 5040 ordens possíveis de 7 alterações. Ainda não está ligada à app nem foi testada nos emuladores | `app/src/test/java/pt/umaia/cesto/data/JuncaoTest.kt` |
 
 (As medições da B entram aqui na semana 5.)
 

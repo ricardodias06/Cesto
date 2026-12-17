@@ -21,6 +21,9 @@ private const val LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 fun novoCodigo(): String = (1..6).map { LETRAS.random() }.joinToString("")
 
+fun limparCodigo(texto: String): String =
+    texto.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(6)
+
 object RepositorioListas {
 
     private val listas get() = Firebase.database.reference.child("listas")

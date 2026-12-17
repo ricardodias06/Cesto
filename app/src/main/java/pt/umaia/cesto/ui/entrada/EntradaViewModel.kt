@@ -13,6 +13,7 @@ import pt.umaia.cesto.data.ListaNaoExiste
 import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RepositorioListas
 import pt.umaia.cesto.data.SemLigacao
+import pt.umaia.cesto.data.limparCodigo
 
 enum class CampoEntrada { NOME, CODIGO }
 
@@ -49,8 +50,7 @@ class EntradaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun mudarCodigo(novo: String) {
-        val limpo = novo.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(6)
-        estado = estado.copy(codigo = limpo, erro = null, campoComErro = null)
+        estado = estado.copy(codigo = limparCodigo(novo), erro = null, campoComErro = null)
     }
 
     fun criarLista() {

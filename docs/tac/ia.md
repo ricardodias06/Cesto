@@ -97,3 +97,21 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
     - uma repetição automática também falha sem dar sinal, por isso tem de se ver o estado final de cada uma;
     - na A, num conflito fica quem chega por último ao servidor, que nem sempre é quem liga por último (repetição 3 do caso-limite);
     - um resultado que contraria o esperado também conta, se for explicado: pelo que medi, o limite do emulador corta sobretudo a velocidade, e as alterações da Firebase são tão pequenas que quase não o sentem.
+
+## 8. Regra de junção e testes unitários (17 dez 2026)
+
+- **Sugestão:** a regra de junção da abordagem B (`data/Juncao.kt` e `data/model/Alteracao.kt`) e os testes unitários foram feitos com ajuda de IA:
+    - cada alteração tem um identificador. Desmarcar e remover levam a lista das alterações que a pessoa via no ecrã e só anulam essas;
+    - duas marcações do mesmo produto ficam as duas e dão o aviso "a dobrar";
+    - uma alteração repetida conta uma vez;
+    - os testes de CM do total da lista, do código e do preço. Para testar a limpeza do código escrito na entrada, essa linha saiu do `EntradaViewModel` para uma função à parte (`limparCodigo`).
+- **O que aconteceu:** a IA ponderou que remover apagasse tudo o que havia do produto. Mas, se o outro tivesse marcado esse produto ao mesmo tempo sem rede, a marcação perdia-se sem aviso, que é o problema que a abordagem A tem no caso-limite.
+- **Correção:** remover só anula o que a pessoa viu. Se o outro marcou o produto ao mesmo tempo, o produto continua na lista, no carrinho dele.
+- **Como verifiquei:**
+    - corri os 21 testes unitários (11 da junção, 9 de CM e o de exemplo) e todos passaram; a app compilou;
+    - o teste da ordem experimenta as 5040 ordens possíveis de 7 alterações e todas dão a mesma lista;
+    - estraguei a junção de propósito duas vezes. Com "fica só a última marcação", como na A, falhou o teste do caso-limite. Sem ignorar as repetidas, falhou o teste da alteração repetida;
+    - a junção ainda não está ligada à app, por isso ainda não foi vista nos emuladores. Isso fica para a fila no Room.
+- **O que aprendi:**
+    - um teste só prova alguma coisa se falhar quando o código está errado;
+    - se a lista depende só do conjunto de alterações e não da ordem em que chegam, os dois telemóveis acabam iguais, mesmo que uma alteração venha por SMS e outra pela internet.
