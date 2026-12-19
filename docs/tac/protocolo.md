@@ -319,4 +319,24 @@ Antes de medir a B, confirmei num só emulador (Pixel_9) que a fila funciona soz
 | Sair da lista com as 4 por enviar | Ficaram guardadas. Só se apaga o que já foi enviado |
 | Criar uma lista A, acrescentar e marcar um produto | Funcionou como antes, com as regras antigas |
 
-Nunca apareceu um evento SERVIDOR ou OUTRO, como devia ser. Falta: criar uma lista B nos dois emuladores, com as regras publicadas, e ver as alterações e os recibos a passar de um para o outro.
+Nunca apareceu um evento SERVIDOR ou OUTRO, como devia ser.
+
+### Entre duas pessoas, com as regras publicadas (19 dez, mais tarde)
+
+Os dois emuladores ao mesmo tempo não cabiam na memória do PC. Por isso usei um só (Pixel_9) com dois perfis Android: a app fica instalada duas vezes, cada uma com os seus dados e a sua conta Firebase. As alterações passam na mesma pelo servidor. A lista de teste foi a ZVERXJ.
+
+| O que fiz | O que vi |
+|---|---|
+| A Pessoa 1 cria a lista B e a Pessoa 2 entra só com o código | O servidor aceitou, e a Pessoa 2 ficou na abordagem B sem escolher nada |
+| A Pessoa 1 acrescenta 2 produtos | Chegaram à Pessoa 2 e o recibo voltou: NO_TELEMOVEL, NO_SERVIDOR, NO_OUTRO |
+| Sem rede, os dois marcam o p16 e depois voltam a ter rede | Ficaram as duas marcações: 0 perdas |
+| A Pessoa 2 desmarca o p16 | Saiu só a marcação dela. A da Pessoa 1 ficou |
+| Sem rede, a Pessoa 1 remove o p01 e fecha a app à força, e a Pessoa 2 marca o p01 | O p01 ficou no carrinho da Pessoa 2, nos dois ecrãs. Quando ela o desmarcou, saiu da lista, porque o pedido já tinha sido removido |
+| A Pessoa 2 sai da lista com uma alteração por enviar e volta a entrar | A alteração foi enviada na mesma e a lista voltou completa |
+
+No fim, os dois tinham as mesmas 13 alterações e o mesmo ecrã. Ainda não é uma medição: foi uma vez cada passo, e falta repetir com dois telemóveis.
+
+Cuidados para as medições da B:
+
+- **A app tem de estar à frente nos dois telemóveis.** Em segundo plano, a alteração e o recibo só chegaram quando a app voltou a ser aberta.
+- **Depois de um tempo sem rede, a ligação à Firebase demora a voltar.** A internet do emulador voltou em cerca de 5 s, mas a alteração só chegou ao servidor 5 a 27 s depois de desligar o modo de avião (5 vezes: 4,9, 8,6, 14,3, 19,8 e 27,0 s). A explicação mais provável é a Firebase esperar cada vez mais entre tentativas. Até lá o ecrã diz "sem internet". No caso-limite, esperar pelo evento SERVIDOR nos dois em vez de contar 30 s.

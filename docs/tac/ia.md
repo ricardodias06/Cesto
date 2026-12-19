@@ -133,7 +133,9 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
     - os testes novos falharam primeiro, com as funções vazias, e passaram depois. No fim passaram os 39 testes unitários e os 6 da base de dados, estes no emulador;
     - o teste da atualização da base de dados falhou sem a migração e passou com ela;
     - no emulador, com o servidor a recusar, sem rede e com a app fechada à força, nada se perdeu e nada apareceu como enviado (protocolo, ponto 14);
-    - falta testar entre dois telemóveis, porque isso precisa das regras novas publicadas na Firebase.
+    - com as regras publicadas, testei a B entre duas pessoas no mesmo emulador, em dois perfis: criar, entrar com o código, acrescentar, marcar os dois sem rede, desmarcar, remover, sair e voltar a entrar. Os dois ecrãs acabaram iguais;
+    - falta repetir em dois telemóveis e ver se as regras recusam o que devem recusar.
 - **O que aprendi:**
     - a Firebase mostra logo no próprio telemóvel o que ainda não chegou ao servidor. Por isso, ver a alteração na lista não prova que foi enviada: só a confirmação prova;
-    - ao mudar a base de dados de uma app já instalada é preciso uma migração, senão a app não abre ou perde a lista.
+    - ao mudar a base de dados de uma app já instalada é preciso uma migração, senão a app não abre ou perde a lista;
+    - quando a internet volta, a app pode demorar até meio minuto a ligar-se outra vez à Firebase. Isso conta nos tempos medidos.
