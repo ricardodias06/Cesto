@@ -67,7 +67,7 @@ Fontes:
 
 A figura 1 (`docs/tac/arquitetura.svg`) mostra a arquitetura: os dois telemóveis com a mesma app, a Firebase (Realtime Database e login anónimo, no plano gratuito), o canal SMS, que só existe na abordagem B, e a medição. O que é de CM e de TAC, e o que já está feito, aparece com cores e contornos diferentes.
 
-A pergunta é: o que acontece a uma alteração feita sem rede? Comparo duas abordagens plausíveis na mesma app, com um interruptor (MODO_SYNC) para escolher uma ou outra.
+A pergunta é: o que acontece a uma alteração feita sem rede? Comparo duas abordagens plausíveis na mesma app, com um interruptor para escolher uma ou outra. A escolha fica guardada na lista, por isso os dois telemóveis usam sempre a mesma.
 
 **A - Fila do Firebase.** A Realtime Database tem persistência offline: o SDK guarda a escrita no telemóvel e envia-a quando houver rede. Já está ligada na app de CM, por isso não custa código novo. Se duas pessoas marcarem o mesmo produto sem rede, fica a última escrita a chegar ao servidor e a primeira desaparece sem aviso. O ecrã também não mostra o que ainda está por enviar: a marcação parece feita mesmo que ainda não tenha saído do telemóvel. Sem dados móveis, a alteração espera até voltar a internet.
 
@@ -76,6 +76,8 @@ A pergunta é: o que acontece a uma alteração feita sem rede? Comparo duas abo
 **Mudança desde a proposta.** Na proposta, o conflito da B resolvia-se com uma transação no servidor: ficava quem chegasse primeiro. Com o SMS, as alterações também viajam sem passar pelo servidor, por isso deixa de haver quem decida quem chegou primeiro. Juntar as duas dá o mesmo resultado em qualquer ordem e mostra o que aconteceu de facto: o leite está nos dois carrinhos.
 
 **Como junta.** Cada alteração tem um identificador. Desmarcar e remover levam a lista das alterações que a pessoa via no ecrã e só anulam essas: o que o outro fez ao mesmo tempo, sem rede, fica. Se ficarem duas marcações do mesmo produto, a app avisa "a dobrar". Se duas pessoas acrescentarem o mesmo produto, as quantidades somam, até 99. Uma alteração repetida, como um SMS que chega duas vezes, só conta uma vez. A lista depende só do conjunto de alterações e não da ordem em que chegam, por isso os dois telemóveis acabam iguais. O código está em `app/src/main/java/pt/umaia/cesto/data/Juncao.kt`.
+
+**Como envia.** Cada lista tem a sua fila. A app manda a alteração mais antiga, espera que o servidor confirme e só depois passa à seguinte. Se o servidor recusar ou a ligação cair, volta a tentar a mesma. O estado só avança com uma confirmação: do servidor, ou um recibo que o outro telemóvel escreve quando guarda a alteração. Nunca anda para trás. Uma alteração enviada duas vezes tem o mesmo identificador, por isso não conta a dobrar.
 
 **O SMS num .apk.** A app é distribuída como .apk no GitHub. O ensaio de 9 dez (secção 5) mostrou que, numa app instalada assim, o Android 17 bloqueia o envio de SMS até a pessoa permitir as definições restritas uma vez. A app vai ter um ecrã-guia com esses passos. Sem essa permissão, a Cesto funciona só com internet.
 
@@ -110,7 +112,10 @@ Os cenários são cinco: normal, falha (marcar sem rede e fechar a app à força
 | Abordagem A, falha: marca 3 sem rede, fecha a app e reabre com rede | Falha | Chegam depois de reabrir; nada mostra que estão pendentes | 15 de 15 chegaram, 2,3 a 3,9 s depois de reabrir. Sem rede, cada produto dizia "No teu carrinho", e só a faixa geral avisava que não havia internet | `medicoes/A-falha-*`, `A-falha-r1-p1.png` |
 | Abordagem A, caso-limite: os dois marcam o mesmo produto sem rede | Caso-limite | Fica uma marcação e a outra perde-se sem aviso | 1 perda em cada uma das 5 repetições, sempre sem aviso. Em 4 ficou a da Pessoa 2 e numa a da Pessoa 1: fica quem chega por último ao servidor | `medicoes/A-limite-*` e capturas da repetição 1 |
 | Abordagem A, recuperação: a Pessoa 2 em EDGE e depois em GPRS | Recuperação | O tempo sobe com EDGE e mais com GPRS, 0 perdas | 10 de 10 chegaram, em 43 a 58 ms: quase o mesmo que com rede normal. No teste extra, com a Pessoa 2 em GPRS a enviar, 81 a 90 ms. Uma alteração tem poucas centenas de bytes, e o limite do emulador corta sobretudo a velocidade | `medicoes/A-recuperacao-*`, protocolo ponto 13 |
-| Junção da B, testes unitários (17 dez) | Caso-limite | Os dois marcam o p17 sem rede: ficam as duas marcações e o aviso "a dobrar". As mesmas alterações, em qualquer ordem, dão a mesma lista | 11 de 11 testes passaram, incluindo as 5040 ordens possíveis de 7 alterações. Ainda não está ligada à app nem foi testada nos emuladores | `app/src/test/java/pt/umaia/cesto/data/JuncaoTest.kt` |
+| Junção da B, testes unitários (17 dez) | Caso-limite | Os dois marcam o p17 sem rede: ficam as duas marcações e o aviso "a dobrar". As mesmas alterações, em qualquer ordem, dão a mesma lista | 11 de 11 testes passaram, incluindo as 5040 ordens possíveis de 7 alterações. A 17 dez ainda não estava ligada à app | `app/src/test/java/pt/umaia/cesto/data/JuncaoTest.kt` |
+| Fila da B, testes unitários (19 dez) | Falha | Envia por ordem, só passa à seguinte depois da confirmação e, se o servidor recusar, repete a mesma. Uma lista presa não prende as outras | 18 de 18 testes passaram | `FilaTest.kt` e `EnvioTest.kt`, em `app/src/test/java/pt/umaia/cesto/data/` |
+| Fila da B na base de dados (19 dez) | Falha | Atualizar a app não apaga a lista antiga; o estado nunca anda para trás; sair da lista não apaga o que falta enviar | 6 de 6 testes passaram no Pixel_9 | `app/src/androidTest/java/pt/umaia/cesto/data/BaseDadosTest.kt` |
+| Fila da B num só telemóvel, com o servidor a recusar (19 dez) | Falha | Sem rede e com a app fechada à força, nada se perde nem aparece como enviado | As 4 alterações ficaram na fila, por ordem e por enviar. Falta testar entre dois telemóveis | Protocolo, ponto 14 |
 
 (As medições da B entram aqui na semana 5.)
 

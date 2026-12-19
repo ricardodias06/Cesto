@@ -18,8 +18,10 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import pt.umaia.cesto.CestoApp
 import pt.umaia.cesto.data.Preferencias
+import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
 import pt.umaia.cesto.data.Sessao
+import pt.umaia.cesto.data.model.Abordagem
 import pt.umaia.cesto.data.model.ItemLista
 import pt.umaia.cesto.data.ouvir
 
@@ -42,7 +44,8 @@ data class ListaEstado(
 class ListaViewModel(app: Application) : AndroidViewModel(app) {
 
     private val preferencias = Preferencias(app)
-    private val dao = (app as CestoApp).baseDados.itens()
+    private val baseDados = (app as CestoApp).baseDados
+    private var abordagem = Abordagem.A
 
     var estado by mutableStateOf(ListaEstado())
         private set
@@ -50,8 +53,13 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             val lista = preferencias.lista.filterNotNull().first()
+            abordagem = lista.abordagem
             estado = estado.copy(codigo = lista.codigo, nome = lista.nome)
-            dao.daLista(lista.codigo).collect { itens -> estado = estado.copy(itens = itens, carregado = true) }
+            val itens = when (lista.abordagem) {
+                Abordagem.A -> baseDados.itens().daLista(lista.codigo)
+                Abordagem.B -> RepositorioFila.itens(lista.codigo, Sessao.garantir(), baseDados.fila())
+            }
+            itens.collect { estado = estado.copy(itens = it, carregado = true) }
         }
         viewModelScope.launch {
             val uid = runCatching { Sessao.garantir() }.getOrNull()
@@ -73,23 +81,37 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
 
     fun marcar(item: ItemLista) {
         if (estado.codigo.isEmpty() || estado.uid.isEmpty()) return
-        if (item.apanhado) {
-            RepositorioItens.desmarcar(estado.codigo, item)
-        } else {
-            RepositorioItens.marcar(estado.codigo, item, estado.uid, estado.nome)
+        when (abordagem) {
+            Abordagem.A ->
+                if (item.apanhado) RepositorioItens.desmarcar(estado.codigo, item)
+                else RepositorioItens.marcar(estado.codigo, item, estado.uid, estado.nome)
+
+            Abordagem.B -> viewModelScope.launch {
+                val fila = baseDados.fila()
+                if (item.apanhado) RepositorioFila.desmarcar(estado.codigo, item.produtoId, estado.uid, estado.nome, fila)
+                else RepositorioFila.marcar(estado.codigo, item.produtoId, estado.uid, estado.nome, fila)
+            }
         }
     }
 
     fun remover(item: ItemLista) {
-        if (estado.codigo.isEmpty()) return
-        RepositorioItens.remover(estado.codigo, item)
+        if (estado.codigo.isEmpty() || estado.uid.isEmpty()) return
+        when (abordagem) {
+            Abordagem.A -> RepositorioItens.remover(estado.codigo, item)
+            Abordagem.B -> viewModelScope.launch {
+                RepositorioFila.remover(estado.codigo, item.produtoId, estado.uid, estado.nome, baseDados.fila())
+            }
+        }
     }
 
     fun sair(depois: () -> Unit) {
         viewModelScope.launch {
             val codigo = estado.codigo
             preferencias.esquecer()
-            if (codigo.isNotEmpty()) dao.apagarLista(codigo)
+            if (codigo.isNotEmpty()) {
+                baseDados.itens().apagarLista(codigo)
+                baseDados.fila().apagarEnviadas(codigo)
+            }
             depois()
         }
     }

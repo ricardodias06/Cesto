@@ -115,3 +115,25 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
 - **O que aprendi:**
     - um teste só prova alguma coisa se falhar quando o código está errado;
     - se a lista depende só do conjunto de alterações e não da ordem em que chegam, os dois telemóveis acabam iguais, mesmo que uma alteração venha por SMS e outra pela internet.
+
+## 9. Fila no Room, envio por ordem e interruptor A/B (19 dez 2026)
+
+- **Sugestão:** a fila da abordagem B foi feita com ajuda de IA:
+    - cada alteração é uma linha numa tabela do Room e guarda até onde chegou: no telemóvel, no servidor ou no outro telemóvel (`data/model/NaFila.kt` e `data/BaseDados.kt`);
+    - o envio manda a mais antiga, espera pela confirmação do servidor e só depois passa à seguinte (`data/Envio.kt`);
+    - o outro telemóvel escreve um recibo quando guarda a alteração (`data/RepositorioFila.kt`);
+    - o interruptor fica na lista, para os dois telemóveis usarem sempre a mesma abordagem.
+- **O que aconteceu:**
+    - os testes foram escritos antes do código. Um deles mostrou que a app ia abaixo com qualquer produto por marcar, porque procurava o nome de quem o apanhou quando ninguém o tinha apanhado;
+    - a primeira versão tinha uma só fila para todas as listas. Ao testar no emulador com o servidor a recusar, percebeu-se que uma lista apagada na consola prendia para sempre as listas novas.
+- **Correção:**
+    - o nome só se procura quando há alguém com o produto no carrinho;
+    - cada lista passou a ter o seu envio, com dois testes novos para isso.
+- **Como verifiquei:**
+    - os testes novos falharam primeiro, com as funções vazias, e passaram depois. No fim passaram os 39 testes unitários e os 6 da base de dados, estes no emulador;
+    - o teste da atualização da base de dados falhou sem a migração e passou com ela;
+    - no emulador, com o servidor a recusar, sem rede e com a app fechada à força, nada se perdeu e nada apareceu como enviado (protocolo, ponto 14);
+    - falta testar entre dois telemóveis, porque isso precisa das regras novas publicadas na Firebase.
+- **O que aprendi:**
+    - a Firebase mostra logo no próprio telemóvel o que ainda não chegou ao servidor. Por isso, ver a alteração na lista não prova que foi enviada: só a confirmação prova;
+    - ao mudar a base de dados de uma app já instalada é preciso uma migração, senão a app não abre ou perde a lista.

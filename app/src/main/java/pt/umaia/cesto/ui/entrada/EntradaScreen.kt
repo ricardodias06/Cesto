@@ -2,6 +2,7 @@ package pt.umaia.cesto.ui.entrada
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -61,6 +63,7 @@ fun EntradaScreen(
     onCodigoChange: (String) -> Unit,
     onCriar: () -> Unit,
     onEntrar: () -> Unit,
+    onTrocarAbordagem: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (estado.aVerificar) {
@@ -88,7 +91,7 @@ fun EntradaScreen(
                 .padding(horizontal = 24.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterVertically),
         ) {
-            Marca()
+            Marca(onTrocarAbordagem)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CampoTexto(
@@ -172,7 +175,7 @@ fun EntradaScreen(
 }
 
 @Composable
-private fun Marca() {
+private fun Marca(aoCarregarMuito: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -181,7 +184,8 @@ private fun Marca() {
         Box(
             modifier = Modifier
                 .size(88.dp)
-                .background(CestoColors.Selecionado, RoundedCornerShape(28.dp)),
+                .background(CestoColors.Selecionado, RoundedCornerShape(28.dp))
+                .pointerInput(aoCarregarMuito) { detectTapGestures(onLongPress = { aoCarregarMuito() }) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icones.Cesto, contentDescription = null, tint = CestoColors.Primary, modifier = Modifier.size(48.dp))
@@ -308,7 +312,7 @@ private fun CaixaErro(mensagem: String) {
 @Composable
 private fun EntradaPreview() {
     CestoTheme {
-        EntradaScreen(EntradaEstado(), {}, {}, {}, {})
+        EntradaScreen(EntradaEstado(), {}, {}, {}, {}, {})
     }
 }
 
@@ -318,7 +322,7 @@ private fun EntradaErroPreview() {
     CestoTheme {
         EntradaScreen(
             EntradaEstado(erro = "Escreve o teu nome primeiro.", campoComErro = CampoEntrada.NOME),
-            {}, {}, {}, {},
+            {}, {}, {}, {}, {},
         )
     }
 }

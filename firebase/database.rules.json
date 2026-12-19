@@ -45,6 +45,67 @@
             }
           }
         },
+        "modo": {
+          ".validate": "newData.val() === 'A' || newData.val() === 'B'"
+        },
+        "chaveSms": {
+          ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 64"
+        },
+        "contactos": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('membros').hasChild(auth.uid)",
+            ".validate": "newData.isString() && newData.val().matches(/^[+]?[0-9]{4,15}$/)"
+          }
+        },
+        "alteracoes": {
+          "$id": {
+            ".write": "auth != null && data.parent().parent().child('membros').hasChild(auth.uid) && newData.child('autor').val() === auth.uid && (!data.exists() || data.child('autor').val() === auth.uid)",
+            ".validate": "$id.matches(/^[A-Z2-9]{8}$/) && newData.hasChildren(['produtoId', 'tipo', 'autor', 'autorNome', 'hora'])",
+            "produtoId": {
+              ".validate": "newData.isString() && newData.val().matches(/^p[0-9]{2}$/)"
+            },
+            "tipo": {
+              ".validate": "newData.isString() && newData.val().matches(/^(ADICIONAR|MARCAR|DESMARCAR|REMOVER|RESERVAR|LARGAR)$/)"
+            },
+            "autor": {
+              ".validate": "newData.isString()"
+            },
+            "autorNome": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "hora": {
+              ".validate": "newData.isNumber()"
+            },
+            "nome": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "emoji": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "preco": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "quantidade": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+            },
+            "vistos": {
+              "$visto": {
+                ".validate": "$visto.matches(/^[A-Z2-9]{8}$/) && newData.val() === true"
+              }
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        },
+        "recebidas": {
+          "$id": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && data.parent().parent().parent().child('membros').hasChild(auth.uid)",
+              ".validate": "$id.matches(/^[A-Z2-9]{8}$/) && newData.val() === true"
+            }
+          }
+        },
         "$outro": {
           ".validate": false
         }

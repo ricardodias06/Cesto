@@ -11,7 +11,11 @@ A decisão a estudar: o que acontece a uma marcação feita sem rede, dentro do 
 
 Revisto a 9 dez: na proposta, o conflito da B era resolvido com uma transação (ficava quem chegasse primeiro). Com o SMS, as alterações também viajam sem passar pelo servidor, por isso passou a ser "junta e avisa". A razão está na nota técnica, secção 4.
 
-A app vai ter um interruptor (MODO_SYNC) que escolhe A ou B. Assim mede-se a mesma app e só muda a abordagem.
+A app tem um interruptor (feito a 19 dez) que escolhe A ou B. Assim mede-se a mesma app e só muda a abordagem:
+
+- no ecrã de entrada, carregar cerca de 1 s no símbolo do cesto troca a abordagem das listas novas, e a app mostra "Listas novas: abordagem B". Sem tocar em nada, é a A;
+- a abordagem fica guardada na lista (`modo`, na Firebase). Quem entra com o código usa a abordagem da lista, por isso os dois telemóveis estão sempre na mesma;
+- as listas antigas não têm `modo` e continuam na A.
 
 ## 2. Critérios
 
@@ -95,9 +99,10 @@ A app escreve no Logcat (`RegistoSync.kt`, feito a 8 dez na tarefa tac3a), com a
 evento=ENVIO sitio=listas/59XU34/membros/tHV9ZHJtngUR3SQAxJhspnk9I7C2 abordagem=A t=1796747406884
 ```
 
-- `evento`: ENVIO (a app vai escrever na Firebase, depois de confirmar que há ligação), RECECAO (a app viu esse sítio pela primeira vez: chegou de outro telemóvel ou já lá estava quando a app abriu) e, só na B, os eventos de até onde chegou cada alteração e do SMS (definidos na semana 5).
-- `sitio`: o caminho na Firebase. É o que liga o envio num telemóvel à receção no outro. Para já há `listas/<código>` (criar uma lista) e `listas/<código>/membros/<uid>` (entrar numa lista). Na semana 4 junta-se a marcação de cada produto.
-- `abordagem`: A ou B. Para já é sempre A.
+- `evento`: ENVIO (a app vai escrever na Firebase, depois de confirmar que há ligação), RECECAO (a app viu esse sítio pela primeira vez: chegou de outro telemóvel ou já lá estava quando a app abriu) e, só na B, SERVIDOR (o servidor confirmou a alteração) e OUTRO (o outro telemóvel confirmou que a recebeu). Os eventos do SMS definem-se quando o SMS estiver na app.
+- Na B, o ENVIO é escrito quando a pessoa toca, mesmo sem rede, tal como na A. Assim os tempos das duas contam a partir do mesmo momento.
+- `sitio`: o caminho na Firebase. É o que liga o envio num telemóvel à receção no outro. Para já há `listas/<código>` (criar uma lista) e `listas/<código>/membros/<uid>` (entrar numa lista). Na A, cada produto é `listas/<código>/itens/<produto>`. Na B, cada alteração tem o seu sítio, `listas/<código>/alteracoes/<id>`, e a linha acaba com `tipo=` e `produto=`.
+- `abordagem`: A ou B, a da lista aberta.
 - `t`: hora do telemóvel em milissegundos (`System.currentTimeMillis()`).
 
 Quem é a Pessoa 1 ou a Pessoa 2 vê-se pelo nome do ficheiro do registo (ponto 9).
@@ -107,7 +112,7 @@ Quem é a Pessoa 1 ou a Pessoa 2 vê-se pelo nome do ficheiro do registo (ponto 
 1. Fechar as apps pesadas do PC (ponto 3).
 2. Abrir os dois emuladores e confirmar com `adb devices`.
 3. Confirmar que os dois têm internet com o pedido HTTP do ponto 4 (deve aparecer `HTTP/1.0 200 OK`). Se um não responder, desligá-lo e arrancá-lo a frio (ponto 4). A 8 dez o Pixel_9 ficou duas vezes sem internet depois de um arranque rápido.
-4. Escolher a abordagem no interruptor, compilar e instalar a mesma APK nos dois.
+4. Compilar e instalar a mesma APK nos dois. A abordagem escolhe-se ao criar a lista, no interruptor (ponto 1).
 5. Medir os relógios (ponto 5).
 6. No Pixel_9, a Pessoa 1 cria uma lista. No Pixel_9_2, a Pessoa 2 entra com o código.
 7. A Pessoa 1 adiciona à lista os produtos dos cenários: p01, p05, p07, p11, p13, p15, p17 e p19, todos por marcar.
@@ -301,3 +306,17 @@ O que correu mal e o que refiz:
 
 - Na falha, as repetições 2 e 4 marcaram o produto errado: a procura pelo nome não encontrava "Água Mineral" e o p15 ficou desmarcado em vez de marcado. Refiz as duas com a procura em qualquer parte do nome. Os ficheiros guardados são os da segunda vez.
 - Na primeira volta do caso-limite, o p17 não foi encontrado: a faixa "sem internet" empurra a lista para baixo e o produto ficava fora do ecrã. Nenhuma marcação foi feita. Apaguei esses registos e refiz as 5 repetições, com a lista a deslizar até ao produto.
+
+## 14. Primeiro teste da fila da B (19 dez)
+
+Antes de medir a B, confirmei num só emulador (Pixel_9) que a fila funciona sozinha. As regras novas da Firebase ainda não estavam publicadas, por isso o servidor recusava todas as alterações da B. Serviu para ver o que a fila faz nesse caso. Para isso, pus a app na abordagem B, na lista GNHN7J, escrevendo a escolha no ficheiro de preferências da app.
+
+| O que fiz | O que vi |
+|---|---|
+| Atualizar a app por cima da versão de 11 dez | A lista GNHN7J, com os 8 produtos, continuou lá |
+| Acrescentar, marcar e desmarcar o p15 com o servidor a recusar | O ecrã mudou logo. Na base de dados ficaram 3 alterações por ordem, todas NO_TELEMOVEL |
+| Modo de avião, marcar o p15 e fechar a app à força | Ao reabrir sem rede, o p15 continuava "No teu carrinho" e havia 4 alterações na fila |
+| Sair da lista com as 4 por enviar | Ficaram guardadas. Só se apaga o que já foi enviado |
+| Criar uma lista A, acrescentar e marcar um produto | Funcionou como antes, com as regras antigas |
+
+Nunca apareceu um evento SERVIDOR ou OUTRO, como devia ser. Falta: criar uma lista B nos dois emuladores, com as regras publicadas, e ver as alterações e os recibos a passar de um para o outro.

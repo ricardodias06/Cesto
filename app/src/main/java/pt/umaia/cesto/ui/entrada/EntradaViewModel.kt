@@ -14,6 +14,7 @@ import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RepositorioListas
 import pt.umaia.cesto.data.SemLigacao
 import pt.umaia.cesto.data.limparCodigo
+import pt.umaia.cesto.data.model.Abordagem
 
 enum class CampoEntrada { NOME, CODIGO }
 
@@ -30,6 +31,7 @@ data class EntradaEstado(
 class EntradaViewModel(app: Application) : AndroidViewModel(app) {
 
     private val preferencias = Preferencias(app)
+    private var abordagem = Abordagem.A
 
     var estado by mutableStateOf(EntradaEstado(aVerificar = true))
         private set
@@ -53,12 +55,17 @@ class EntradaViewModel(app: Application) : AndroidViewModel(app) {
         estado = estado.copy(codigo = limparCodigo(novo), erro = null, campoComErro = null)
     }
 
+    fun trocarAbordagem(): Abordagem {
+        abordagem = if (abordagem == Abordagem.A) Abordagem.B else Abordagem.A
+        return abordagem
+    }
+
     fun criarLista() {
         if (estado.aTrabalhar || !nomeValido()) return
         trabalhar {
             val nome = estado.nome.trim()
-            val codigo = RepositorioListas.criar(nome)
-            preferencias.guardar(nome, codigo)
+            val codigo = RepositorioListas.criar(nome, abordagem)
+            preferencias.guardar(nome, codigo, abordagem)
             estado = estado.copy(codigo = codigo, aTrabalhar = false, pronto = true)
         }
     }
@@ -71,8 +78,8 @@ class EntradaViewModel(app: Application) : AndroidViewModel(app) {
         }
         trabalhar {
             val nome = estado.nome.trim()
-            RepositorioListas.entrar(nome, estado.codigo)
-            preferencias.guardar(nome, estado.codigo)
+            val daLista = RepositorioListas.entrar(nome, estado.codigo)
+            preferencias.guardar(nome, estado.codigo, daLista)
             estado = estado.copy(aTrabalhar = false, pronto = true)
         }
     }

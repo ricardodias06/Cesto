@@ -1,0 +1,140 @@
+package pt.umaia.cesto.data
+
+import com.google.firebase.Firebase
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.database
+import com.google.firebase.database.getValue
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import pt.umaia.cesto.data.model.Alteracao
+import pt.umaia.cesto.data.model.Chegada
+import pt.umaia.cesto.data.model.ItemJunto
+import pt.umaia.cesto.data.model.ItemLista
+import pt.umaia.cesto.data.model.NaFila
+import pt.umaia.cesto.data.model.Produto
+import pt.umaia.cesto.data.model.TipoAlteracao
+
+object RepositorioFila {
+
+    private fun lista(codigo: String) = Firebase.database.reference.child("listas").child(codigo)
+
+    private fun sitio(alteracao: Alteracao) = "listas/${alteracao.codigo}/alteracoes/${alteracao.id}"
+
+    fun itens(codigo: String, uid: String, dao: FilaDao): Flow<List<ItemLista>> =
+        dao.daLista(codigo).map { fila ->
+            juntar(fila.map { it.alteracao }).map { paraEcra(it, codigo, uid) }
+        }
+
+    suspend fun adicionar(
+        codigo: String, produto: Produto, quantidade: Int, uid: String, nome: String, dao: FilaDao,
+    ) = porNaFila(
+        Alteracao(
+            id = novoId(), codigo = codigo, produtoId = produto.id, tipo = TipoAlteracao.ADICIONAR,
+            autor = uid, autorNome = nome, hora = System.currentTimeMillis(),
+            nome = produto.nome, emoji = produto.emoji, preco = produto.preco, quantidade = quantidade,
+        ),
+        dao,
+    )
+
+    suspend fun marcar(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
+        alterar(codigo, produtoId, dao) { item, _ ->
+            marcacao(item, codigo, uid, nome, novoId(), System.currentTimeMillis())
+        }
+
+    suspend fun desmarcar(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
+        alterar(codigo, produtoId, dao) { item, alteracoes ->
+            desmarcacao(item, alteracoes, codigo, uid, nome, novoId(), System.currentTimeMillis())
+        }
+
+    suspend fun remover(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
+        alterar(codigo, produtoId, dao) { item, _ ->
+            remocao(item, codigo, uid, nome, novoId(), System.currentTimeMillis())
+        }
+
+    private suspend fun alterar(
+        codigo: String, produtoId: String, dao: FilaDao,
+        criar: (ItemJunto, List<Alteracao>) -> Alteracao,
+    ) = withContext(NonCancellable) {
+        val alteracoes = dao.daLista(codigo).first().map { it.alteracao }
+        val item = juntar(alteracoes).find { it.produtoId == produtoId }
+        if (item != null) porNaFila(criar(item, alteracoes), dao)
+    }
+
+    private suspend fun porNaFila(alteracao: Alteracao, dao: FilaDao) = withContext(NonCancellable) {
+        registar("ENVIO", alteracao)
+        dao.guardar(listOf(NaFila(alteracao = alteracao, chegada = Chegada.NO_TELEMOVEL)))
+        Unit
+    }
+
+    suspend fun enviar(dao: FilaDao) = enviarCadaLista(dao.listasPorEnviar()) { codigo -> enviarDaLista(codigo, dao) }
+
+    private suspend fun enviarDaLista(codigo: String, dao: FilaDao) = enviarPorOrdem(
+        maisAntiga = dao.maisAntigaPorEnviar(codigo).map { it?.alteracao },
+        ligado = ouvir(Firebase.database.getReference(".info/connected")) { it.getValue<Boolean>() == true },
+        enviar = { alteracao ->
+            lista(codigo).child("alteracoes").child(alteracao.id)
+                .setValue(paraFirebase(alteracao)).await()
+        },
+        confirmar = { alteracao ->
+            dao.chegouAoServidor(codigo, alteracao.id)
+            registar("SERVIDOR", alteracao)
+        },
+        esperar = { delay(5_000) },
+    )
+
+    suspend fun receber(codigo: String, dao: FilaDao) {
+        combine(
+            ouvir(lista(codigo).child("alteracoes")) { dados -> dados.children.mapNotNull { ler(codigo, it) } },
+            ouvir(lista(codigo).child("recebidas")) { dados ->
+                dados.children.associate { recibos ->
+                    recibos.key.orEmpty() to recibos.children.mapNotNull { it.key }.toSet()
+                }
+            },
+        ) { alteracoes, recebidas -> alteracoes to recebidas }
+            .retryWhen { _, _ ->
+                delay(5_000)
+                true
+            }
+            .collect { (alteracoes, recebidas) -> guardar(codigo, alteracoes, recebidas, dao) }
+    }
+
+    private suspend fun guardar(
+        codigo: String, alteracoes: List<Alteracao>, recebidas: Map<String, Set<String>>, dao: FilaDao,
+    ) {
+        val uid = Sessao.garantir()
+        val linhas = dao.guardar(alteracoes.map { alteracao ->
+            val chegada = if (alteracao.autor == uid) Chegada.NO_SERVIDOR else Chegada.NO_OUTRO
+            NaFila(alteracao = alteracao, chegada = chegada)
+        })
+        alteracoes.zip(linhas)
+            .filter { (alteracao, linha) -> linha != -1L && alteracao.autor != uid }
+            .forEach { (alteracao, _) -> registar("RECECAO", alteracao) }
+
+        val leitura = lerServidor(uid, alteracoes, recebidas)
+        if (leitura.recibosEmFalta.isNotEmpty()) {
+            lista(codigo).child("recebidas").updateChildren(leitura.recibosEmFalta.associate { "$it/$uid" to true })
+        }
+        val porConfirmar = dao.porConfirmar(codigo).toSet()
+        for (alteracao in alteracoes) {
+            if (alteracao.id in porConfirmar && alteracao.id in leitura.vistasPeloOutro) {
+                dao.chegouAoOutro(codigo, alteracao.id)
+                registar("OUTRO", alteracao)
+            }
+        }
+    }
+
+    private fun ler(codigo: String, dados: DataSnapshot): Alteracao? {
+        val campos = dados.value as? Map<*, *> ?: return null
+        return daFirebase(codigo, dados.key ?: return null, campos)
+    }
+
+    private fun registar(evento: String, alteracao: Alteracao) =
+        RegistoSync.evento(evento, sitio(alteracao), "tipo=${alteracao.tipo} produto=${alteracao.produtoId}")
+}

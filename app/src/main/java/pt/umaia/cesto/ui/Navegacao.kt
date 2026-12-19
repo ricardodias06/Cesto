@@ -17,7 +17,9 @@ import kotlinx.coroutines.launch
 import pt.umaia.cesto.CestoApp
 import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RegistoSync
+import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
+import pt.umaia.cesto.data.model.Abordagem
 import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
@@ -39,11 +41,20 @@ fun Navegacao() {
     val preferencias = remember { Preferencias(contexto) }
     val lista by preferencias.lista.collectAsState(initial = null)
 
-    LaunchedEffect(lista?.codigo) {
-        val codigo = lista?.codigo ?: return@LaunchedEffect
-        val dao = (contexto.applicationContext as CestoApp).baseDados.itens()
-        launch { RegistoSync.ouvirMembros(codigo) }
-        launch { RepositorioItens.manterCopia(codigo, dao) }
+    val baseDados = (contexto.applicationContext as CestoApp).baseDados
+
+    LaunchedEffect(Unit) { RepositorioFila.enviar(baseDados.fila()) }
+
+    LaunchedEffect(lista) {
+        val atual = lista ?: return@LaunchedEffect
+        RegistoSync.abordagem = atual.abordagem
+        launch { RegistoSync.ouvirMembros(atual.codigo) }
+        launch {
+            when (atual.abordagem) {
+                Abordagem.A -> RepositorioItens.manterCopia(atual.codigo, baseDados.itens())
+                Abordagem.B -> RepositorioFila.receber(atual.codigo, baseDados.fila())
+            }
+        }
     }
 
     NavHost(navController = nav, startDestination = ROTA_ENTRADA) {
@@ -63,6 +74,10 @@ fun Navegacao() {
                 onCodigoChange = vm::mudarCodigo,
                 onCriar = vm::criarLista,
                 onEntrar = vm::entrarNaLista,
+                onTrocarAbordagem = {
+                    val abordagem = vm.trocarAbordagem()
+                    Toast.makeText(contexto, "Listas novas: abordagem $abordagem", Toast.LENGTH_SHORT).show()
+                },
             )
         }
 

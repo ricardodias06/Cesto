@@ -24,9 +24,7 @@ O enunciado pede, nesta revisão, três coisas: o diagrama, as alternativas e um
 
 ## O que o professor disse
 
-(preencher logo a seguir à revisão)
-
--
+- Pediu que o progresso fosse entregue no Moodle. Foi entregue.
 
 ## O que muda no plano
 

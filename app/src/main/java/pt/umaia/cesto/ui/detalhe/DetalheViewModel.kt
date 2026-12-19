@@ -13,8 +13,11 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import pt.umaia.cesto.CestoApp
 import pt.umaia.cesto.data.Preferencias
+import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
 import pt.umaia.cesto.data.RepositorioProdutos
+import pt.umaia.cesto.data.Sessao
+import pt.umaia.cesto.data.model.Abordagem
 import pt.umaia.cesto.data.model.Produto
 
 data class DetalheEstado(
@@ -29,7 +32,7 @@ class DetalheViewModel(app: Application, argumentos: SavedStateHandle) : Android
 
     private val id: String = argumentos["id"] ?: ""
     private val preferencias = Preferencias(app)
-    private val dao = (app as CestoApp).baseDados.itens()
+    private val baseDados = (app as CestoApp).baseDados
 
     var estado by mutableStateOf(DetalheEstado())
         private set
@@ -61,7 +64,12 @@ class DetalheViewModel(app: Application, argumentos: SavedStateHandle) : Android
         aAdicionar = true
         viewModelScope.launch {
             val lista = preferencias.lista.first() ?: return@launch
-            RepositorioItens.adicionar(lista.codigo, produto, estado.quantidade, dao)
+            when (lista.abordagem) {
+                Abordagem.A -> RepositorioItens.adicionar(lista.codigo, produto, estado.quantidade, baseDados.itens())
+                Abordagem.B -> RepositorioFila.adicionar(
+                    lista.codigo, produto, estado.quantidade, Sessao.garantir(), lista.nome, baseDados.fila(),
+                )
+            }
             depois()
         }
     }

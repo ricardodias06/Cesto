@@ -1,0 +1,15 @@
+package pt.umaia.cesto.data.model
+
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+enum class Chegada { NO_TELEMOVEL, NO_SERVIDOR, NO_OUTRO }
+
+@Entity(tableName = "fila", indices = [Index(value = ["codigo", "id"], unique = true)])
+data class NaFila(
+    @PrimaryKey(autoGenerate = true) val ordem: Long = 0,
+    @Embedded val alteracao: Alteracao,
+    val chegada: Chegada,
+)

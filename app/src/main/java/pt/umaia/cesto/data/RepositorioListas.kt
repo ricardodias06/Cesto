@@ -13,11 +13,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import pt.umaia.cesto.data.model.Abordagem
 
 class SemLigacao : Exception()
 class ListaNaoExiste : Exception()
 
-private const val LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+const val LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 fun novoCodigo(): String = (1..6).map { LETRAS.random() }.joinToString("")
 
@@ -28,26 +29,37 @@ object RepositorioListas {
 
     private val listas get() = Firebase.database.reference.child("listas")
 
-    suspend fun criar(nome: String): String {
+    suspend fun criar(nome: String, abordagem: Abordagem): String {
+        RegistoSync.abordagem = abordagem
         val uid = prepararEscrita()
         repeat(5) {
             val codigo = novoCodigo()
-            val lista = mapOf(
-                "criadaEm" to ServerValue.TIMESTAMP,
-                "membros" to mapOf(uid to nome),
-            )
+            val lista = buildMap {
+                put("criadaEm", ServerValue.TIMESTAMP)
+                put("membros", mapOf(uid to nome))
+                if (abordagem == Abordagem.B) put("modo", abordagem.name)
+            }
             RegistoSync.evento("ENVIO", "listas/$codigo")
             if (escrever(listas.child(codigo), lista)) return codigo
         }
         throw IllegalStateException("Não foi possível criar a lista")
     }
 
-    suspend fun entrar(nome: String, codigo: String) {
+    suspend fun entrar(nome: String, codigo: String): Abordagem {
         val uid = prepararEscrita()
         RegistoSync.evento("ENVIO", "listas/$codigo/membros/$uid")
         val aceite = escrever(listas.child(codigo).child("membros").child(uid), nome)
         if (!aceite) throw ListaNaoExiste()
+        return lerAbordagem(codigo)
     }
+
+    private suspend fun lerAbordagem(codigo: String): Abordagem =
+        try {
+            val modo = withTimeout(20_000) { listas.child(codigo).child("modo").get().await() }
+            if (modo.getValue<String>() == Abordagem.B.name) Abordagem.B else Abordagem.A
+        } catch (e: TimeoutCancellationException) {
+            throw SemLigacao()
+        }
 
     fun membros(codigo: String): Flow<Set<String>> =
         ouvir(listas.child(codigo).child("membros")) { dados -> dados.children.mapNotNull { it.key }.toSet() }
