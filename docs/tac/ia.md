@@ -175,3 +175,12 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
     - passar nos testes não chega: o erro só apareceu com a app a correr;
     - um SMS pode acordar a app fechada, e a ligação à Firebase não;
     - "enviado" e "chegou" são coisas diferentes também no SMS: só o recibo da outra app prova que chegou.
+
+## 12. Medições da abordagem B (22 dez 2026)
+
+- **Sugestão:** as medições foram feitas com ajuda de IA: um programa em Python toca nos dois emuladores pelo `adb`, com os passos usados na A, guarda os registos e calcula os tempos com o `tempos.py`.
+- **Correção:** com rede normal, a B deu 192 ms e a A tinha dado 39 ms a 11 dez. Comparar dias diferentes não era justo, porque o PC estava com menos memória. Repeti a A no mesmo dia e deu 120 ms.
+- **Como verifiquei:** os tempos foram calculados por dois programas diferentes, com o mesmo resultado, e vi as capturas dos ecrãs. No caso-limite, os registos mostram as duas marcações a chegar ao outro telemóvel nas 5 repetições.
+- **O que aprendi:**
+    - um número só se compara com outro medido nas mesmas condições;
+    - medir mostrou um limite que os testes não mostravam: quem tem internet nunca manda SMS a quem não tem.

@@ -19,28 +19,28 @@ A,recuperacao,2,2026-12-11,2,2,0,58,49,,não,p19 marcado com a Pessoa 2 em EDGE 
 A,recuperacao,3,2026-12-11,2,2,0,50,43,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 651 ms em EDGE e 673 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
 A,recuperacao,4,2026-12-11,2,2,0,51,49,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 415 ms em EDGE e 615 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
 A,recuperacao,5,2026-12-11,2,2,0,53,58,,não,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste na Pessoa 2: 386 ms em EDGE e 701 ms em GPRS. As alterações recebidas não ficaram mais lentas (ver protocolo ponto 13)
-B,normal,1,,,,,,,,,
-B,normal,2,,,,,,,,,
-B,normal,3,,,,,,,,,
-B,normal,4,,,,,,,,,
-B,normal,5,,,,,,,,,
-B,falha,1,,,,,,,,,
-B,falha,2,,,,,,,,,
-B,falha,3,,,,,,,,,
-B,falha,4,,,,,,,,,
-B,falha,5,,,,,,,,,
-B,limite,1,,,,,,,,,
-B,limite,2,,,,,,,,,
-B,limite,3,,,,,,,,,
-B,limite,4,,,,,,,,,
-B,limite,5,,,,,,,,,
-B,recuperacao,1,,,,,,,,,
-B,recuperacao,2,,,,,,,,,
-B,recuperacao,3,,,,,,,,,
-B,recuperacao,4,,,,,,,,,
-B,recuperacao,5,,,,,,,,,
-B,semdados,1,,,,,,,,,
-B,semdados,2,,,,,,,,,
-B,semdados,3,,,,,,,,,
-B,semdados,4,,,,,,,,,
-B,semdados,5,,,,,,,,,
+B,normal,1,2026-12-22,3,3,0,246,198,132,sim,"p01, p05 e p07. Relógios: -366 (Pessoa 1) e 41 (Pessoa 2)"
+B,normal,2,2026-12-22,3,3,0,288,275,192,sim,"p01, p05 e p07. Relógios: -366 (Pessoa 1) e 41 (Pessoa 2)"
+B,normal,3,2026-12-22,3,3,0,360,145,224,sim,"p01, p05 e p07. Relógios: -366 (Pessoa 1) e 41 (Pessoa 2)"
+B,normal,4,2026-12-22,3,3,0,179,325,181,sim,"p01, p05 e p07. Relógios: -366 (Pessoa 1) e 41 (Pessoa 2)"
+B,normal,5,2026-12-22,3,3,0,159,165,178,sim,"p01, p05 e p07. Relógios: -366 (Pessoa 1) e 41 (Pessoa 2)"
+B,falha,1,2026-12-22,3,3,0,3405,3526,3633,sim,"p11, p13 e p15. Tempo desde que a app reabriu (1797968247108 no PC). Sem rede, cada produto dizia Só no teu telemóvel"
+B,falha,2,2026-12-22,3,3,0,2836,3174,3293,sim,"p11, p13 e p15. Tempo desde que a app reabriu (1797968339824 no PC). Sem rede, cada produto dizia Só no teu telemóvel"
+B,falha,3,2026-12-22,3,3,0,2654,2753,2920,sim,"p11, p13 e p15. Tempo desde que a app reabriu (1797968428180 no PC). Sem rede, cada produto dizia Só no teu telemóvel"
+B,falha,4,2026-12-22,3,3,0,2411,2537,2598,sim,"p11, p13 e p15. Tempo desde que a app reabriu (1797968515596 no PC). Sem rede, cada produto dizia Só no teu telemóvel"
+B,falha,5,2026-12-22,3,3,0,2241,2427,2468,sim,"p11, p13 e p15. Tempo desde que a app reabriu (1797968603437 no PC). Sem rede, cada produto dizia Só no teu telemóvel"
+B,limite,1,2026-12-22,2,2,0,,,,sim,p17 marcado pelos dois sem rede. Ficaram as duas marcações e o aviso a dobrar apareceu nos dois ecrãs
+B,limite,2,2026-12-22,2,2,0,,,,sim,p17 marcado pelos dois sem rede. Ficaram as duas marcações e o aviso a dobrar apareceu nos dois ecrãs
+B,limite,3,2026-12-22,2,2,0,,,,sim,p17 marcado pelos dois sem rede. Ficaram as duas marcações e o aviso a dobrar apareceu nos dois ecrãs
+B,limite,4,2026-12-22,2,2,0,,,,sim,p17 marcado pelos dois sem rede. Ficaram as duas marcações e o aviso a dobrar apareceu nos dois ecrãs
+B,limite,5,2026-12-22,2,2,0,,,,sim,p17 marcado pelos dois sem rede. Ficaram as duas marcações e o aviso a dobrar apareceu nos dois ecrãs
+B,recuperacao,1,2026-12-22,2,2,0,217,208,,sim,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste: 1990 ms em EDGE e 4280 ms em GPRS
+B,recuperacao,2,2026-12-22,2,2,0,182,226,,sim,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste: 1772 ms em EDGE e 4459 ms em GPRS
+B,recuperacao,3,2026-12-22,2,2,0,233,215,,sim,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste: 1712 ms em EDGE e 1528 ms em GPRS
+B,recuperacao,4,2026-12-22,2,2,0,209,210,,sim,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste: 1913 ms em EDGE e 1792 ms em GPRS
+B,recuperacao,5,2026-12-22,2,2,0,280,163,,sim,p19 marcado com a Pessoa 2 em EDGE (tempo_1) e desmarcado em GPRS (tempo_2). Pedido HTTP de teste: 1605 ms em EDGE e 4407 ms em GPRS
+B,semdados,1,2026-12-22,1,1,0,,,,sim,"A Pessoa 1 acrescentou o p20 sem wi-fi nem dados. SMS de 67 bytes saiu 5981 ms depois do toque. O SMS e o recibo foram levados pela consola de um emulador para o outro, por isso não há tempo de chegada"
+B,semdados,2,2026-12-22,1,1,0,,,,sim,"A Pessoa 1 acrescentou o p20 sem wi-fi nem dados. SMS de 67 bytes saiu 5518 ms depois do toque. O SMS e o recibo foram levados pela consola de um emulador para o outro, por isso não há tempo de chegada"
+B,semdados,3,2026-12-22,1,1,0,,,,sim,"A Pessoa 1 acrescentou o p20 sem wi-fi nem dados. SMS de 67 bytes saiu 5565 ms depois do toque. O SMS e o recibo foram levados pela consola de um emulador para o outro, por isso não há tempo de chegada"
+B,semdados,4,2026-12-22,1,1,0,,,,sim,"A Pessoa 1 acrescentou o p20 sem wi-fi nem dados. SMS de 67 bytes saiu 5499 ms depois do toque. O SMS e o recibo foram levados pela consola de um emulador para o outro, por isso não há tempo de chegada"
+B,semdados,5,2026-12-22,1,1,0,,,,sim,"A Pessoa 1 acrescentou o p20 sem wi-fi nem dados. SMS de 67 bytes saiu 5578 ms depois do toque. O SMS e o recibo foram levados pela consola de um emulador para o outro, por isso não há tempo de chegada"

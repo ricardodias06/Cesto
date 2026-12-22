@@ -1,0 +1,2 @@
+--------- beginning of main
+         1797969981.548 27129 30577 I RegistoSync: evento=RECECAO_SMS sitio=listas/FKB9YX/alteracoes/4DCBLEP8 abordagem=B t=1797969981548 tipo=ADICIONAR produto=p20

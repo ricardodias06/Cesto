@@ -1,0 +1,4 @@
+--------- beginning of main
+         1797968430.875  8151  8151 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/alteracoes/S4PQQV5P abordagem=B t=1797968430875 tipo=MARCAR produto=p11
+         1797968430.974  8151  8151 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/alteracoes/RL7V4W6Q abordagem=B t=1797968430974 tipo=MARCAR produto=p13
+         1797968431.141  8151  8151 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/alteracoes/6JJFEPSR abordagem=B t=1797968431141 tipo=MARCAR produto=p15

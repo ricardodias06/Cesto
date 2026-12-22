@@ -1,0 +1,4 @@
+--------- beginning of main
+         1797970208.637   383   383 I RegistoSync: evento=RECECAO sitio=listas/737JMH/itens/p01 abordagem=A t=1797970208637
+         1797970211.479   383   383 I RegistoSync: evento=RECECAO sitio=listas/737JMH/itens/p05 abordagem=A t=1797970211479
+         1797970214.400   383   383 I RegistoSync: evento=RECECAO sitio=listas/737JMH/itens/p07 abordagem=A t=1797970214400

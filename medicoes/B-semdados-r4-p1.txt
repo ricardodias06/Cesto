@@ -1,0 +1,4 @@
+--------- beginning of main
+         1797969969.114 21259 21259 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/4DCBLEP8 abordagem=B t=1797969969114 tipo=ADICIONAR produto=p20
+         1797969974.613 21259 21259 I RegistoSync: evento=ENVIO_SMS sitio=listas/FKB9YX/alteracoes/4DCBLEP8 abordagem=B t=1797969974613 tipo=ADICIONAR produto=p20 bytes=67
+         1797969985.504 21259  7290 I RegistoSync: evento=OUTRO_SMS sitio=listas/FKB9YX/alteracoes/4DCBLEP8 abordagem=B t=1797969985504

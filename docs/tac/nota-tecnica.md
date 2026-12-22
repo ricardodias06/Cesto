@@ -21,7 +21,6 @@ A Cesto continua a funcionar quando a internet falha dentro do supermercado:
 - **Chega mesmo sem dados:** sem internet, a alteração segue por SMS, enviado pelo próprio telemóvel, e o outro recebe-a com uma notificação.
 - **Nada se perde:** se os dois mexem no mesmo produto sem rede, a app junta as duas alterações e avisa "leite a dobrar", em vez de apagar uma em silêncio.
 - **Sabes o que o outro já sabe:** cada produto mostra até onde chegou a alteração (no teu telemóvel, no servidor ou no telemóvel do outro) e se foi por internet ou por SMS.
-- **"Vou eu":** antes de ir ao corredor, reservas o produto e o outro não vai também.
 
 | Benefício esperado | Como verifico |
 |---|---|
@@ -43,7 +42,6 @@ Vi o que três apps conhecidas dizem fazer quando não há rede. Usei as página
 | Sem dados, mas com rede para SMS | Não encontrei | Espera pela internet | Espera pela internet | Envia por SMS |
 | Duas pessoas mexem no mesmo sem rede | Não encontrei | Não encontrei | Avisa "Conflicting edits found" e a pessoa escolhe uma versão ou guarda as duas [5] | Junta as duas sozinha e avisa "a dobrar" |
 | Mostra o que ainda não chegou ao outro | Não encontrei | Avisa quando alguém muda a lista [6], mas não mostra o que está por enviar | Não encontrei | Relógio, visto e dois vistos em cada produto |
-| Reservar antes de ir ao corredor | Não encontrei | Não encontrei | Não | "Vou eu" |
 
 O que tiro daqui:
 
@@ -83,7 +81,7 @@ A pergunta é: o que acontece a uma alteração feita sem rede? Comparo duas abo
 
 **Como funciona o SMS.** Ao criar uma lista B, a app cria uma chave aleatória que só os membros podem ler. Se ficar 10 s sem ligação à Firebase, junta as alterações dos últimos segundos num SMS de até 140 bytes, assinado com essa chave (HMAC-SHA256). O outro telemóvel confirma a assinatura, guarda as alterações na mesma fila, mostra uma notificação e responde com um recibo por SMS. Quando a internet volta, as alterações seguem também para o servidor e, como têm o mesmo identificador, não contam a dobrar. O número de cada pessoa é opcional, só os membros da lista o veem e sai do servidor quando se desliga o SMS ou se sai da lista.
 
-Limites: quem recebe tem de ter escrito o número; cada SMS pode ser pago; e o texto não é cifrado, só assinado. Um SMS falso é recusado, mas a operadora pode ler o que lá vai (códigos de produtos, sem nomes de pessoas).
+Limites: só manda SMS quem está sem internet, por isso o que é acrescentado por quem tem internet não chega por SMS a quem está sem dados; quem recebe tem de ter escrito o número; cada SMS pode ser pago; e o texto não é cifrado, só assinado. Um SMS falso é recusado, mas a operadora pode ler o que lá vai (códigos de produtos, sem nomes de pessoas).
 
 Comparo as duas com quatro critérios:
 
@@ -125,8 +123,13 @@ Os cenários são cinco: normal, falha (marcar sem rede e fechar a app à força
 | B, voltar a ligar depois de 20 a 120 s sem rede (22 dez) | Recuperação | A alteração segue logo que a internet volta | 4 vezes: 2,0 a 2,3 s (antes, 4,9 a 27,0 s) | Protocolo, ponto 14; `ReligarTest.kt` |
 | SMS da B, testes unitários (22 dez) | Falha e caso-limite | A mensagem chega igual, cabe em 140 bytes e é recusada se mudar uma letra, a chave ou a lista. Só sai SMS sem internet | 13 de 13 testes passaram | `MensagemSmsTest.kt` e `EnvioSmsTest.kt` |
 | SMS da B na app (22 dez) | Sem dados | Sem dados, a alteração segue por SMS e o outro recebe-a, mesmo com a app fechada. Os falsos são recusados e os repetidos ignorados | Passou, uma vez cada passo. O envio foi real; a chegada foi simulada pela consola do emulador. Falta repetir com dois telemóveis | Protocolo, ponto 15; `medicoes/B-sms-recebido.png` e `B-sms-guia.png` |
+| Abordagem B, normal: a Pessoa 1 marca 3 produtos (22 dez) | Normal | Chegam em menos de 1 s, 0 perdas | 15 de 15 chegaram; mediana 192 ms, pior caso 360 ms. A A, repetida no mesmo dia, deu mediana de 120 ms | `medicoes/B-normal-*` e `A-normal-extra-*`, protocolo ponto 16 |
+| Abordagem B, falha: marca 3 sem rede, fecha a app e reabre com rede | Falha | Chegam depois de reabrir, e o ecrã mostra que estão pendentes | 15 de 15 chegaram, 2,2 a 3,6 s depois de reabrir. Sem rede, cada produto dizia "Só no teu telemóvel" | `medicoes/B-falha-*`, `B-falha-r1-p1.png` |
+| Abordagem B, caso-limite: os dois marcam o mesmo produto sem rede | Caso-limite | Ficam as duas marcações e aparece o aviso "a dobrar" | 0 perdas nas 5 repetições, com o aviso nos dois ecrãs | `medicoes/B-limite-*` e capturas da repetição 1 |
+| Abordagem B, recuperação: a Pessoa 2 em EDGE e depois em GPRS | Recuperação | 0 perdas | 10 de 10 chegaram, em 163 a 280 ms | `medicoes/B-recuperacao-*`, protocolo ponto 16 |
+| Abordagem B, sem dados: a Pessoa 1 acrescenta um produto só com rede para SMS | Sem dados | O SMS sai, o outro recebe-o e o recibo volta | 5 de 5. O SMS saiu 5,5 a 6,0 s depois do toque. Entre os emuladores foi levado pela consola, por isso não há tempo de chegada | `medicoes/B-semdados-*`, protocolo ponto 16 |
 
-(As medições da B entram aqui na semana 5.)
+(Falta comparar as duas abordagens e escrever a escolha, na secção 4.)
 
 ## 6. Contributo próprio e uso de IA
 

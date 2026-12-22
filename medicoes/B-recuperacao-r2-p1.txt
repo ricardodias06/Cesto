@@ -1,0 +1,7 @@
+--------- beginning of main
+         1797969308.815 21259 21259 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/CMBSMTFN abordagem=B t=1797969308815 tipo=MARCAR produto=p19
+         1797969308.957 21259 21259 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/CMBSMTFN abordagem=B t=1797969308957 tipo=MARCAR produto=p19
+         1797969309.083 21259 21259 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/CMBSMTFN abordagem=B t=1797969309083 tipo=MARCAR produto=p19
+         1797969360.484 21259 21259 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/UAP3WMKP abordagem=B t=1797969360484 tipo=DESMARCAR produto=p19
+         1797969360.670 21259 21259 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/UAP3WMKP abordagem=B t=1797969360670 tipo=DESMARCAR produto=p19
+         1797969360.783 21259 21259 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/UAP3WMKP abordagem=B t=1797969360783 tipo=DESMARCAR produto=p19

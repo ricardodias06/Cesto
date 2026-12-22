@@ -1,0 +1,12 @@
+Diferença de relógio de cada emulador para o PC (hora do emulador - hora do PC), em ms.
+Método: o mesmo de 11 dez. Três leituras em cada emulador; fica o valor do meio.
+
+19:33, início das medições da abordagem B (os dois arrancados a frio, sem janela)
+emulator-5554 (Pixel_9, Pessoa 1):   -358   -366   -369   -> -366
+emulator-5556 (Pixel_9_2, Pessoa 2):   43     41     39   -> 41
+
+20:08, fim das medições da B e antes de repetir a A no cenário normal
+emulator-5554 (Pixel_9, Pessoa 1):   -377   -382   -377   -> -377
+emulator-5556 (Pixel_9_2, Pessoa 2):   41     40     41   -> 41
+
+Usado nos cálculos: Pessoa 1 -366, Pessoa 2 41 (os do início).

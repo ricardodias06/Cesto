@@ -1,0 +1,12 @@
+--------- beginning of main
+         1797968317.231 15849 15849 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/PYG4XWNL abordagem=B t=1797968317231 tipo=MARCAR produto=p11
+         1797968320.892 15849 15849 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/8LXUMBXB abordagem=B t=1797968320892 tipo=MARCAR produto=p13
+         1797968327.771 15849 15849 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/D3MWWNWT abordagem=B t=1797968327770 tipo=MARCAR produto=p15
+         1797968341.811 17251 17251 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/membros/RlKtyfPpW1YNEvrpCeSMCYwyMmk1 abordagem=B t=1797968341811
+         1797968341.811 17251 17251 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/membros/xVyR17qF9hNozqbY2O3S1sdNE7q1 abordagem=B t=1797968341811
+         1797968342.509 17251 17251 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/PYG4XWNL abordagem=B t=1797968342509 tipo=MARCAR produto=p11
+         1797968342.536 17251 17251 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/PYG4XWNL abordagem=B t=1797968342536 tipo=MARCAR produto=p11
+         1797968342.605 17251 17251 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/8LXUMBXB abordagem=B t=1797968342605 tipo=MARCAR produto=p13
+         1797968342.696 17251 17251 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/D3MWWNWT abordagem=B t=1797968342696 tipo=MARCAR produto=p15
+         1797968342.729 17251 17251 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/8LXUMBXB abordagem=B t=1797968342729 tipo=MARCAR produto=p13
+         1797968342.850 17251 17251 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/D3MWWNWT abordagem=B t=1797968342850 tipo=MARCAR produto=p15

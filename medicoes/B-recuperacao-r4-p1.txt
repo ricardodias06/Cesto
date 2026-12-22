@@ -1,0 +1,7 @@
+--------- beginning of main
+         1797969501.428 21259 21259 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/HELRGBRA abordagem=B t=1797969501428 tipo=MARCAR produto=p19
+         1797969501.616 21259 21259 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/HELRGBRA abordagem=B t=1797969501616 tipo=MARCAR produto=p19
+         1797969501.706 21259 21259 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/HELRGBRA abordagem=B t=1797969501706 tipo=MARCAR produto=p19
+         1797969550.504 21259 21259 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/EC4YWJG7 abordagem=B t=1797969550504 tipo=DESMARCAR produto=p19
+         1797969550.681 21259 21259 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/EC4YWJG7 abordagem=B t=1797969550681 tipo=DESMARCAR produto=p19
+         1797969550.791 21259 21259 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/EC4YWJG7 abordagem=B t=1797969550791 tipo=DESMARCAR produto=p19

@@ -1,0 +1,7 @@
+--------- beginning of main
+         1797969284.117 23523 23523 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/membros/RlKtyfPpW1YNEvrpCeSMCYwyMmk1 abordagem=B t=1797969284117
+         1797969284.117 23523 23523 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/membros/xVyR17qF9hNozqbY2O3S1sdNE7q1 abordagem=B t=1797969284117
+         1797969309.405 23523 23523 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/alteracoes/CMBSMTFN abordagem=B t=1797969309404 tipo=MARCAR produto=p19
+         1797969317.784 23897 23897 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/membros/RlKtyfPpW1YNEvrpCeSMCYwyMmk1 abordagem=B t=1797969317784
+         1797969317.784 23897 23897 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/membros/xVyR17qF9hNozqbY2O3S1sdNE7q1 abordagem=B t=1797969317784
+         1797969361.117 23897 23897 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/alteracoes/UAP3WMKP abordagem=B t=1797969361117 tipo=DESMARCAR produto=p19

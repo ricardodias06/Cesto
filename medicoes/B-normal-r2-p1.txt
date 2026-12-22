@@ -1,0 +1,10 @@
+--------- beginning of main
+         1797968075.753 10633 10633 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/65VX9D7Z abordagem=B t=1797968075753 tipo=MARCAR produto=p01
+         1797968076.032 10633 10633 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/65VX9D7Z abordagem=B t=1797968076032 tipo=MARCAR produto=p01
+         1797968076.266 10633 10633 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/65VX9D7Z abordagem=B t=1797968076266 tipo=MARCAR produto=p01
+         1797968078.464 10633 10633 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/HUY45AES abordagem=B t=1797968078464 tipo=MARCAR produto=p05
+         1797968078.733 10633 10633 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/HUY45AES abordagem=B t=1797968078733 tipo=MARCAR produto=p05
+         1797968078.814 10633 10633 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/HUY45AES abordagem=B t=1797968078814 tipo=MARCAR produto=p05
+         1797968081.368 10633 10633 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/VWE75NU7 abordagem=B t=1797968081368 tipo=MARCAR produto=p07
+         1797968081.534 10633 10633 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/VWE75NU7 abordagem=B t=1797968081534 tipo=MARCAR produto=p07
+         1797968081.648 10633 10633 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/VWE75NU7 abordagem=B t=1797968081648 tipo=MARCAR produto=p07

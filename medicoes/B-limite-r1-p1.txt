@@ -1,0 +1,5 @@
+--------- beginning of main
+         1797968690.367 21259 21259 I RegistoSync: evento=ENVIO sitio=listas/FKB9YX/alteracoes/HR3HYB5V abordagem=B t=1797968690367 tipo=MARCAR produto=p17
+         1797968709.132 21259 21259 I RegistoSync: evento=SERVIDOR sitio=listas/FKB9YX/alteracoes/HR3HYB5V abordagem=B t=1797968709132 tipo=MARCAR produto=p17
+         1797968714.360 21259 21259 I RegistoSync: evento=RECECAO sitio=listas/FKB9YX/alteracoes/2Z3Y3NSD abordagem=B t=1797968714360 tipo=MARCAR produto=p17
+         1797968714.546 21259 21259 I RegistoSync: evento=OUTRO sitio=listas/FKB9YX/alteracoes/HR3HYB5V abordagem=B t=1797968714546 tipo=MARCAR produto=p17

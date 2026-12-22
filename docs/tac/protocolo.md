@@ -162,6 +162,8 @@ Esperado: o tempo sobe com EDGE e mais ainda com GPRS, sem perdas. Na B o relóg
 
 ### Sem dados (só na B)
 
+**Mudou a 22 dez:** na app, só manda SMS quem está sem internet. Por isso é a Pessoa 1, sem dados, que acrescenta o p20, e a Pessoa 2 que o recebe por SMS (ponto 16). Os passos abaixo são os que tinha planeado.
+
 1. No Pixel_9 (a Pessoa 1, na loja): desligar o Wi-Fi e os dados móveis. Fica só com rede para chamadas e SMS.
 2. No Pixel_9_2, a Pessoa 2 (em casa, com internet) acrescenta p20 à lista.
 3. O SMS não passa de um emulador para o outro (ponto 12). Por isso, nos emuladores, copia-se o texto do SMS do registo da Pessoa 2 e simula-se a chegada no Pixel_9 com o comando de SMS da consola. Com dois telemóveis reais, o SMS segue pela rede móvel.
@@ -400,3 +402,30 @@ Cuidados para o teste com dois telemóveis:
 - quem recebe tem de escrever o seu número no ecrã-guia. Para mandar o recibo, tem também de permitir o envio;
 - os SMS podem ser pagos, conforme o tarifário;
 - a app só manda SMS se estiver 10 s sem ligação à Firebase, e espera mais 5 s para juntar alterações. Por isso o tempo mínimo é de cerca de 5 a 15 s.
+
+## 16. Medições da abordagem B (22 dez)
+
+As 25 repetições da abordagem B (5 cenários × 5), com a app do commit ad63371 e a lista FKB9YX. Os emuladores, os passos e os tempos de espera foram os da A (ponto 13): Pessoa 1 no Pixel_9 e Pessoa 2 no Pixel_9_2, arrancados a frio e sem janela. Na recuperação, esperei só até a alteração chegar mais 3 s, em vez de 20 e 40 s. O SMS esteve desligado nos 4 primeiros cenários. Relógios: Pessoa 1 -366 ms, Pessoa 2 41 ms (`relogios-2026-12-22.txt`).
+
+| Cenário | Chegaram | Perdas | Mediana | Pior caso | O ecrã mostra o que ainda não chegou? |
+|---|---|---|---|---|---|
+| Normal | 15 de 15 | 0 | 192 ms | 360 ms | Sim. Chegou tudo logo: "Já chegou à Pessoa 2" |
+| Falha (desde que a app reabre) | 15 de 15 | 0 | 2753 ms | 3633 ms | Sim: "Só no teu telemóvel" em cada produto |
+| Caso-limite | 10 de 10 | 0 | — | — | Sim, e no fim o aviso "a dobrar" nos dois ecrãs |
+| Recuperação (Pessoa 2 em EDGE e depois em GPRS) | 10 de 10 | 0 | 213 ms | 280 ms | Sim |
+| Sem dados (SMS) | 5 de 5 | 0 | — | — | Sim: "Enviado por SMS" e depois "Já chegou por SMS" |
+
+**A comparação com a A, no cenário normal.** A 22 dez o PC tinha pouca memória livre (0,7 GB). Para saber se isso pesava, repeti a A no mesmo dia e nos mesmos emuladores (lista 737JMH, `A-normal-extra-r<n>-*.txt`): 15 de 15, mediana 120 ms, pior caso 207 ms. A 11 dez tinha dado 39 ms. Por isso, a comparação justa é 120 ms na A e 192 ms na B. A B é um pouco mais lenta, o que faz sentido, porque grava primeiro no Room e só depois envia. Para quem usa a app, as duas ficam abaixo de 0,4 s.
+
+O que isto mostra:
+
+- **Normal e recuperação:** nenhuma perdeu nada, e a rede lenta do emulador também não atrasou a B.
+- **Falha:** tempos parecidos com os da A (mediana de 2753 ms contra 2762 ms), mas medidos em dias diferentes. A falha da A não foi repetida a 22 dez. A diferença está no ecrã: na A, os produtos pareciam já ter chegado.
+- **Caso-limite:** é aqui que a B ganha. A A perdeu uma marcação em cada repetição (5 em 10). A B não perdeu nenhuma, e avisou os dois.
+- **Sem dados:** o SMS saiu 5,5 a 6,0 s depois do toque (a app espera 5 s para juntar alterações). A Pessoa 2 recebeu-o com notificação, o recibo voltou, e quando a internet voltou ficou uma só cópia de cada alteração.
+
+**O que o cenário sem dados não prova.** O envio foi real nos dois lados e o texto foi o da própria app, mas entre os emuladores os SMS foram levados pela consola. Falta ver um SMS a passar pela rede e quanto demora. Além disso, a app já estava sem ligação há mais de 10 s quando toquei. Se a ligação acabar de cair, somam-se até 10 s.
+
+**Um limite que só vi ao medir.** O SMS só parte de quem está sem internet. Se a Pessoa 2, em casa e com internet, acrescentar um produto, a Pessoa 1 sem dados só o vê quando voltar a ter internet. A Pessoa 2 vê "Chegou ao servidor" e não "Já chegou à Pessoa 1", por isso sabe que ainda não chegou. Para mudar isto, a app teria de mandar um SMS sempre que o recibo do outro demorasse, o que também gastaria SMS quando o outro só tem a app fechada.
+
+O que correu mal: no caso-limite, o meu programa confundiu o aviso com o produto ao repor a lista, depois de guardar a repetição 1. Corrigi-o e fiz as outras 4. Nas repetições 2 a 5 não leu "Só no teu telemóvel", porque a linha ficou fora do ecrã. Repeti esse passo à parte, deslizei a lista e a linha estava lá.
