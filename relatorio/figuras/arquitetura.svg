@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="372" viewBox="0 0 900 372" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#1e293b">
+  <defs>
+    <marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00463c"/></marker>
+    <marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="900" height="372" fill="#fff"/>
+  <g fill="#f8fafc" stroke="#334155" stroke-width="1.5">
+    <rect x="2" y="2" width="286" height="368" rx="14"/><rect x="612" y="2" width="286" height="368" rx="14"/>
+  </g>
+  <g font-size="16" font-weight="700"><text x="18" y="28">Telemóvel da Pessoa 1</text><text x="628" y="28">Telemóvel da Pessoa 2</text></g>
+  <g fill="#fff8e1" stroke="#a67c00" stroke-width="1.5">
+    <rect x="16" y="42" width="258" height="52" rx="7"/><rect x="626" y="42" width="258" height="52" rx="7"/>
+    <rect x="16" y="124" width="82" height="112" rx="7"/>
+  </g>
+  <g fill="#eef6ff" stroke="#1d72c9" stroke-width="1.5">
+    <rect x="108" y="124" width="166" height="112" rx="7"/><rect x="626" y="124" width="258" height="112" rx="7"/>
+    <rect x="16" y="270" width="258" height="84" rx="7"/><rect x="626" y="270" width="258" height="84" rx="7"/>
+  </g>
+  <text x="28" y="63" font-weight="700">Ecrãs (Compose)</text><text x="28" y="83">cada produto e o seu estado</text>
+  <text x="638" y="63" font-weight="700">Ecrãs (Compose)</text><text x="638" y="83">a lista junta e o aviso «a dobrar»</text>
+  <text x="26" y="146" font-weight="700">A</text><text x="26" y="168">fila da</text><text x="26" y="188">Firebase,</text><text x="26" y="208">em itens</text>
+  <text x="118" y="146" font-weight="700">B: fila no Room</text><text x="118" y="168">1. guarda e mostra</text><text x="118" y="188">o relógio</text><text x="118" y="208">2. envia por ordem</text>
+  <text x="638" y="146" font-weight="700">B: fila no Room</text><text x="638" y="168">3. guarda a alteração e junta-a</text><text x="638" y="188">às suas (Juncao.kt)</text><text x="638" y="208">4. escreve um recibo</text>
+  <text x="28" y="292" font-weight="700">Canal SMS (só na B)</text><text x="28" y="314">10 s sem ligação: junta as</text><text x="28" y="334">alterações e assina o SMS</text>
+  <text x="638" y="292" font-weight="700">Canal SMS (só na B)</text><text x="638" y="314">confirma a assinatura, guarda</text><text x="638" y="334">na fila e responde com recibo</text>
+  <g stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#c)">
+    <path d="M57 94 V122"/><path d="M191 94 V122"/><path d="M191 236 V268"/><path d="M755 268 V238"/><path d="M755 124 V96"/>
+  </g>
+  <rect x="352" y="42" width="196" height="194" rx="12" fill="#f1f6f3" stroke="#0f1f1b" stroke-width="1.5"/>
+  <text x="366" y="66" font-size="16" font-weight="700">Firebase</text><text x="366" y="88">Realtime Database</text>
+  <text x="366" y="108">e login anónimo</text>
+  <g font-family="Consolas, monospace" font-size="15"><text x="366" y="142">itens</text><text x="366" y="168">alteracoes</text><text x="366" y="218">recebidas</text></g>
+  <text x="414" y="142" fill="#7a5a00">(A)</text><text x="455" y="168" fill="#15569a">(B)</text><text x="446" y="218" fill="#15569a">(B)</text>
+  <g stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#v)">
+    <path d="M274 164 H350"/><path d="M548 164 H624"/><path d="M624 214 H550"/><path d="M350 214 H276"/>
+  </g>
+  <g fill="#00463c" text-anchor="middle" font-size="14"><text x="319" y="156">envio</text><text x="579" y="156">chega</text><text x="587" y="232">recibo</text><text x="319" y="232">recibo</text></g>
+  <g stroke="#c2410c" stroke-width="2.2" fill="none" marker-end="url(#l)"><path d="M274 300 H624"/><path d="M626 332 H276"/></g>
+  <g fill="#c2410c" text-anchor="middle"><text x="450" y="292" font-weight="700">SMS assinado, sem internet</text><text x="450" y="352">recibo por SMS</text></g>
+</svg>

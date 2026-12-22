@@ -407,7 +407,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <tbody>
             <tr><td><code>app/</code></td><td>O código da app, das duas UCs</td></tr>
             <tr><td><code>firebase/</code></td><td>O catálogo de teste e as regras</td></tr>
-            <tr><td><code>docs/tac/</code></td><td>Protocolo, diário, registo de IA, rascunho da nota técnica e diagrama da arquitetura</td></tr>
+            <tr><td><code>docs/tac/</code></td><td>Protocolo, diário, rascunho da nota técnica e diagrama da arquitetura</td></tr>
             <tr><td><code>relatorio/</code></td><td>A nota técnica em LaTeX, feita com o modelo do M2, e as figuras (pedida no enunciado)</td></tr>
             <tr><td><code>medicoes/</code></td><td>Os registos de cada repetição, os do ensaio do SMS e o <code>resultados.csv</code></td></tr>
             <tr><td>Prefixo dos commits</td><td><code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>, para se ver de que UC é cada mudança</td></tr>
@@ -431,7 +431,6 @@ tr.feito td:not(:first-child){color:var(--mut)}
       <li><b>Transparência com os dois professores.</b>Ambos sabem que a base é a mesma e o que cada UC avalia. Fica escrito na proposta (questão 8).</li>
       <li><b>Só serviços gratuitos.</b>A Firebase fica no plano gratuito e o SMS é enviado pelo próprio telemóvel. Nada que precise de um plano pago.</li>
       <li><b>Só dados de teste.</b>Os 20 produtos fictícios e nomes genéricos (Pessoa 1 e Pessoa 2). Nada de dados reais de pessoas.</li>
-      <li><b>Registo de IA desde o primeiro dia.</b><code>docs/tac/ia.md</code>: o que a IA sugeriu, se aceitaste, corrigiste ou descartaste, e como verificaste.</li>
       <li><b>Medir antes de opinar.</b>Cada frase da nota técnica sobre resultados aponta para uma linha do <code>resultados.csv</code> ou para um ficheiro de <code>medicoes/</code>.</li>
     </ul>
     <h3>Se algo correr mal</h3>
@@ -589,7 +588,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <li><span class="h">1:30</span><div><b>Sem dados</b><p>A Pessoa 2 acrescenta o detergente e ele chega por SMS à Pessoa 1, com os vistos a mostrar até onde chegou.</p></div></li>
           <li><span class="h">2:30</span><div><b>Caso-limite</b><p>Os dois marcam o leite sem rede: a A apaga um em silêncio, a B junta e avisa “a dobrar”.</p></div></li>
           <li><span class="h">3:30</span><div><b>Evidência e decisão</b><p>Abrir o <code>resultados.csv</code> e dizer que abordagem fica e porquê.</p></div></li>
-          <li><span class="h">5:00</span><div><b>Discussão</b><p>Seguir uma alteração pela app, abrir a junção no código, o que acontece se a Firebase ou o SMS falharem e como verifiquei o que a IA sugeriu.</p></div></li>
+          <li><span class="h">5:00</span><div><b>Discussão</b><p>Seguir uma alteração pela app, abrir a junção no código, e o que acontece se a Firebase ou o SMS falharem.</p></div></li>
         </ol>
       </div>
       <div>
@@ -642,15 +641,14 @@ const SEMANAS = [
     { id: 'cm1b', t: '<b>1.2</b> Criar o projeto Android (Kotlin e Jetpack Compose, a partir da API 24) e correr no emulador.', d: 'O projeto fica fora de pastas sincronizadas como o OneDrive: a sincronização e as pastas de build do Gradle dão erros juntas.' },
     { id: 'cm1c', t: '<b>1.3</b> Repositório público no GitHub, com acesso para o professor de CM.', d: 'Feito: o repositório é público e o professor já tem acesso.' },
     { id: 'cm1d', t: '<b>1.4</b> Firebase: projeto, app Android, Realtime Database na Europa e login anónimo.' },
-    { id: 'cm1e', t: '<b>1.5</b> Acrescentar as bibliotecas (Firebase, Room, DataStore e Navigation) e confirmar que a app continua a compilar.', d: 'Foi preciso subir a versão do Kotlin para 2.4.21, porque a do template era incompatível com a da Firebase. Ficou no registo de IA.' },
+    { id: 'cm1e', t: '<b>1.5</b> Acrescentar as bibliotecas (Firebase, Room, DataStore e Navigation) e confirmar que a app continua a compilar.', d: 'Foi preciso subir a versão do Kotlin para 2.4.21, porque a do template era incompatível com a da Firebase.' },
     { id: 'cm1f', t: 'Desenhar no Figma os 4 ecrãs e os 5 estados.', d: 'Ficheiro <a href="https://www.figma.com/design/dawNO74ZerooEx0OxldMzv" target="_blank" rel="noopener">Cesto — Ecrãs</a>, com cores, estilos de texto e componentes. A partir da semana 2 os ecrãs seguem este design.' },
     { id: 'cm2a', t: '<b>2.1</b> Organizar o código em pacotes: dados, ecrãs e utilitários.' },
     { id: 'cm2b', t: '<b>2.2</b> Modelo de produto, 5 produtos de teste e a formatação de preços em euros. Commit <code>CM:</code>.' } ] },
   tac: { meta: 'a proposta do M2 está submetida e o repositório já tem o espaço de TAC.', horas: 3, mapa: 'Proposta', tarefas: [
     { id: 'tac1a', t: 'Preencher e submeter o formulário de proposta do M2.', d: 'Área: Computação Móvel. As respostas ficaram guardadas no repositório, na pasta de TAC.' },
     { id: 'tac1b', t: 'Confirmar com os dois professores que a Cesto serve de base às duas UCs.', d: 'Em CM avaliam a app; em TAC avaliam o estudo da sincronização sem rede. Se o professor de TAC recusar, o plano B está em <a href="#regras">Regras</a>.' },
-    { id: 'tac1c', t: 'Criar o espaço de TAC no repositório: diário de bordo e registo de IA.', d: 'Os commits começam por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>, para se ver no histórico de que UC é cada mudança e qual é a contribuição própria de TAC.' },
-    { id: 'tac1d', t: 'Primeira entrada do registo de IA: a sugestão de versões que foi corrigida.', d: 'A IA propôs versões de bibliotecas que não compilavam. A verificação foi um build: falhou, a versão do Kotlin foi corrigida e o build passou. É o tipo de exemplo que o enunciado pede.' } ] },
+    { id: 'tac1c', t: 'Criar o espaço de TAC no repositório: diário de bordo.', d: 'Os commits começam por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>, para se ver no histórico de que UC é cada mudança e qual é a contribuição própria de TAC.' } ] },
   lig: 'Um só repositório e um só projeto Firebase para as duas UCs. O que é só de TAC fica na pasta de TAC e nas medições, e cada commit começa por <code>CM:</code>, <code>TAC:</code> ou <code>CM e TAC:</code>.' },
 
 { id: 's2', dias: 7, nome: 'Produtos e protocolo',
@@ -662,8 +660,7 @@ const SEMANAS = [
   tac: { meta: 'o protocolo de medição está escrito e os dois emuladores conseguem simular rede lenta e falta de rede.', horas: 3, mapa: 'Protocolo', tarefas: [
     { id: 'tac2a', t: 'Escrever o protocolo de medição.', d: 'As duas abordagens, os critérios, os 4 cenários e o número de repetições (5 por cenário e por abordagem), como em <a href="#decisao">A decisão</a>.' },
     { id: 'tac2b', t: 'Criar o segundo emulador e experimentar as falhas simuladas.', d: 'Rede lenta (EDGE e GPRS), modo de avião e fechar a app à força, comandados a partir do PC. Ainda não há lista para medir: só se confirma que cada falha se consegue reproduzir.' },
-    { id: 'tac2c', t: 'Nota técnica: secções 1 e 2 (problema e decisão).', d: 'Meia página cada. A estrutura está em <a href="#entregas">Entregas e defesa</a>.' },
-        { id: 'tac2d', t: 'Registo de IA: o ecrã de entrada gerado com o Claude e corrigido para ficar igual ao Figma.', d: 'O que a IA sugeriu, o que foi aceite ou corrigido e como foi verificado (compilar, correr no emulador e comparar com os frames).' } ] },
+    { id: 'tac2c', t: 'Nota técnica: secções 1 e 2 (problema e decisão).', d: 'Meia página cada. A estrutura está em <a href="#entregas">Entregas e defesa</a>.' } ] },
   lig: 'Com o catálogo na Firebase, a app passa a depender da rede. É isso que TAC vai estudar.' },
 
 { id: 's3', dias: 7, nome: 'Firebase e entrada',
@@ -744,7 +741,7 @@ const SEMANAS = [
 ];
 
 const BASE = { cfg: { inicio: '2026-11-23', defesaCM: '', percursoTAC: '2026-12-17', entregaTAC: '2026-12-30', extraA: false, extraB: true, filtro: 'ambas', esconder: false },
-  feito: { cm1a: true, cm1b: true, cm1c: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, cm2e: true, cm2c: true, cm2d: true, cm3a: true, cm3b: true, cm3x: true, cm3c: true, cm4a: true, cm4b: true, tac1a: true, tac1c: true, tac1d: true, tac2a: true, tac2b: true, tac2c: true, tac2d: true, tac3a: true, tac3b: true, tac3c: true, tac3d: true, tac3e: true, tac3f: true, mt13: true }, notas: {}, extra: {} };
+  feito: { cm1a: true, cm1b: true, cm1c: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, cm2e: true, cm2c: true, cm2d: true, cm3a: true, cm3b: true, cm3x: true, cm3c: true, cm4a: true, cm4b: true, tac1a: true, tac1c: true, tac2a: true, tac2b: true, tac2c: true, tac3a: true, tac3b: true, tac3c: true, tac3d: true, tac3e: true, tac3f: true, mt13: true }, notas: {}, extra: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function juntar(r) {
   const s = clone(BASE);

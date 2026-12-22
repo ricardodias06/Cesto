@@ -1,6 +1,6 @@
 # Nota técnica - Cesto: a lista de compras partilhada quando a internet falha
 
-TAC, M2. Rascunho em Markdown, com as 6 partes que o enunciado pede. As secções 1, 2 e 4 estão escritas (revistas a 9 dez), a 3 foi escrita a 11 dez e a 5 já tem os primeiros testes. A versão final é feita em LaTeX, com o modelo do M2, na pasta `relatorio/`.
+TAC, M2. Rascunho em Markdown, com as 6 partes que o enunciado pede. As 6 secções estão escritas (22 dez). A versão que se entrega é a de `relatorio/main.tex`, mais curta e com o modelo do M2. Este rascunho guarda o pormenor.
 
 ## 1. Problema e público-alvo
 
@@ -29,7 +29,14 @@ A Cesto continua a funcionar quando a internet falha dentro do supermercado:
 | Quem usa sabe o que ainda não chegou | Captura do ecrã em cada cenário: o estado aparece? |
 | Não se compra a dobrar | No caso-limite, o aviso "a dobrar" aparece nos dois telemóveis |
 
-O que observei: (por preencher com o teste no supermercado e as medições).
+O que observei (medições de 11 e 22 dez):
+
+- **Perdas:** no caso-limite, a A perdeu 5 de 10 marcações e a B nenhuma.
+- **Saber o que falta chegar:** sem rede, a A diz só "No teu carrinho". A B diz também "Só no teu telemóvel".
+- **Aviso:** o "a dobrar" apareceu nos dois ecrãs nas 5 repetições.
+- **Sem dados:** os 5 SMS saíram e foram aceites pelo outro emulador, mas a chegada foi simulada.
+
+Isto não prova que se compra menos a dobrar: faltava testar com famílias a fazer compras. A hipótese da rede dentro da loja também está por confirmar.
 
 ## 3. Soluções existentes
 
@@ -63,7 +70,7 @@ Fontes:
 
 ## 4. Arquitetura e decisão técnica
 
-A figura 1 (`docs/tac/arquitetura.svg`) mostra a arquitetura: os dois telemóveis com a mesma app, a Firebase (Realtime Database e login anónimo, no plano gratuito), o canal SMS, que só existe na abordagem B, e a medição. O que é de CM e de TAC, e o que já está feito, aparece com cores e contornos diferentes.
+A figura 1 (`docs/tac/arquitetura.svg`) mostra a arquitetura: os dois telemóveis com a mesma app, a Firebase (Realtime Database e login anónimo, no plano gratuito), o canal SMS, que só existe na abordagem B, e a medição. O que é de CM e de TAC aparece com cores diferentes.
 
 A pergunta é: o que acontece a uma alteração feita sem rede? Comparo duas abordagens plausíveis na mesma app, com um interruptor para escolher uma ou outra. A escolha fica guardada na lista, por isso os dois telemóveis usam sempre a mesma.
 
@@ -92,7 +99,21 @@ Comparo as duas com quatro critérios:
 
 Os cenários são cinco: normal, falha (marcar sem rede e fechar a app à força), caso-limite (os dois marcam o mesmo produto sem rede), recuperação (rede lenta) e, só na B, sem dados (a alteração vai por SMS). Os passos exatos e os comandos estão em `docs/tac/protocolo.md`.
 
-**Escolha:** (por escrever depois das medições: o que ganho e o que perco.)
+**Escolha: a B.** O problema que quero resolver é perder marcações sem ninguém saber, e só a B o resolve.
+
+| Critério | A: fila da Firebase | B: fila no Room e SMS |
+|---|---|---|
+| Perda de dados | 5 em 50, todas no caso-limite | 0 em 55 |
+| Tempo com rede normal (medido no mesmo dia, 22 dez) | mediana 120 ms, pior 207 ms | mediana 192 ms, pior 360 ms |
+| Tempo depois de reabrir (dias diferentes) | mediana 2762 ms, pior 3867 ms | mediana 2753 ms, pior 3633 ms |
+| Sem internet, com rede para SMS | espera pela internet | o SMS sai 5,5 a 6,0 s depois do toque |
+| Clareza | só uma faixa geral "sem internet" | estado em cada produto e aviso "a dobrar" |
+| Esforço | 1 ficheiro (`RepositorioItens.kt`, 81 linhas) e 1 linha para ligar a fila | 22 ficheiros novos e 12 mudados, cerca de 1900 linhas; 824 são em ficheiros só do SMS |
+
+- **O que ganho:** nenhuma alteração perdida nos testes, o ecrã diz o que ainda não chegou e há um caminho quando não há internet.
+- **O que perco:** cerca de 70 ms com rede normal, que não se notam, e muito mais código para manter. O SMS pode ser pago, pede autorização e não vai cifrado.
+
+As linhas foram contadas com o `git diff` entre os commits bd69623 e ad63371, só em ficheiros Kotlin da app e sem os testes.
 
 **Se uma hipótese mudar:**
 
@@ -129,8 +150,21 @@ Os cenários são cinco: normal, falha (marcar sem rede e fechar a app à força
 | Abordagem B, recuperação: a Pessoa 2 em EDGE e depois em GPRS | Recuperação | 0 perdas | 10 de 10 chegaram, em 163 a 280 ms | `medicoes/B-recuperacao-*`, protocolo ponto 16 |
 | Abordagem B, sem dados: a Pessoa 1 acrescenta um produto só com rede para SMS | Sem dados | O SMS sai, o outro recebe-o e o recibo volta | 5 de 5. O SMS saiu 5,5 a 6,0 s depois do toque. Entre os emuladores foi levado pela consola, por isso não há tempo de chegada | `medicoes/B-semdados-*`, protocolo ponto 16 |
 
-(Falta comparar as duas abordagens e escrever a escolha, na secção 4.)
+A comparação das duas abordagens e a escolha estão na secção 4.
 
 ## 6. Contributo próprio e uso de IA
 
-(por escrever: o que reutilizei, o que fiz eu, a tabela da base partilhada com CM e uma sugestão da IA aceite, corrigida ou descartada e como a verifiquei; ver `docs/tac/ia.md`.)
+**O que reutilizei:** Android Jetpack (Compose, Room, DataStore, Navigation), Firebase (Realtime Database e login anónimo) e o SMS Retriever da Google.
+
+**O trabalho de TAC:** a decisão entre a A e a B, a fila, a junção, os estados no ecrã, o canal SMS e as 45 medições (mais as repetições de controlo). Há 78 testes unitários e 9 da base de dados, que contam também os de CM.
+
+**Uso de IA:** usei o Claude (Anthropic) para escrever código, testes e textos e para automatizar as medições.
+
+**Uma sugestão corrigida:** para remover um produto, a IA ponderou apagar tudo o que havia dele. Assim, se o outro o tivesse marcado sem rede, a marcação perdia-se em silêncio. Remover passou a anular só o que a pessoa via. Verifiquei com um teste em que o outro marca o produto ao mesmo tempo: a marcação fica (`JuncaoTest.kt`).
+
+**Base partilhada com CM:**
+
+| UC | Trabalho apresentado | Contributo individual | Evidência |
+|---|---|---|---|
+| CM | App Cesto: ecrãs, catálogo, listas partilhadas e cópia local | Desenho, ecrãs, ligação à Firebase e ao Room | `ui/`, `data/` e commits `CM:` |
+| TAC | Decisão entre A e B e canal SMS | Fila, junção, estados, SMS e medições | `Juncao.kt`, `Envio.kt`, `MensagemSms.kt`, `medicoes/` e commits `TAC:` |

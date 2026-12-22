@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[portuguese]{babel}
+\input{preambulo}
+\hypersetup{pdftitle={TAC M2 - Nota técnica - Cesto}, pdflang={pt-PT}}
+
+\begin{document}
+\cabecalho{TAC -- M2 -- Nota técnica}{Cesto: a lista de compras quando a internet falha}
+  {Ricardo Santos Dias -- [número mecanográfico] -- 2026/2027}
+
+\section{Problema e público-alvo}
+Duas pessoas que fazem compras juntas, como uma família ou colegas de casa, dividem a lista e marcam no telemóvel o que já está no carrinho. Se a internet falhar dentro da loja, uma marcação pode chegar tarde, perder-se ou ser apagada pela da outra pessoa, e quem marca não sabe se a outra já viu. O resultado são produtos comprados a dobrar ou esquecidos. Hoje resolve-se com uma chamada ou com uma app que espera pela internet. Parto da hipótese, ainda por confirmar em lojas, de que lá os dados falham mas há rede para SMS. Não prevejo monetizar.
+
+\section{Proposta de valor}
+Na Cesto, uma alteração feita sem rede não se perde, e o ecrã mostra até onde chegou.
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}YYY@{}}
+\toprule
+Benefício esperado & Como verifiquei & O que observei \\
+\midrule
+Nada se perde sem aviso & Os dois marcam o mesmo produto sem rede, 5 vezes & Com a fila da Firebase perderam-se 5 de 10 marcações. Com a fila da Cesto, nenhuma \\
+Sabe-se o que falta chegar & Ecrã de quem marca sem rede & Antes dizia só «No teu carrinho». Agora diz também «Só no teu telemóvel» \\
+Chega sem internet & Acrescentar um produto só com rede para SMS, 5 vezes & Os 5 SMS saíram e foram aceites, mas a chegada foi simulada (secção 5) \\
+\bottomrule
+\end{tabularx}}
+
+Isto não prova que se compra menos a dobrar: faltava testar com famílias a fazer compras.
+
+\section{Soluções existentes}
+Comparei o que três apps dizem nas páginas oficiais, consultadas a 11 de dezembro de 2026. «---» quer dizer que não encontrei informação.
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule
+Bring! \cite{bring} & Listonic \cite{listonic,listonic-partilha} & Google Keep \cite{keep,keep-ajuda} & Cesto \\
+\midrule
+Sem rede: --- & Marca sem rede e envia quando ela volta & Marca sem rede e envia quando ela volta & Igual e, sem internet, envia por SMS \\
+Conflito: --- & Conflito: --- & A pessoa escolhe uma versão ou guarda as duas & Junta as duas e avisa «a dobrar» \\
+\bottomrule
+\end{tabularx}}
+
+Marcar sem rede já existe. Não encontrei em nenhuma o envio por SMS, a junção sem perguntas nem o estado de cada alteração.
+
+\section{Arquitetura e decisão técnica}
+A pergunta é: o que acontece a uma alteração feita sem rede? Implementei duas respostas na mesma app, e cada lista usa uma delas.
+\textbf{A, fila da Firebase:} o SDK guarda a escrita e envia-a quando houver rede. Se houver conflito, fica a última a chegar ao servidor.
+\textbf{B, fila própria no Room:} cada alteração tem um identificador e guarda até onde chegou. Desmarcar e remover só anulam o que a pessoa via no ecrã, por isso a ordem de chegada não muda o resultado (\path{data/Juncao.kt}). Sem internet, segue por SMS assinado com uma chave da lista (HMAC).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.84\linewidth]{figuras/arquitetura.png}
+  \caption{Percurso de uma alteração da Pessoa 1 até à Pessoa 2. A amarelo, a base de CM; a azul, o trabalho de TAC.}
+\end{figure}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Critério & A: fila da Firebase & B: fila no Room e SMS \\
+\midrule
+Perdas & 5 em 50, todas no conflito & 0 em 55 \\
+Tempo, rede normal & mediana 120 ms, máximo 207 ms & mediana 192 ms, máximo 360 ms \\
+Tempo, depois de reabrir & mediana 2,8 s, máximo 3,9 s & mediana 2,8 s, máximo 3,6 s \\
+Clareza & só uma faixa «sem internet» & estado em cada produto e aviso «a dobrar» \\
+Esforço & 1 ficheiro, cerca de 80 linhas & 22 ficheiros novos e 12 mudados, cerca de 1900 linhas \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Escolha: a B.} O problema é perder marcações sem ninguém saber, e só a B o resolve. Perco cerca de 70 ms com rede normal, que não se notam, e fico com muito mais código para manter. O SMS pode ser pago, pede autorização e não vai cifrado.
+
+\textbf{Se uma hipótese mudasse:} com boa rede em todas as lojas, a A chegava. Se as marcações valessem dinheiro, o conflito passava a ser decidido no servidor.
+
+\section{Testes e evidências}
+Fiz 5 repetições de cada caso, com dois emuladores e dados fictícios. Os registos, as capturas e o \path{resultados.csv} estão em \path{medicoes/}, e o método em \path{docs/tac/protocolo.md}.
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}lYYl@{}}
+\toprule
+Caso & Esperado & Observado & Evidência \\
+\midrule
+Normal & Chega em menos de 1 s & A e B: 15 de 15 & \path{B-normal-*} \\
+Falha: fechar a app sem rede & Chega depois de reabrir & A e B: 15 de 15. Só a B mostra o que falta & \path{B-falha-*} \\
+Limite: os dois marcam o mesmo & Ficam as duas e há aviso & A: 5 de 10. B: 10 de 10, com aviso nos dois & \path{B-limite-*} \\
+Recuperação: rede lenta & Chega sem perdas & A e B: 10 de 10 & \path{B-recuperacao-*} \\
+Sem dados (B) & Segue por SMS & 5 de 5; sai em 5,5 a 6,0 s & \path{B-semdados-*} \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Limitações.} Os SMS não passam entre emuladores: foram levados pela consola, por isso não provei a entrega numa rede real nem medi o tempo de chegada. Só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar. Os tempos da A com rede normal foram repetidos no dia da B; os outros são de 11 de dezembro. A B volta a ligar-se mais depressa por uma melhoria que a A não tem.
+
+\section{Contributo próprio e uso de IA}
+Reutilizei o Android Jetpack (Compose, Room, DataStore), a Firebase e o SMS Retriever da Google. O trabalho de TAC é a decisão, a fila, a junção, o canal SMS e as medições. Tem 78 testes unitários e 9 da base de dados, em \path{app/src/test} e \path{app/src/androidTest}. O \path{README.md} explica como repetir a demonstração.
+
+Usei o Claude (Anthropic) para escrever código, testes e textos e para automatizar as medições. \textbf{Uma sugestão corrigida:} para remover um produto, a IA ponderou apagar tudo o que havia dele. Assim, a marcação feita pelo outro sem rede perdia-se em silêncio. Passou a anular só o que a pessoa via. Verifiquei com um teste em que o outro marca o produto ao mesmo tempo: a marcação fica (\path{JuncaoTest.kt}).
+
+\subsection*{Base partilhada com outras UCs}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\toprule
+UC & Trabalho apresentado & Contributo individual & Evidência \\
+\midrule
+CM & App Cesto: ecrãs, catálogo, listas partilhadas e cópia local & Desenho, ecrãs, ligação à Firebase e ao Room & \path{ui/}, \path{data/}, commits «CM:» \\
+TAC & Decisão entre A e B e canal SMS & Fila, junção, estados, SMS e 45 medições & \path{Juncao.kt}, \path{Envio.kt}, \path{medicoes/}, commits «TAC:» \\
+\bottomrule
+\end{tabularx}}
+
+{\footnotesize
+\bibliographystyle{plain}
+\bibliography{referencias}}
+\end{document}
