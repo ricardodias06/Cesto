@@ -1,0 +1,29 @@
+package pt.umaia.cesto.data
+
+import pt.umaia.cesto.data.model.Alteracao
+import pt.umaia.cesto.data.model.Membro
+import pt.umaia.cesto.data.model.TipoAlteracao
+
+private val NUMERO = Regex("[+]?[0-9]{4,15}")
+
+fun limparNumero(texto: String): String {
+    val mais = if (texto.trimStart().startsWith("+")) "+" else ""
+    return mais + texto.filter { it in '0'..'9' }
+}
+
+fun numeroValido(numero: String): Boolean = NUMERO.matches(numero)
+
+fun quemMandou(autor: String, uid: String, membros: List<Membro>): Membro? =
+    membros.filter { it.uid.startsWith(autor) }.singleOrNull()?.takeIf { it.uid != uid }
+
+fun textoDoAviso(alteracoes: List<Alteracao>, nomes: Map<String, String>): String =
+    alteracoes.joinToString("\n") { alteracao ->
+        val produto = nomes[alteracao.produtoId] ?: "Produto"
+        val feito = when (alteracao.tipo) {
+            TipoAlteracao.ADICIONAR -> "acrescentado à lista"
+            TipoAlteracao.MARCAR -> "já está no carrinho"
+            TipoAlteracao.DESMARCAR -> "saiu do carrinho"
+            TipoAlteracao.REMOVER -> "tirado da lista"
+        }
+        "$produto: $feito"
+    }

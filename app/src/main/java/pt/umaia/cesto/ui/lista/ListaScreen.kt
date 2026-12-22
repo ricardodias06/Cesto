@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import pt.umaia.cesto.data.model.Entrega
+import pt.umaia.cesto.data.model.EstadoDoItem
 import pt.umaia.cesto.data.model.ItemLista
 import pt.umaia.cesto.ui.BarraNavegacao
 import pt.umaia.cesto.ui.Icones
@@ -56,6 +58,8 @@ fun ListaScreen(
     onSair: () -> Unit,
     onProdutos: () -> Unit,
     modifier: Modifier = Modifier,
+    onFicamOsDois: (ItemLista) -> Unit = {},
+    onSms: () -> Unit = {},
 ) {
     Column(
         modifier
@@ -63,9 +67,18 @@ fun ListaScreen(
             .background(CestoColors.Background)
             .statusBarsPadding()
     ) {
-        BarraSuperior(estado.codigo, estado.online, onSair)
+        BarraSuperior(estado, onSms, onSair)
 
-        if (!estado.online) AvisoSemInternet()
+        if (!estado.online) AvisoSemInternet(estado, onSms)
+
+        estado.aDobrar?.let { item ->
+            AvisoADobrar(
+                nome = item.nome,
+                outros = estado.estados[item.produtoId]?.outros.orEmpty(),
+                onTirar = { onMarcar(item) },
+                onFicar = { onFicamOsDois(item) },
+            )
+        }
 
         Box(Modifier.weight(1f)) {
             when {
@@ -79,6 +92,8 @@ fun ListaScreen(
                         ItemDaLista(
                             item = item,
                             meu = item.apanhadoPor == estado.uid,
+                            estado = estado.estados[item.produtoId],
+                            membros = estado.outrosMembros,
                             onMarcar = { onMarcar(item) },
                             onRemover = { onRemover(item) },
                         )
@@ -94,7 +109,8 @@ fun ListaScreen(
 }
 
 @Composable
-private fun BarraSuperior(codigo: String, online: Boolean, onSair: () -> Unit) {
+private fun BarraSuperior(estado: ListaEstado, onSms: () -> Unit, onSair: () -> Unit) {
+    val online = estado.online
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -115,7 +131,7 @@ private fun BarraSuperior(codigo: String, online: Boolean, onSair: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = codigo,
+                    text = estado.codigo,
                     color = CestoColors.Text,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 14.sp,
@@ -136,11 +152,27 @@ private fun BarraSuperior(codigo: String, online: Boolean, onSair: () -> Unit) {
                             .background(if (online) CestoColors.Online else CestoColors.Erro, CircleShape)
                     )
                     Text(
-                        text = if (online) "online" else "sem internet",
+                        text = when {
+                            online -> "online"
+                            estado.smsPronto -> "sem dados · SMS"
+                            else -> "sem internet"
+                        },
                         color = if (online) CestoColors.SecondaryText else CestoColors.ErroTexto,
                         fontSize = 13.sp,
                         lineHeight = 18.sp,
                         fontWeight = if (online) FontWeight.Normal else FontWeight.Medium,
+                    )
+                }
+                if (estado.temSms && online) {
+                    Icon(
+                        imageVector = Icones.Sms,
+                        contentDescription = "Envio por SMS",
+                        tint = if (estado.smsPronto) CestoColors.Primary else CestoColors.SecondaryText,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClick = onSms)
+                            .padding(6.dp)
+                            .size(18.dp),
                     )
                 }
             }
@@ -173,7 +205,7 @@ private fun BarraSuperior(codigo: String, online: Boolean, onSair: () -> Unit) {
 }
 
 @Composable
-private fun AvisoSemInternet() {
+private fun AvisoSemInternet(estado: ListaEstado, onSms: () -> Unit) {
     Row(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
@@ -188,12 +220,99 @@ private fun AvisoSemInternet() {
             tint = CestoColors.ErroTexto,
             modifier = Modifier.size(20.dp),
         )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = if (estado.smsPronto) {
+                    "Sem dados móveis. As alterações seguem por SMS; o relógio mostra o que ainda não chegou à outra pessoa."
+                } else {
+                    "Sem internet. Estás a ver a cópia guardada no telemóvel; as alterações são enviadas quando a ligação voltar."
+                },
+                color = CestoColors.ErroTexto,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            if (estado.temSms && !estado.smsPronto) Acao("Opções de SMS", onSms)
+        }
+    }
+}
+
+@Composable
+private fun AvisoADobrar(nome: String, outros: List<String>, onTirar: () -> Unit, onFicar: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+            .fillMaxWidth()
+            .background(CestoColors.PromoFundo, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            imageVector = Icones.Alerta,
+            contentDescription = null,
+            tint = CestoColors.PromoTexto,
+            modifier = Modifier.size(20.dp),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "$nome a dobrar",
+                color = CestoColors.PromoTexto,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = mensagemADobrar(outros),
+                color = CestoColors.PromoTexto,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Acao("Tiro o meu", onTirar)
+                Acao(if (outros.size > 1) "Ficam todos" else "Ficam os dois", onFicar)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Acao(texto: String, onClick: () -> Unit) {
+    Text(
+        text = texto,
+        color = CestoColors.Primary,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    )
+}
+
+@Composable
+private fun AteOndeChegou(entrega: Entrega, membros: List<String>) {
+    val cor = when (entrega) {
+        Entrega.NO_OUTRO, Entrega.NO_OUTRO_POR_SMS, Entrega.VEIO_POR_SMS -> CestoColors.Primary
+        else -> CestoColors.SecondaryText
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = when (entrega) {
+                Entrega.SO_AQUI, Entrega.SMS_ENVIADO -> Icones.Relogio
+                Entrega.NO_SERVIDOR -> Icones.Verificar
+                Entrega.NO_OUTRO -> Icones.DoisVistos
+                Entrega.NO_OUTRO_POR_SMS, Entrega.VEIO_POR_SMS -> Icones.Sms
+            },
+            contentDescription = null,
+            tint = cor,
+            modifier = Modifier.size(16.dp),
+        )
         Text(
-            text = "Sem internet. Estás a ver a cópia guardada no telemóvel; as alterações são enviadas quando a ligação voltar.",
-            color = CestoColors.ErroTexto,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            modifier = Modifier.weight(1f),
+            text = textoDaEntrega(entrega, membros),
+            color = cor,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -202,10 +321,13 @@ private fun AvisoSemInternet() {
 private fun ItemDaLista(
     item: ItemLista,
     meu: Boolean,
+    estado: EstadoDoItem?,
+    membros: List<String>,
     onMarcar: () -> Unit,
     onRemover: () -> Unit,
 ) {
     val forma = RoundedCornerShape(16.dp)
+    val aDobrar = estado?.aDobrar == true
     val corTexto = if (item.apanhado) CestoColors.SecondaryText else CestoColors.Text
     Row(
         modifier = Modifier
@@ -282,11 +404,13 @@ private fun ItemDaLista(
             Text(
                 text = when {
                     !item.apanhado -> "Por apanhar"
+                    aDobrar -> if (estado.carrinhos == 2) "Nos dois carrinhos" else "Em ${estado.carrinhos} carrinhos"
                     meu -> "No teu carrinho"
                     else -> "No carrinho da ${item.apanhadoNome.orEmpty()}"
                 },
                 color = when {
                     !item.apanhado -> CestoColors.SecondaryText
+                    aDobrar -> CestoColors.PromoTexto
                     meu -> CestoColors.Primary
                     else -> CestoColors.PromoTexto
                 },
@@ -294,6 +418,7 @@ private fun ItemDaLista(
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Medium,
             )
+            estado?.entrega?.let { AteOndeChegou(it, membros) }
         }
 
         Text(
@@ -464,4 +589,43 @@ private fun ListaSemInternetPreview() {
     CestoTheme {
         ListaScreen(ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, online = false, carregado = true), {}, {}, {}, {})
     }
+}
+
+private val estadosFalsos = mapOf(
+    "p05" to EstadoDoItem(Entrega.NO_SERVIDOR, listOf("A"), euTenho = true, outros = emptyList()),
+    "p07" to EstadoDoItem(Entrega.NO_OUTRO, listOf("B"), euTenho = true, outros = emptyList()),
+    "p13" to EstadoDoItem(Entrega.SO_AQUI, listOf("C"), euTenho = true, outros = emptyList()),
+)
+
+@Preview(name = "Lista — até onde chegou (B)", showBackground = true, widthDp = 412, heightDp = 917)
+@Composable
+private fun ListaEntregaPreview() {
+    val itens = itensFalsos.map {
+        if (it.produtoId in estadosFalsos) it.copy(apanhadoPor = "eu", apanhadoNome = "Pessoa 2") else it
+    }
+    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itens, carregado = true, estados = estadosFalsos,
+        outrosMembros = listOf("Pessoa 1"))
+    CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
+}
+
+@Preview(name = "Lista — a dobrar (B)", showBackground = true, widthDp = 412, heightDp = 917)
+@Composable
+private fun ListaADobrarPreview() {
+    val estados = mapOf("p01" to EstadoDoItem(null, listOf("A", "B"), euTenho = true, outros = listOf("Pessoa 1")))
+    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, carregado = true, estados = estados,
+        outrosMembros = listOf("Pessoa 1"))
+    CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
+}
+
+@Preview(name = "Lista — sem dados, por SMS (B)", showBackground = true, widthDp = 412, heightDp = 917)
+@Composable
+private fun ListaSmsPreview() {
+    val estados = mapOf(
+        "p01" to EstadoDoItem(Entrega.VEIO_POR_SMS, listOf("A"), euTenho = false, outros = listOf("Pessoa 1")),
+        "p07" to EstadoDoItem(Entrega.NO_OUTRO_POR_SMS, listOf("B"), euTenho = true, outros = emptyList()),
+        "p13" to EstadoDoItem(Entrega.SO_AQUI, emptyList(), euTenho = false, outros = emptyList()),
+    )
+    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, online = false, carregado = true,
+        estados = estados, outrosMembros = listOf("Pessoa 1"), temSms = true, smsPronto = true)
+    CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
 }

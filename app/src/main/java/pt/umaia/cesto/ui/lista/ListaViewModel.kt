@@ -11,6 +11,7 @@ import com.google.firebase.database.database
 import com.google.firebase.database.getValue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
@@ -20,9 +21,13 @@ import pt.umaia.cesto.CestoApp
 import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
+import pt.umaia.cesto.data.RepositorioListas
+import pt.umaia.cesto.data.RepositorioSms
 import pt.umaia.cesto.data.Sessao
 import pt.umaia.cesto.data.model.Abordagem
+import pt.umaia.cesto.data.model.EstadoDoItem
 import pt.umaia.cesto.data.model.ItemLista
+import pt.umaia.cesto.data.mandaSms
 import pt.umaia.cesto.data.ouvir
 
 data class ListaEstado(
@@ -32,12 +37,24 @@ data class ListaEstado(
     val itens: List<ItemLista> = emptyList(),
     val online: Boolean = true,
     val carregado: Boolean = false,
+    val estados: Map<String, EstadoDoItem> = emptyMap(),
+    val outrosMembros: List<String> = emptyList(),
+    val avisosAceites: Set<String> = emptySet(),
+    val temSms: Boolean = false,
+    val smsPronto: Boolean = false,
+    val perguntarSms: Boolean = false,
 ) {
     val total: Double
         get() = itens.sumOf { it.subtotal }
 
     val noCarrinho: Int
         get() = itens.count { it.apanhado }
+
+    val aDobrar: ItemLista?
+        get() = itens.firstOrNull { item ->
+            val aviso = estados[item.produtoId]?.aviso
+            aviso != null && aviso !in avisosAceites
+        }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -55,11 +72,12 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
             val lista = preferencias.lista.filterNotNull().first()
             abordagem = lista.abordagem
             estado = estado.copy(codigo = lista.codigo, nome = lista.nome)
-            val itens = when (lista.abordagem) {
+            when (lista.abordagem) {
                 Abordagem.A -> baseDados.itens().daLista(lista.codigo)
-                Abordagem.B -> RepositorioFila.itens(lista.codigo, Sessao.garantir(), baseDados.fila())
+                    .collect { estado = estado.copy(itens = it, carregado = true) }
+
+                Abordagem.B -> verB(lista.codigo)
             }
-            itens.collect { estado = estado.copy(itens = it, carregado = true) }
         }
         viewModelScope.launch {
             val uid = runCatching { Sessao.garantir() }.getOrNull()
@@ -77,6 +95,40 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 .collect { ligado -> estado = estado.copy(online = ligado) }
         }
+    }
+
+    private suspend fun verB(codigo: String) {
+        val uid = Sessao.garantir()
+        viewModelScope.launch {
+            preferencias.avisosAceites.collect { estado = estado.copy(avisosAceites = it) }
+        }
+        viewModelScope.launch {
+            RepositorioListas.nomes(codigo)
+                .retryWhen { _, _ ->
+                    delay(5_000)
+                    true
+                }
+                .collect { nomes -> estado = estado.copy(outrosMembros = (nomes - uid).values.toList()) }
+        }
+        if (mandaSms(getApplication())) viewModelScope.launch { verSms(codigo, uid) }
+        RepositorioFila.ver(codigo, uid, baseDados.fila())
+            .collect { estado = estado.copy(itens = it.itens, estados = it.estados, carregado = true) }
+    }
+
+    private suspend fun verSms(codigo: String, uid: String) {
+        combine(
+            RepositorioSms.chave(codigo),
+            RepositorioSms.canal(getApplication(), codigo, uid),
+            preferencias.modoSms,
+        ) { chave, canal, modo -> Triple(chave != null, canal != null, chave != null && modo == null) }
+            .collect { (tem, pronto, perguntar) ->
+                estado = estado.copy(temSms = tem, smsPronto = pronto, perguntarSms = perguntar)
+            }
+    }
+
+    fun ficamOsDois(item: ItemLista) {
+        val aviso = estado.estados[item.produtoId]?.aviso ?: return
+        viewModelScope.launch { preferencias.aceitarAviso(aviso) }
     }
 
     fun marcar(item: ItemLista) {
@@ -107,6 +159,7 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
     fun sair(depois: () -> Unit) {
         viewModelScope.launch {
             val codigo = estado.codigo
+            if (estado.temSms) RepositorioSms.guardarNumero(codigo, estado.uid, null)
             preferencias.esquecer()
             if (codigo.isNotEmpty()) {
                 baseDados.itens().apagarLista(codigo)

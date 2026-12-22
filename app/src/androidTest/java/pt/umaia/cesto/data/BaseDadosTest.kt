@@ -14,6 +14,7 @@ import org.junit.runner.RunWith
 import pt.umaia.cesto.data.model.Alteracao
 import pt.umaia.cesto.data.model.Chegada
 import pt.umaia.cesto.data.model.NaFila
+import pt.umaia.cesto.data.model.Sms
 import pt.umaia.cesto.data.model.TipoAlteracao
 
 private const val FICHEIRO = "teste.db"
@@ -23,7 +24,7 @@ class BaseDadosTest {
 
     private val contexto: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val base = Room.databaseBuilder(contexto, BaseDados::class.java, FICHEIRO)
-        .addMigrations(DE_1_PARA_2)
+        .addMigrations(DE_1_PARA_2, DE_2_PARA_3)
         .build()
     private val fila = base.fila()
 
@@ -59,6 +60,54 @@ class BaseDadosTest {
         assertEquals(2, base.itens().um("ABC234", "p01")?.quantidade)
         fila.guardar(listOf(linha("AAAAAAAA")))
         assertEquals(1, fila.daLista("ABC234").first().size)
+    }
+
+    @Test
+    fun aFilaDaVersao2ContinuaLaDepoisDeAtualizar() = runBlocking {
+        contexto.deleteDatabase(FICHEIRO)
+        contexto.openOrCreateDatabase(FICHEIRO, Context.MODE_PRIVATE, null).use { antiga ->
+            antiga.execSQL(
+                "CREATE TABLE itens (codigo TEXT NOT NULL, produtoId TEXT NOT NULL, nome TEXT NOT NULL, " +
+                    "emoji TEXT NOT NULL, preco REAL NOT NULL, quantidade INTEGER NOT NULL, " +
+                    "apanhadoPor TEXT, apanhadoNome TEXT, PRIMARY KEY(codigo, produtoId))"
+            )
+            antiga.execSQL(
+                "CREATE TABLE fila (ordem INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, chegada TEXT NOT NULL, " +
+                    "id TEXT NOT NULL, codigo TEXT NOT NULL, produtoId TEXT NOT NULL, tipo TEXT NOT NULL, " +
+                    "autor TEXT NOT NULL, autorNome TEXT NOT NULL, hora INTEGER NOT NULL, nome TEXT NOT NULL, " +
+                    "emoji TEXT NOT NULL, preco REAL NOT NULL, quantidade INTEGER NOT NULL, vistos TEXT NOT NULL)"
+            )
+            antiga.execSQL("CREATE UNIQUE INDEX index_fila_codigo_id ON fila (codigo, id)")
+            antiga.execSQL(
+                "INSERT INTO fila VALUES (7, 'NO_TELEMOVEL', 'AAAAAAAA', 'ABC234', 'p01', 'DESMARCAR', " +
+                    "'uid-pessoa-1', 'Pessoa 1', 5, '', '', 0, 0, '')"
+            )
+            antiga.version = 2
+        }
+
+        assertEquals(listOf(linha("AAAAAAAA").copy(ordem = 7)), fila.daLista("ABC234").first())
+    }
+
+    @Test
+    fun porSmsSoVaiOQueAindaNaoFoiPorLadoNenhum() = runBlocking {
+        fila.guardar(listOf(linha("AAAAAAAA"), linha("BBBBBBBB"), linha("CCCCCCCC", Chegada.NO_SERVIDOR)))
+
+        fila.saiuPorSms("ABC234", listOf("AAAAAAAA"))
+
+        assertEquals(listOf("BBBBBBBB"), fila.porEnviarPorSms("ABC234").first().map { it.alteracao.id })
+        assertEquals("AAAAAAAA", fila.maisAntigaPorEnviar("ABC234").first()?.alteracao?.id)
+    }
+
+    @Test
+    fun oReciboPorSmsSoContaParaAsMinhasEUmaVez() = runBlocking {
+        fila.guardar(listOf(linha("AAAAAAAA")))
+        fila.saiuPorSms("ABC234", listOf("AAAAAAAA"))
+
+        assertEquals(0, fila.chegouPorSms("ABC234", "uid-pessoa-2", listOf("AAAAAAAA")))
+        assertEquals(1, fila.chegouPorSms("ABC234", "uid-pessoa-1", listOf("AAAAAAAA", "ZZZZZZZZ")))
+        assertEquals(0, fila.chegouPorSms("ABC234", "uid-pessoa-1", listOf("AAAAAAAA")))
+        fila.saiuPorSms("ABC234", listOf("AAAAAAAA"))
+        assertEquals(Sms.CHEGOU, fila.daLista("ABC234").first().single().sms)
     }
 
     @Test

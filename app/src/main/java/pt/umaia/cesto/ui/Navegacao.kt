@@ -1,6 +1,13 @@
 package pt.umaia.cesto.ui
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,7 +26,12 @@ import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RegistoSync
 import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
+import pt.umaia.cesto.data.RepositorioSms
+import pt.umaia.cesto.data.escutarSms
+import pt.umaia.cesto.data.internet
 import pt.umaia.cesto.data.model.Abordagem
+import pt.umaia.cesto.data.model.ModoSms
+import pt.umaia.cesto.data.podeAvisar
 import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
@@ -28,11 +40,14 @@ import pt.umaia.cesto.ui.lista.ListaScreen
 import pt.umaia.cesto.ui.lista.ListaViewModel
 import pt.umaia.cesto.ui.produtos.ProdutosScreen
 import pt.umaia.cesto.ui.produtos.ProdutosViewModel
+import pt.umaia.cesto.ui.sms.GuiaSmsScreen
+import pt.umaia.cesto.ui.sms.GuiaSmsViewModel
 
 const val ROTA_ENTRADA = "entrada"
 const val ROTA_PRODUTOS = "produtos"
 const val ROTA_DETALHE = "detalhe/{id}"
 const val ROTA_LISTA = "lista"
+const val ROTA_SMS = "sms"
 
 @Composable
 fun Navegacao() {
@@ -52,7 +67,16 @@ fun Navegacao() {
         launch {
             when (atual.abordagem) {
                 Abordagem.A -> RepositorioItens.manterCopia(atual.codigo, baseDados.itens())
-                Abordagem.B -> RepositorioFila.receber(atual.codigo, baseDados.fila())
+                Abordagem.B -> {
+                    launch { RepositorioFila.religarLogo(internet(contexto.applicationContext)) }
+                    launch { RepositorioSms.enviar(contexto.applicationContext, atual.codigo, baseDados.fila()) }
+                    launch {
+                        preferencias.modoSms.collect { modo ->
+                            if (modo == ModoSms.LIGADO || modo == ModoSms.SO_RECEBE) escutarSms(contexto.applicationContext)
+                        }
+                    }
+                    RepositorioFila.receber(atual.codigo, baseDados.fila())
+                }
             }
         }
     }
@@ -109,10 +133,14 @@ fun Navegacao() {
 
         composable(ROTA_LISTA) { ecra ->
             val vm: ListaViewModel = viewModel()
+            val abrirSms = { nav.navigate(ROTA_SMS) { launchSingleTop = true } }
+            LaunchedEffect(vm.estado.perguntarSms) { if (vm.estado.perguntarSms) abrirSms() }
             ListaScreen(
                 estado = vm.estado,
                 onMarcar = vm::marcar,
                 onRemover = vm::remover,
+                onFicamOsDois = vm::ficamOsDois,
+                onSms = { if (ecra.ativo()) abrirSms() },
                 onSair = {
                     vm.sair {
                         nav.navigate(ROTA_ENTRADA) {
@@ -121,6 +149,47 @@ fun Navegacao() {
                     }
                 },
                 onProdutos = { if (ecra.ativo()) nav.popBackStack(ROTA_PRODUTOS, inclusive = false) },
+            )
+        }
+
+        composable(ROTA_SMS) {
+            val vm: GuiaSmsViewModel = viewModel()
+            val voltar = { nav.popBackStack(ROTA_SMS, inclusive = true) }
+            val pedirAvisos = rememberLauncherForActivityResult(RequestPermission()) { voltar() }
+            val acabar = {
+                if (podeAvisar(contexto)) voltar() else pedirAvisos.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            val pedirDepois = rememberLauncherForActivityResult(RequestPermission()) { dada ->
+                if (dada) {
+                    vm.permitido()
+                    acabar()
+                } else {
+                    vm.recusado()
+                }
+            }
+            val definicoes = rememberLauncherForActivityResult(StartActivityForResult()) {
+                pedirDepois.launch(Manifest.permission.SEND_SMS)
+            }
+            val pedirAntes = rememberLauncherForActivityResult(RequestPermission()) { dada ->
+                if (dada) {
+                    vm.permitido()
+                    acabar()
+                } else {
+                    definicoes.launch(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", contexto.packageName, null))
+                    )
+                }
+            }
+            GuiaSmsScreen(
+                estado = vm.estado,
+                onNumeroChange = vm::mudarNumero,
+                onContinuar = {
+                    vm.guardarNumero {
+                        if (vm.estado.permitido) acabar() else pedirAntes.launch(Manifest.permission.SEND_SMS)
+                    }
+                },
+                onDesligar = { vm.desligar { voltar() } },
+                onVoltar = { voltar() },
             )
         }
     }

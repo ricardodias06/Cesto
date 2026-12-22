@@ -18,6 +18,15 @@ object Icones {
     val Menos by lazy { icone("Menos", 2f, "M5 12h14") }
     val Fechar by lazy { icone("Fechar", 2f, "M6 6l12 12", "M18 6L6 18") }
     val Verificar by lazy { icone("Verificar", 2.2f, "M5 12.5l4.5 4.5L19 7.5") }
+    val DoisVistos by lazy { icone("DoisVistos", 2.2f, "M2.5 12.5L7 17l8.5-9", "M11.5 16l1 1 9-9") }
+    val Relogio by lazy { icone("Relogio", 2.2f, circulo(12f, 12f, 8.5f), "M12 7.5V12l3 2") }
+    val Sms by lazy {
+        icone(
+            "Sms", 2.2f,
+            "M4 5.5H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9L4.5 20v-3.5H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z",
+            "M8 11h.01M12 11h.01M16 11h.01",
+        )
+    }
     val Voltar by lazy { icone("Voltar", 2f, "M19 12H5", "M11 6l-6 6 6 6") }
     val Loja by lazy { icone("Loja", 1.8f, "M4 4h16l1.5 5h-19z", "M4 9v11h16V9", "M9.5 20v-5.5h5V20") }
     val Carrinho by lazy {

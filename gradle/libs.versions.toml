@@ -16,6 +16,7 @@ coroutinesPlayServices = "1.10.2"
 navigationCompose = "2.9.8"
 room = "2.7.2"
 datastore = "1.1.7"
+smsRetriever = "18.0.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -43,6 +44,7 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+play-services-auth-api-phone = { group = "com.google.android.gms", name = "play-services-auth-api-phone", version.ref = "smsRetriever" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

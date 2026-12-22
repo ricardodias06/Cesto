@@ -37,7 +37,10 @@ object RepositorioListas {
             val lista = buildMap {
                 put("criadaEm", ServerValue.TIMESTAMP)
                 put("membros", mapOf(uid to nome))
-                if (abordagem == Abordagem.B) put("modo", abordagem.name)
+                if (abordagem == Abordagem.B) {
+                    put("modo", abordagem.name)
+                    put("chaveSms", novaChaveSms())
+                }
             }
             RegistoSync.evento("ENVIO", "listas/$codigo")
             if (escrever(listas.child(codigo), lista)) return codigo
@@ -63,6 +66,11 @@ object RepositorioListas {
 
     fun membros(codigo: String): Flow<Set<String>> =
         ouvir(listas.child(codigo).child("membros")) { dados -> dados.children.mapNotNull { it.key }.toSet() }
+
+    fun nomes(codigo: String): Flow<Map<String, String>> =
+        ouvir(listas.child(codigo).child("membros")) { dados ->
+            dados.children.associate { it.key.orEmpty() to it.getValue<String>().orEmpty() }
+        }
 
     private suspend fun prepararEscrita(): String {
         val uid = try {

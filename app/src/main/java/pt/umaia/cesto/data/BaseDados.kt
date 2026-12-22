@@ -61,6 +61,15 @@ interface FilaDao {
     @Query("SELECT id FROM fila WHERE codigo = :codigo AND chegada != 'NO_OUTRO'")
     suspend fun porConfirmar(codigo: String): List<String>
 
+    @Query("SELECT * FROM fila WHERE codigo = :codigo AND chegada = 'NO_TELEMOVEL' AND sms = 'NAO' ORDER BY ordem")
+    fun porEnviarPorSms(codigo: String): Flow<List<NaFila>>
+
+    @Query("UPDATE fila SET sms = 'ENVIADO' WHERE codigo = :codigo AND id IN (:ids) AND sms = 'NAO'")
+    suspend fun saiuPorSms(codigo: String, ids: List<String>)
+
+    @Query("UPDATE fila SET sms = 'CHEGOU' WHERE codigo = :codigo AND id IN (:ids) AND autor = :uid AND sms != 'CHEGOU'")
+    suspend fun chegouPorSms(codigo: String, uid: String, ids: List<String>): Int
+
     @Query("DELETE FROM fila WHERE codigo = :codigo AND chegada != 'NO_TELEMOVEL'")
     suspend fun apagarEnviadas(codigo: String)
 }
@@ -74,7 +83,7 @@ class Conversores {
     fun paraLista(texto: String): List<String> = texto.split(",").filter { it.isNotEmpty() }
 }
 
-@Database(entities = [ItemLista::class, NaFila::class], version = 2, exportSchema = false)
+@Database(entities = [ItemLista::class, NaFila::class], version = 3, exportSchema = false)
 @TypeConverters(Conversores::class)
 abstract class BaseDados : RoomDatabase() {
     abstract fun itens(): ItensDao
@@ -91,5 +100,11 @@ val DE_1_PARA_2 = object : Migration(1, 2) {
                 "`quantidade` INTEGER NOT NULL, `vistos` TEXT NOT NULL)"
         )
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_fila_codigo_id` ON `fila` (`codigo`, `id`)")
+    }
+}
+
+val DE_2_PARA_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `fila` ADD COLUMN `sms` TEXT NOT NULL DEFAULT 'NAO'")
     }
 }

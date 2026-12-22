@@ -1,8 +1,14 @@
 package pt.umaia.cesto.data
 
 import pt.umaia.cesto.data.model.Alteracao
+import pt.umaia.cesto.data.model.Chegada
+import pt.umaia.cesto.data.model.Entrega
+import pt.umaia.cesto.data.model.EstadoDoItem
 import pt.umaia.cesto.data.model.ItemJunto
 import pt.umaia.cesto.data.model.ItemLista
+import pt.umaia.cesto.data.model.ListaB
+import pt.umaia.cesto.data.model.NaFila
+import pt.umaia.cesto.data.model.Sms
 import pt.umaia.cesto.data.model.TipoAlteracao
 
 data class Leitura(val recibosEmFalta: List<String>, val vistasPeloOutro: List<String>)
@@ -83,3 +89,41 @@ fun paraEcra(item: ItemJunto, codigo: String, uid: String): ItemLista {
         apanhadoPor = quem, apanhadoNome = quem?.let { item.noCarrinho[it] },
     )
 }
+
+fun verLista(fila: List<NaFila>, codigo: String, uid: String): ListaB {
+    val juntos = juntar(fila.map { it.alteracao })
+    val porProduto = fila.groupBy { it.alteracao.produtoId }
+    return ListaB(
+        itens = juntos.map { paraEcra(it, codigo, uid) },
+        estados = juntos.associate { it.produtoId to estado(it, porProduto[it.produtoId].orEmpty(), uid) },
+    )
+}
+
+private val maisRecente = compareBy<NaFila>({ it.alteracao.hora }, { it.ordem })
+
+private fun estado(item: ItemJunto, linhas: List<NaFila>, uid: String): EstadoDoItem {
+    val euTenho = uid in item.noCarrinho
+    val outros = (item.noCarrinho - uid).values.toList()
+    val minha = linhas.filter { it.alteracao.autor == uid }.maxWithOrNull(maisRecente)
+    val soNoMeuCarrinho = euTenho && outros.isEmpty()
+    return EstadoDoItem(
+        entrega = when {
+            minha != null && minha.chegada != Chegada.NO_OUTRO && minha.sms != Sms.CHEGOU -> aCaminho(minha)
+            linhas.maxWithOrNull(maisRecente)?.veioPorSms(uid) == true -> Entrega.VEIO_POR_SMS
+            minha == null || (minha.chegada == Chegada.NO_OUTRO && !soNoMeuCarrinho) -> null
+            minha.sms == Sms.CHEGOU -> Entrega.NO_OUTRO_POR_SMS
+            else -> Entrega.NO_OUTRO
+        },
+        marcacoes = item.marcacoes,
+        euTenho = euTenho,
+        outros = outros,
+    )
+}
+
+private fun aCaminho(minha: NaFila): Entrega = when {
+    minha.chegada == Chegada.NO_SERVIDOR -> Entrega.NO_SERVIDOR
+    minha.sms == Sms.ENVIADO -> Entrega.SMS_ENVIADO
+    else -> Entrega.SO_AQUI
+}
+
+private fun NaFila.veioPorSms(uid: String): Boolean = alteracao.autor != uid && sms == Sms.CHEGOU

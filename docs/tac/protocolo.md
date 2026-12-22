@@ -339,4 +339,64 @@ No fim, os dois tinham as mesmas 13 alterações e o mesmo ecrã. Ainda não é 
 Cuidados para as medições da B:
 
 - **A app tem de estar à frente nos dois telemóveis.** Em segundo plano, a alteração e o recibo só chegaram quando a app voltou a ser aberta.
-- **Depois de um tempo sem rede, a ligação à Firebase demora a voltar.** A internet do emulador voltou em cerca de 5 s, mas a alteração só chegou ao servidor 5 a 27 s depois de desligar o modo de avião (5 vezes: 4,9, 8,6, 14,3, 19,8 e 27,0 s). A explicação mais provável é a Firebase esperar cada vez mais entre tentativas. Até lá o ecrã diz "sem internet". No caso-limite, esperar pelo evento SERVIDOR nos dois em vez de contar 30 s.
+- **Depois de um tempo sem rede, a ligação à Firebase demora a voltar.** A internet do emulador voltou em cerca de 5 s, mas a alteração só chegou ao servidor 5 a 27 s depois de desligar o modo de avião (5 vezes: 4,9, 8,6, 14,3, 19,8 e 27,0 s). A explicação mais provável é a Firebase esperar cada vez mais entre tentativas. Até lá o ecrã diz "sem internet". Resolvido na B a 22 dez (ver abaixo). No caso-limite, esperar pelo evento SERVIDOR nos dois em vez de contar 30 s.
+
+### Estados no ecrã, "a dobrar" e religação (22 dez)
+
+Outra vez um só emulador (Pixel_9) com dois perfis, na lista B E72KEL. Fiz cada passo uma vez.
+
+| O que fiz | O que vi |
+|---|---|
+| A Pessoa 1 acrescenta 3 produtos e marca as bananas, com a app da Pessoa 2 em segundo plano | "Chegou ao servidor" (visto) |
+| A Pessoa 2 abre a app | Na Pessoa 1, as bananas passaram a "Já chegou à Pessoa 2" (dois vistos) |
+| Sem rede, os dois marcam o leite | "Só no teu telemóvel" (relógio) nos dois |
+| A rede volta | Aviso "Leite Meio-Gordo 1L a dobrar" e "Nos dois carrinhos" nos dois ecrãs |
+| A Pessoa 1 toca em "Ficam os dois", fecha a app à força e reabre | O aviso não voltou. Na Pessoa 2 continuou, porque cada pessoa responde por si |
+| A Pessoa 2 toca em "Tiro o meu" | O leite ficou só no carrinho da Pessoa 1 |
+| Numa lista A (CNWF3L), marcar sem rede | Funcionou como antes: "No teu carrinho", sem relógio nem vistos |
+
+**Voltar a ligar.** A 19 dez, depois de um tempo sem rede, a alteração só chegava ao servidor 4,9 a 27,0 s depois de desligar o modo de avião. Agora, na B, a app volta a ligar-se à Firebase logo que o Android diz que há internet. Repeti 4 vezes, do desligar do modo de avião até ao evento SERVIDOR:
+
+| Tempo sem rede | Até ao servidor confirmar |
+|---|---|
+| cerca de 20 s | 2,0 s |
+| cerca de 30 s | 2,3 s |
+| cerca de 60 s | 2,2 s |
+| cerca de 120 s | 2,2 s |
+
+A primeira tentativa dos 120 s não conta: comecei outro teste ao mesmo tempo, que apagou os dados da app. Repeti-a sozinha.
+
+**A abordagem A não tem esta mudança**, porque foi medida a 11 dez sem ela. Ao comparar os tempos depois de uma falha, isto tem de ser dito: parte da diferença vem de voltar a ligar mais depressa, e não da fila.
+
+## 15. SMS na app (22 dez)
+
+Primeiro teste do SMS dentro da Cesto, num só emulador (Pixel_9) com dois perfis, na lista B 8Q5FUU. Fiz cada passo uma vez.
+
+**O que é real e o que é simulado.** O envio é real: a app manda o SMS e o Android confirma que saiu. A chegada é simulada, porque os SMS não passam de um emulador para outro (ponto 12): o SMS da Pessoa 2 foi escrito por um programa à parte, que assina com a chave da lista, e entrou pela consola do emulador. **Falta a prova completa com dois telemóveis.** Só usei números de teste.
+
+Para ficar sem dados mas com rede para SMS, desliguei o wi-fi e os dados (`svc wifi disable` e `svc data disable`). O modo de avião não serve, porque também corta os SMS. Na consola, a mudança de linha do SMS escreve-se `\n`; sem isso o texto é cortado e a app ignora-o.
+
+| O que fiz | O que vi |
+|---|---|
+| Instalar como descarregada (`--package-source 4`) e abrir uma lista B | O ecrã-guia abriu sozinho. O Android bloqueou o pedido, a app abriu as definições e, depois de "Permitir definições restritas", voltou a pedir a permissão |
+| Escrever um número com 2 algarismos | Foi recusado, com uma mensagem |
+| Sem dados, a Pessoa 1 marca 2 produtos seguidos | Um só SMS de 89 bytes com as duas, 4,7 s depois da última. "Só no teu telemóvel" passou a "Enviado por SMS" |
+| Chega o recibo da Pessoa 2 | "Já chegou por SMS" nos dois produtos |
+| Chega um SMS com 2 alterações da Pessoa 2 | As duas entraram na lista ("Veio por SMS"), com notificação e aviso "a dobrar", e saiu um recibo por SMS |
+| O mesmo SMS outra vez | Ignorado: nada mudou e não saiu outro recibo |
+| Assinatura trocada, outra chave e um SMS da própria pessoa | Os três foram recusados |
+| SMS com a app fechada | Entrou na lista, com notificação e recibo |
+| Modo de avião | O SMS falhou, o produto ficou com "Só no teu telemóvel" e a app voltou a tentar. Saiu 31 s depois, já sem o modo de avião |
+| A internet volta | As alterações seguiram também para o servidor em 1,3 s, sem ficarem a dobrar |
+| Desligar o SMS | Não saiu nem entrou mais nenhum SMS, e o número saiu do servidor |
+| Lista A (HX86NN), marcar sem dados | Funcionou como antes, sem SMS |
+
+O tempo do SMS não se mede no emulador, porque a chegada é simulada.
+
+Cuidados para o teste com dois telemóveis:
+
+- os dois têm de ter o mesmo .apk, porque o código da app depende da assinatura;
+- a lista tem de ser nova: as listas B criadas antes de hoje não têm chave e continuam só com internet;
+- quem recebe tem de escrever o seu número no ecrã-guia. Para mandar o recibo, tem também de permitir o envio;
+- os SMS podem ser pagos, conforme o tarifário;
+- a app só manda SMS se estiver 10 s sem ligação à Firebase, e espera mais 5 s para juntar alterações. Por isso o tempo mínimo é de cerca de 5 a 15 s.

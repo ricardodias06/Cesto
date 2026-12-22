@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import pt.umaia.cesto.data.model.Alteracao
 import pt.umaia.cesto.data.model.Chegada
 import pt.umaia.cesto.data.model.ItemJunto
-import pt.umaia.cesto.data.model.ItemLista
+import pt.umaia.cesto.data.model.ListaB
 import pt.umaia.cesto.data.model.NaFila
 import pt.umaia.cesto.data.model.Produto
 import pt.umaia.cesto.data.model.TipoAlteracao
@@ -27,10 +27,20 @@ object RepositorioFila {
 
     private fun sitio(alteracao: Alteracao) = "listas/${alteracao.codigo}/alteracoes/${alteracao.id}"
 
-    fun itens(codigo: String, uid: String, dao: FilaDao): Flow<List<ItemLista>> =
-        dao.daLista(codigo).map { fila ->
-            juntar(fila.map { it.alteracao }).map { paraEcra(it, codigo, uid) }
-        }
+    fun ver(codigo: String, uid: String, dao: FilaDao): Flow<ListaB> =
+        dao.daLista(codigo).map { verLista(it, codigo, uid) }
+
+    suspend fun religarLogo(internet: Flow<Boolean>) = religar(
+        internet = internet,
+        ligado = { ligacao().first() },
+        ligar = {
+            Firebase.database.goOffline()
+            Firebase.database.goOnline()
+        },
+    )
+
+    fun ligacao(): Flow<Boolean> =
+        ouvir(Firebase.database.getReference(".info/connected")) { it.getValue<Boolean>() == true }
 
     suspend fun adicionar(
         codigo: String, produto: Produto, quantidade: Int, uid: String, nome: String, dao: FilaDao,
@@ -77,7 +87,7 @@ object RepositorioFila {
 
     private suspend fun enviarDaLista(codigo: String, dao: FilaDao) = enviarPorOrdem(
         maisAntiga = dao.maisAntigaPorEnviar(codigo).map { it?.alteracao },
-        ligado = ouvir(Firebase.database.getReference(".info/connected")) { it.getValue<Boolean>() == true },
+        ligado = ligacao(),
         enviar = { alteracao ->
             lista(codigo).child("alteracoes").child(alteracao.id)
                 .setValue(paraFirebase(alteracao)).await()

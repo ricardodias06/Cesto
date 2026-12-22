@@ -3,16 +3,21 @@ package pt.umaia.cesto.data
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pt.umaia.cesto.data.model.Abordagem
+import pt.umaia.cesto.data.model.ModoSms
 
 private val Context.dataStore by preferencesDataStore(name = "cesto")
 
 private val NOME = stringPreferencesKey("nome")
 private val CODIGO = stringPreferencesKey("codigo")
 private val ABORDAGEM = stringPreferencesKey("abordagem")
+private val MODO_SMS = stringPreferencesKey("modoSms")
+private val NUMERO = stringPreferencesKey("numero")
+private val AVISOS_ACEITES = stringSetPreferencesKey("avisosAceites")
 
 data class ListaGuardada(val nome: String, val codigo: String, val abordagem: Abordagem = Abordagem.A)
 
@@ -23,6 +28,28 @@ class Preferencias(private val context: Context) {
         val codigo = guardado[CODIGO]
         val abordagem = if (guardado[ABORDAGEM] == Abordagem.B.name) Abordagem.B else Abordagem.A
         if (nome != null && codigo != null) ListaGuardada(nome, codigo, abordagem) else null
+    }
+
+    val avisosAceites: Flow<Set<String>> = context.dataStore.data.map { it[AVISOS_ACEITES].orEmpty() }
+
+    val modoSms: Flow<ModoSms?> = context.dataStore.data.map { guardado ->
+        ModoSms.entries.find { it.name == guardado[MODO_SMS] }
+    }
+
+    val numero: Flow<String?> = context.dataStore.data.map { it[NUMERO] }
+
+    suspend fun guardarModoSms(modo: ModoSms) {
+        context.dataStore.edit { it[MODO_SMS] = modo.name }
+    }
+
+    suspend fun guardarNumero(numero: String) {
+        context.dataStore.edit { it[NUMERO] = numero }
+    }
+
+    suspend fun aceitarAviso(aviso: String) {
+        context.dataStore.edit { guardado ->
+            guardado[AVISOS_ACEITES] = guardado[AVISOS_ACEITES].orEmpty() + aviso
+        }
     }
 
     suspend fun guardar(nome: String, codigo: String, abordagem: Abordagem) {
@@ -38,6 +65,8 @@ class Preferencias(private val context: Context) {
             guardado.remove(NOME)
             guardado.remove(CODIGO)
             guardado.remove(ABORDAGEM)
+            guardado.remove(AVISOS_ACEITES)
+            guardado.remove(MODO_SMS)
         }
     }
 }

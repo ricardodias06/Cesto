@@ -139,3 +139,39 @@ Ferramenta: Claude - Anthropic. Para cada sugestão: o que foi sugerido, o que f
     - a Firebase mostra logo no próprio telemóvel o que ainda não chegou ao servidor. Por isso, ver a alteração na lista não prova que foi enviada: só a confirmação prova;
     - ao mudar a base de dados de uma app já instalada é preciso uma migração, senão a app não abre ou perde a lista;
     - quando a internet volta, a app pode demorar até meio minuto a ligar-se outra vez à Firebase. Isso conta nos tempos medidos.
+## 10. Estados no ecrã, aviso "a dobrar" e religação (22 dez 2026)
+
+- **Sugestão:** esta parte foi feita com ajuda de IA, a partir dos ecrãs do Figma:
+    - o relógio, o visto e os dois vistos são calculados a partir da fila e não ficam guardados noutro sítio (`data/Fila.kt` e `data/model/EstadoDoItem.kt`);
+    - "Ficam os dois" guarda que marcações foram aceites. Se houver uma marcação nova, o aviso volta a aparecer;
+    - quando a internet volta, a app desliga e liga a Firebase, para ela não ficar à espera da próxima tentativa (`data/Religar.kt` e `data/Internet.kt`).
+- **O que mudei em relação ao Figma:** o texto do aviso diz "este produto" em vez de "o leite", porque a app não sabe se o nome é masculino ou feminino, e o título usa o nome completo do produto.
+- **Como verifiquei:**
+    - 17 testes novos. Antes do código, 14 falharam; os outros 3 confirmam que a app não faz nada quando não deve, e por isso passavam logo. No fim passaram os 56 testes unitários e os 6 da base de dados;
+    - no emulador, com duas pessoas, os ecrãs ficaram como no Figma e os dois botões do aviso fizeram o que deviam (protocolo, ponto 14);
+    - medi a religação 4 vezes, com 20 a 120 s sem rede: 2,0 a 2,3 s, quando antes eram 4,9 a 27,0 s;
+    - numa lista A nada mudou;
+    - falta repetir em dois telemóveis.
+- **O que aprendi:**
+    - ter internet e estar ligado à Firebase são coisas diferentes: depois de falhar, a Firebase espera antes de tentar outra vez;
+    - se só melhorar uma das abordagens, tenho de o dizer na comparação, senão os tempos enganam.
+
+## 11. SMS na abordagem B (22 dez 2026)
+
+- **Sugestão:** esta parte foi feita com ajuda de IA:
+    - a mensagem: várias alterações num só SMS, até 140 bytes, com assinatura HMAC-SHA256 feita com uma chave da lista (`data/MensagemSms.kt`);
+    - quando enviar: só sem ligação à Firebase, juntando o que se faz em poucos segundos (`data/EnvioSms.kt`);
+    - receber com o SMS Retriever, que não pede permissão, guardar na fila, avisar com uma notificação e responder com um recibo (`ReceptorSms.kt` e `data/RepositorioSms.kt`);
+    - o ecrã-guia do Figma, com um campo opcional para o número, que não estava no desenho (`ui/sms/`).
+- **O que falhou e foi corrigido:** no emulador, o primeiro SMS nunca saiu, apesar de os testes passarem. Depois de esperar para juntar alterações, a app voltava a perguntar se estava sem internet, e a contagem recomeçava do zero. Os testes não o apanharam porque usavam um valor que já estava pronto. Agora o código só aceita um valor sempre atual, e o erro já não compila.
+- **O que a documentação não recomenda:** a Google diz para não calcular o código da app no telemóvel, porque conta com um servidor a escrever os SMS. Aqui não há servidor: são os telemóveis que os escrevem. O código não é segredo; o que protege a mensagem é a assinatura.
+- **Como verifiquei:**
+    - 22 testes unitários novos. Falharam primeiro, com as funções vazias, menos dois, que confirmam que a app não faz nada quando não deve. Os 3 novos da base de dados só os corri com o código já feito. No fim passaram os 78 unitários e os 9 da base de dados;
+    - mudei cada letra de um SMS, uma a uma, e foi sempre recusado;
+    - escrevi os SMS da outra pessoa com um programa à parte, noutra linguagem, e a assinatura deu igual à da app;
+    - no emulador testei bloqueio, envio, recibo, falsos, repetidos, app fechada, modo de avião e volta da internet (protocolo, ponto 15);
+    - falta a prova com dois telemóveis, porque nos emuladores a chegada é simulada.
+- **O que aprendi:**
+    - passar nos testes não chega: o erro só apareceu com a app a correr;
+    - um SMS pode acordar a app fechada, e a ligação à Firebase não;
+    - "enviado" e "chegou" são coisas diferentes também no SMS: só o recibo da outra app prova que chegou.
