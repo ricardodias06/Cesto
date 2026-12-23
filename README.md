@@ -32,7 +32,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 | Os dois marcam o mesmo produto sem rede | Fica só a última marcação | Ficam as duas, com o aviso "a dobrar" |
 | O que o ecrã mostra | "sem internet" | Também o relógio, o visto ou os dois vistos em cada alteração |
 
-**Como escolher:** no ecrã de entrada, carregar cerca de 1 segundo no símbolo do cesto. Aparece "Listas novas: abordagem B" (ou A). Sem tocar em nada, a lista nova é da A. Quem entra com um código usa a abordagem dessa lista.
+**Como escolher:** as listas novas são da B, a abordagem escolhida. Para criar uma da A, carregar cerca de 1 segundo no símbolo do cesto, no ecrã de entrada. Aparece "Listas novas: abordagem A". Carregar outra vez volta à B. Quem entra com um código usa a abordagem dessa lista.
 
 ## Correr a app
 
@@ -77,11 +77,11 @@ Para usar outra Firebase:
 
 São precisos dois emuladores com a app instalada. Cada um ocupa cerca de 4 GB de memória, por isso convém fechar os outros programas.
 
-1. **Preparar:** na Pessoa 1, escolher a abordagem B e criar uma lista. No ecrã do SMS, carregar em "Agora não". Na Pessoa 2, entrar com o código.
+1. **Preparar:** na Pessoa 1, criar uma lista (nasce na B). No ecrã do SMS, carregar em "Agora não". Na Pessoa 2, entrar com o código.
 2. **Normal:** a Pessoa 1 junta dois produtos e marca um. Aparecem logo na Pessoa 2, e na Pessoa 1 surgem os dois vistos.
 3. **Falha:** pôr a Pessoa 1 em modo de avião, marcar um produto e fechar a app. Voltar a abrir: o produto continua marcado, com o relógio. Tirar o modo de avião: a alteração segue.
 4. **Caso-limite:** pôr as duas em modo de avião e marcar o mesmo produto nas duas. Voltar a ligar a rede: ficam as duas marcações e aparece o aviso "a dobrar".
-5. **Comparar:** repetir o passo 4 numa lista da A. Uma das marcações perde-se sem aviso.
+5. **Comparar:** repetir o passo 4 numa lista da A (carregar cerca de 1 segundo no símbolo do cesto antes de a criar). Uma das marcações perde-se sem aviso.
 
 O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não passam de um emulador para o outro, por isso a chegada é simulada pela consola. Os comandos e os cuidados estão nos pontos 4, 15 e 16 do [protocolo](docs/tac/protocolo.md).
 

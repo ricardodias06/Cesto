@@ -13,7 +13,7 @@ Revisto a 9 dez: na proposta, o conflito da B era resolvido com uma transação 
 
 A app tem um interruptor (feito a 19 dez) que escolhe A ou B. Assim mede-se a mesma app e só muda a abordagem:
 
-- no ecrã de entrada, carregar cerca de 1 s no símbolo do cesto troca a abordagem das listas novas, e a app mostra "Listas novas: abordagem B". Sem tocar em nada, é a A;
+- no ecrã de entrada, carregar cerca de 1 s no símbolo do cesto troca a abordagem das listas novas, e a app mostra "Listas novas: abordagem A" (ou B). Desde 23 dez, sem tocar em nada, é a B, a escolhida. Nas medições era a A;
 - a abordagem fica guardada na lista (`modo`, na Firebase). Quem entra com o código usa a abordagem da lista, por isso os dois telemóveis estão sempre na mesma;
 - as listas antigas não têm `modo` e continuam na A.
 

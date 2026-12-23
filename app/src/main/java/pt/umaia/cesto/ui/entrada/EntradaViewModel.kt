@@ -31,7 +31,7 @@ data class EntradaEstado(
 class EntradaViewModel(app: Application) : AndroidViewModel(app) {
 
     private val preferencias = Preferencias(app)
-    private var abordagem = Abordagem.A
+    private var abordagem = Abordagem.B
 
     var estado by mutableStateOf(EntradaEstado(aVerificar = true))
         private set
