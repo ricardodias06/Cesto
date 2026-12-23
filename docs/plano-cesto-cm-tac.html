@@ -300,10 +300,9 @@ tr.feito td:not(:first-child){color:var(--mut)}
     <h3>O que a torna diferente</h3>
     <p>O professor de TAC pediu uma funcionalidade que se destaque e que dê mesmo jeito a quem usa a app. A resposta cabe numa frase: <b>a Cesto continua a funcionar quando a internet falha dentro do supermercado.</b> Quatro coisas, todas da abordagem B e todas de TAC:</p>
     <ul class="estrut">
-      <li><b>Chega mesmo sem dados</b><span>: sem internet, a alteração segue por SMS, enviado pelo próprio telemóvel. A Pessoa 2, em casa, lembra-se do detergente e ele chega ao telemóvel da Pessoa 1, que está na loja, com uma notificação.</span></li>
+      <li><b>Chega mesmo sem dados</b><span>: sem internet, a alteração segue por SMS, enviado pelo próprio telemóvel. A Pessoa 1, na loja e sem dados, acrescenta o detergente e ele chega ao telemóvel da Pessoa 2, em casa, com uma notificação.</span></li>
       <li><b>Nada se perde</b><span>: se os dois mexem no mesmo produto sem rede, a app junta as duas alterações e avisa “leite a dobrar”, em vez de apagar uma em silêncio.</span></li>
       <li><b>Sabes o que o outro já sabe</b><span>: cada produto mostra até onde chegou a alteração (no teu telemóvel, no servidor ou no telemóvel do outro) e se foi por internet ou por SMS.</span></li>
-      <li><b>“Vou eu”</b><span>: antes de ir ao corredor, reservas o produto e o outro não vai também.</span></li>
     </ul>
     <p>Cada SMS vai assinado, para um SMS falso ser recusado e um repetido ser ignorado. Só se usam serviços gratuitos: a Firebase no plano gratuito e o SMS do próprio telemóvel. A app é distribuída como .apk no GitHub.</p>
     <h3>Estado a 9 de dezembro</h3>
@@ -393,7 +392,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
           <tbody>
             <tr><td>Ecrãs, Firebase, Room e lista partilhada</td><td>É o projeto</td><td>Base do protótipo (abordagem A)</td></tr>
             <tr><td>Registo de eventos com a hora</td><td></td><td>Contribuição de TAC</td></tr>
-            <tr><td>Fila no Room, junção sem perdas, “Vou eu” e até onde chegou cada alteração</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
+            <tr><td>Fila no Room, junção sem perdas e até onde chegou cada alteração</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
             <tr><td>Canal SMS: envio, receção e assinatura</td><td>Aparece na app</td><td>Contribuição de TAC (abordagem B)</td></tr>
             <tr><td>Ensaios, diagrama, protocolo, medições e nota técnica</td><td></td><td>Contribuição de TAC</td></tr>
             <tr><td>Testes unitários</td><td>Testes do total, do código e do preço</td><td>Testes da junção e da assinatura do SMS</td></tr>
@@ -444,7 +443,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
         <tr><td>O emulador não entrega SMS de um emulador para o outro (confirmado a 9 dez)</td><td>A chegada simula-se com o comando de SMS da consola do emulador. A prova completa faz-se com dois telemóveis reais.</td></tr>
         <tr><td>Dentro do supermercado também não sai SMS</td><td>Conta como resultado: um teste que contraria a hipótese vale se for explicado. A B continua a guardar a alteração e a mostrar que ainda não chegou.</td></tr>
         <tr><td>Quem instala o .apk não quer permitir o envio de SMS</td><td>A Cesto funciona na mesma, só com internet. O ecrã-guia mostra os passos uma vez e explica porquê.</td></tr>
-        <tr><td>A abordagem B atrasa</td><td>Cortam-se primeiro as partes “se houver tempo” (verificação antes da caixa e teste de caos) e depois o “Vou eu”. A fila, a junção e o SMS não saem.</td></tr>
+        <tr><td>A abordagem B atrasa</td><td>Cortam-se primeiro as partes “se houver tempo” (verificação antes da caixa e teste de caos). A fila, a junção e o SMS não saem.</td></tr>
         <tr><td>O percurso principal de 17 dez está em risco</td><td>Mostra o que houver: entrada, produtos e a lista sem rede. A semana 4 é a prioridade absoluta.</td></tr>
         <tr><td>Ficas uma semana atrasado</td><td>Cortam-se primeiro os extras, o vídeo e as partes “se houver tempo”. As medições de A e B e a nota técnica não saem.</td></tr>
       </tbody>
@@ -585,7 +584,7 @@ tr.feito td:not(:first-child){color:var(--mut)}
         <ol class="horario">
           <li><span class="h">0:00</span><div><b>O problema</b><p>A lista partilhada dentro de um supermercado sem dados.</p></div></li>
           <li><span class="h">0:30</span><div><b>Percurso normal</b><p>Dois telemóveis lado a lado: criar a lista, entrar com o código, marcar.</p></div></li>
-          <li><span class="h">1:30</span><div><b>Sem dados</b><p>A Pessoa 2 acrescenta o detergente e ele chega por SMS à Pessoa 1, com os vistos a mostrar até onde chegou.</p></div></li>
+          <li><span class="h">1:30</span><div><b>Sem dados</b><p>A Pessoa 1, sem dados, acrescenta o detergente e ele chega por SMS à Pessoa 2, com os vistos a mostrar até onde chegou.</p></div></li>
           <li><span class="h">2:30</span><div><b>Caso-limite</b><p>Os dois marcam o leite sem rede: a A apaga um em silêncio, a B junta e avisa “a dobrar”.</p></div></li>
           <li><span class="h">3:30</span><div><b>Evidência e decisão</b><p>Abrir o <code>resultados.csv</code> e dizer que abordagem fica e porquê.</p></div></li>
           <li><span class="h">5:00</span><div><b>Discussão</b><p>Seguir uma alteração pela app, abrir a junção no código, e o que acontece se a Firebase ou o SMS falharem.</p></div></li>
@@ -688,7 +687,7 @@ const SEMANAS = [
     { id: 'cm5b', t: '<b>5.2</b> Sincronização entre a Firebase e a cópia local.' },
     { id: 'cm5c', t: '<b>5.3</b> Ecrã da lista partilhada e barra de navegação. Testar com 2 emuladores e modo de avião, até 16 dez.', d: 'É a semana mais importante das duas UCs: sem a lista partilhada não há percurso principal de TAC a 17 dez.' } ] },
   tac: { meta: 'o percurso principal e um resultado de teste foram mostrados a 17 dez, os estados novos estão no Figma e a abordagem A está medida nos 4 cenários.', horas: 7, mapa: 'Medir A', tarefas: [
-    { id: 'tac4d', t: 'Desenhar no Figma os estados novos da lista.', d: '“Vou eu”, até onde chegou cada alteração (relógio, visto e dois vistos, por internet ou SMS), o aviso “a dobrar” e o ecrã-guia para permitir o envio de SMS. Os ecrãs da app têm de ficar iguais ao Figma.' },
+    { id: 'tac4d', t: 'Desenhar no Figma os estados novos da lista.', d: 'Até onde chegou cada alteração (relógio, visto e dois vistos, por internet ou SMS), o aviso “a dobrar” e o ecrã-guia para permitir o envio de SMS. Os ecrãs da app têm de ficar iguais ao Figma.' },
     { id: 'tac4a', t: 'Registar os eventos “enviado” e “recebido” em cada alteração da lista.' },
     { id: 'tac4b', t: 'Mostrar o percurso principal e pelo menos um resultado de teste ao professor (17 dez).', d: 'Com a abordagem A: criar a lista, entrar com o código no segundo emulador, adicionar produtos, marcar sem rede, voltar a ligar e ver a marcação chegar ao outro. O resultado de teste pode ser o tempo do caso normal ou o ensaio do SMS.' },
     { id: 'tac4e', t: 'Registo semanal de 17/12 no Moodle, com o ensaio do SMS.' },
@@ -700,11 +699,10 @@ const SEMANAS = [
   cm: { meta: 'os testes unitários passam e os testes manuais estão feitos.', horas: 3, mapa: 'Testes', tarefas: [
     { id: 'cm6a', t: '<b>6.1</b> Testes unitários: total da lista, código da lista e formatação do preço.' },
     { id: 'cm6b', t: '<b>6.2</b> Testes manuais: sem internet, códigos errados, duas pessoas a marcar ao mesmo tempo e rodar o ecrã.', d: 'Duas pessoas a marcar o mesmo produto é também o caso-limite de TAC.' } ] },
-  tac: { meta: 'a abordagem B funciona (a fila, a junção sem perdas, o “Vou eu”, até onde chegou cada alteração e o SMS), tem testes e está medida nos mesmos cenários.', horas: 11, mapa: 'B e SMS', tarefas: [
+  tac: { meta: 'a abordagem B funciona (a fila, a junção sem perdas, até onde chegou cada alteração e o SMS), tem testes e está medida nos mesmos cenários.', horas: 11, mapa: 'B e SMS', tarefas: [
     { id: 'tac5a', t: 'Fila de alterações no telemóvel (Room), em que cada alteração guarda até onde chegou: no telemóvel, no servidor ou no telemóvel do outro.' },
     { id: 'tac5b', t: 'Enviar a fila por ordem quando a app deteta que a rede voltou, e só avançar o estado quando o servidor ou o outro telemóvel confirmam.' },
     { id: 'tac5c', t: 'Regra de conflito: juntar as duas alterações e avisar “a dobrar”, em vez de apagar uma.', d: 'Com o SMS, as alterações também viajam sem passar pelo servidor, por isso não há quem decida quem chegou primeiro. Juntar dá o mesmo resultado em qualquer ordem.' },
-    { id: 'tac5h', t: '“Vou eu”: reservar um produto antes de ir ao corredor.', d: 'Se os dois reservarem o mesmo sem rede, a app junta as duas reservas e avisa “os dois vão buscar o leite”.' },
     { id: 'tac5i', t: 'Canal SMS: sem dados, a alteração vai por SMS e o outro telemóvel recebe-a com uma notificação.', d: 'Envio automático com a permissão de enviar SMS e receção com o SMS Retriever, que não pede permissões. Várias alterações vão num só SMS e há um interruptor para desligar o SMS. Um ecrã-guia explica, uma vez, como permitir o envio numa app instalada por .apk.' },
     { id: 'tac5j', t: 'SMS assinado: um SMS falso é recusado e um repetido é ignorado.', d: 'Cada SMS leva uma assinatura feita com uma chave que só os membros da lista têm.' },
     { id: 'tac5d', t: 'Mostrar em cada item até onde chegou e por onde foi, e um interruptor para escolher A ou B.', d: 'O interruptor permite medir as duas abordagens com a mesma app.' },
@@ -712,7 +710,7 @@ const SEMANAS = [
     { id: 'tac5f', t: 'Medir a abordagem B nos mesmos 4 cenários e no cenário sem dados, com 5 repetições cada.' },
     { id: 'tac5k', t: 'Se houver tempo: verificação antes da caixa e teste de caos.', d: 'Um toque mostra o que falta, o que está a dobrar e o que ainda não chegou ao outro. O teste de caos liga e desliga a rede dos dois emuladores ao acaso durante 2 minutos e confirma no fim que as duas listas são iguais.' },
     { id: 'tac5g', extra: 'A', t: 'Repetir o cenário de falha e o do SMS com dois telemóveis reais.', d: 'Mostra que o resultado não depende do emulador, e é a única forma de ver um SMS a ir de um telemóvel ao outro.' } ] },
-  lig: 'A abordagem B muda a app de CM: a lista passa a mostrar até onde chegou cada alteração, o “Vou eu” e o aviso “a dobrar”. A CM continua a funcionar com a abordagem A.' },
+  lig: 'A abordagem B muda a app de CM: a lista passa a mostrar até onde chegou cada alteração e o aviso “a dobrar”. A CM continua a funcionar com a abordagem A.' },
 
 { id: 's6', dias: 3, nome: 'Decisão e entrega', troca: true,
   cm: { meta: 'testada, com README e a versão 1.0 marcada: pronta para a defesa.', horas: 3, mapa: 'Pronta', tarefas: [
@@ -741,7 +739,7 @@ const SEMANAS = [
 ];
 
 const BASE = { cfg: { inicio: '2026-11-23', defesaCM: '', percursoTAC: '2026-12-17', entregaTAC: '2026-12-30', extraA: false, extraB: true, filtro: 'ambas', esconder: false },
-  feito: { cm1a: true, cm1b: true, cm1c: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, cm2e: true, cm2c: true, cm2d: true, cm3a: true, cm3b: true, cm3x: true, cm3c: true, cm4a: true, cm4b: true, tac1a: true, tac1c: true, tac2a: true, tac2b: true, tac2c: true, tac3a: true, tac3b: true, tac3c: true, tac3d: true, tac3e: true, tac3f: true, mt13: true }, notas: {}, extra: {} };
+  feito: { cm1a: true, cm1b: true, cm1c: true, cm1d: true, cm1e: true, cm1f: true, cm2a: true, cm2b: true, cm2e: true, cm2c: true, cm2d: true, cm3a: true, cm3b: true, cm3x: true, cm3c: true, cm4a: true, cm4b: true, tac1a: true, tac1c: true, tac2a: true, tac2b: true, tac2c: true, tac3a: true, tac3b: true, tac3c: true, tac3d: true, tac3e: true, tac3f: true, mt13: true, cm5a: true, cm5b: true, cm5c: true, cm6a: true, cm6b: true, cm6c: true, cm7a: true, tac4a: true, tac4c: true, tac4d: true, tac4f: true, tac5a: true, tac5b: true, tac5c: true, tac5d: true, tac5e: true, tac5f: true, tac5i: true, tac5j: true, tac6a: true, tac6c: true }, notas: {}, extra: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function juntar(r) {
   const s = clone(BASE);

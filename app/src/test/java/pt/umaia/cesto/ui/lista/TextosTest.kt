@@ -58,4 +58,12 @@ class TextosTest {
         assertEquals("p03", aceite.aDobrar?.produtoId)
         assertEquals(null, ListaEstado().aDobrar)
     }
+
+    @Test
+    fun `antes de saber se ha internet o ecra nao diz nada`() {
+        assertEquals(null, textoDaLigacao(ListaEstado()))
+        assertEquals("online", textoDaLigacao(ListaEstado(online = true)))
+        assertEquals("sem internet", textoDaLigacao(ListaEstado(online = false)))
+        assertEquals("sem dados · SMS", textoDaLigacao(ListaEstado(online = false, smsPronto = true)))
+    }
 }

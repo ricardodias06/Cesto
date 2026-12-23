@@ -35,7 +35,7 @@ data class ListaEstado(
     val nome: String = "",
     val uid: String = "",
     val itens: List<ItemLista> = emptyList(),
-    val online: Boolean = true,
+    val online: Boolean? = null,
     val carregado: Boolean = false,
     val estados: Map<String, EstadoDoItem> = emptyMap(),
     val outrosMembros: List<String> = emptyList(),

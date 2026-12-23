@@ -88,9 +88,9 @@ Sem dados (B) & Segue por SMS & 5 de 5; sai em 5,5 a 6,0 s & \path{B-semdados-*}
 \textbf{Limitações.} Os SMS não passam entre emuladores: foram levados pela consola, por isso não provei a entrega numa rede real nem medi o tempo de chegada. Só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar. Os tempos da A com rede normal foram repetidos no dia da B; os outros são de 11 de dezembro. A B volta a ligar-se mais depressa por uma melhoria que a A não tem.
 
 \section{Contributo próprio e uso de IA}
-Reutilizei o Android Jetpack (Compose, Room, DataStore), a Firebase e o SMS Retriever da Google. O trabalho de TAC é a decisão, a fila, a junção, o canal SMS e as medições. Tem 78 testes unitários e 9 da base de dados, em \path{app/src/test} e \path{app/src/androidTest}. O \path{README.md} explica como repetir a demonstração.
+Reutilizei o Android Jetpack (Compose, Room, DataStore), a Firebase e o SMS Retriever da Google. O trabalho de TAC é a decisão, a fila, a junção, o canal SMS e as medições. Tem 79 testes unitários e 9 da base de dados, em \path{app/src/test} e \path{app/src/androidTest}. O \path{README.md} explica como repetir a demonstração.
 
-Usei o Claude (Anthropic) para escrever código, testes e textos e para automatizar as medições. \textbf{Uma sugestão corrigida:} para remover um produto, a IA ponderou apagar tudo o que havia dele. Assim, a marcação feita pelo outro sem rede perdia-se em silêncio. Passou a anular só o que a pessoa via. Verifiquei com um teste em que o outro marca o produto ao mesmo tempo: a marcação fica (\path{JuncaoTest.kt}).
+Usei o Claude para escrever algumas partes do código, testes e textos e para automatizar as medições. \textbf{Uma sugestão corrigida:} para remover um produto, a IA ponderou apagar tudo o que havia dele. Assim, a marcação feita pelo outro sem rede perdia-se em silêncio. Passou a anular só o que a pessoa via. Verifiquei com um teste em que o outro marca o produto ao mesmo tempo: a marcação fica (\path{JuncaoTest.kt}).
 
 \subsection*{Base partilhada com outras UCs}
 {\footnotesize

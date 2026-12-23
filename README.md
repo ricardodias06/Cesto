@@ -1,0 +1,132 @@
+# Cesto
+
+App Android de lista de compras partilhada. Uma pessoa cria a lista, passa o código de 6 caracteres a outra e as duas veem as mesmas alterações, mesmo quando uma delas fica sem internet dentro do supermercado.
+
+O projeto serve duas unidades curriculares da UMAIA:
+
+- **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
+- **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
+
+| Entrada | Produtos | Detalhe |
+|---|---|---|
+| <img src="docs/capturas/entrada.png" width="230" alt="Ecrã de entrada"> | <img src="docs/capturas/produtos.png" width="230" alt="Catálogo de produtos"> | <img src="docs/capturas/detalhe.png" width="230" alt="Detalhe de um produto"> |
+
+| Lista partilhada | Aviso "a dobrar" | Sem dados, por SMS |
+|---|---|---|
+| <img src="docs/capturas/lista.png" width="230" alt="Lista com dois vistos"> | <img src="docs/capturas/a-dobrar.png" width="230" alt="Aviso de produto a dobrar"> | <img src="docs/capturas/sem-dados.png" width="230" alt="Lista sem dados, com envio por SMS"> |
+
+## O que faz
+
+- Criar uma lista ou entrar numa com o código, sem registo.
+- Ver 20 produtos fictícios por categoria e em promoção.
+- Escolher a quantidade, juntar à lista e ver o total estimado.
+- Marcar o que já está no carrinho. O outro vê a marcação e quem a fez.
+- Continuar a usar a lista sem internet. As alterações seguem quando a rede volta.
+
+## As duas abordagens (TAC)
+
+| | A: fila da Firebase | B: fila própria |
+|---|---|---|
+| Sem rede | A Firebase guarda e envia depois | Cada alteração fica numa tabela do Room e segue por ordem |
+| Sem dados móveis | Espera | Vai num SMS assinado |
+| Os dois marcam o mesmo produto sem rede | Fica só a última marcação | Ficam as duas, com o aviso "a dobrar" |
+| O que o ecrã mostra | "sem internet" | Também o relógio, o visto ou os dois vistos em cada alteração |
+
+**Como escolher:** no ecrã de entrada, carregar cerca de 1 segundo no símbolo do cesto. Aparece "Listas novas: abordagem B" (ou A). Sem tocar em nada, a lista nova é da A. Quem entra com um código usa a abordagem dessa lista.
+
+## Correr a app
+
+É preciso:
+
+- o Android Studio, com o SDK do Android 37 (o Java vem com o Android Studio);
+- um emulador ou telemóvel com Android 7.0 ou superior e os serviços da Google;
+- internet na primeira utilização.
+
+Passos:
+
+1. Fazer clone do repositório e abrir a pasta no Android Studio:
+
+   ```
+   git clone https://github.com/ricardodias06/Cesto.git
+   ```
+
+2. Esperar que a sincronização do Gradle acabe.
+3. Escolher o emulador e carregar em **Run**.
+
+Pela linha de comandos, no Windows:
+
+```
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat :app:assembleDebug
+```
+
+O .apk fica em `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Dados de teste
+
+O `app/google-services.json` já liga a app à base de dados do projeto, que tem o catálogo e as regras. Não é preciso configurar nada. Na app usam-se os nomes "Pessoa 1" e "Pessoa 2".
+
+Para usar outra Firebase:
+
+1. criar o projeto, com uma app Android `pt.umaia.cesto`, e trocar o `google-services.json`;
+2. ligar o login anónimo em Authentication;
+3. criar a Realtime Database e importar [`firebase/catalogo.json`](firebase/catalogo.json);
+4. publicar as regras de [`firebase/database.rules.json`](firebase/database.rules.json).
+
+## Repetir a demonstração
+
+São precisos dois emuladores com a app instalada. Cada um ocupa cerca de 4 GB de memória, por isso convém fechar os outros programas.
+
+1. **Preparar:** na Pessoa 1, escolher a abordagem B e criar uma lista. No ecrã do SMS, carregar em "Agora não". Na Pessoa 2, entrar com o código.
+2. **Normal:** a Pessoa 1 junta dois produtos e marca um. Aparecem logo na Pessoa 2, e na Pessoa 1 surgem os dois vistos.
+3. **Falha:** pôr a Pessoa 1 em modo de avião, marcar um produto e fechar a app. Voltar a abrir: o produto continua marcado, com o relógio. Tirar o modo de avião: a alteração segue.
+4. **Caso-limite:** pôr as duas em modo de avião e marcar o mesmo produto nas duas. Voltar a ligar a rede: ficam as duas marcações e aparece o aviso "a dobrar".
+5. **Comparar:** repetir o passo 4 numa lista da A. Uma das marcações perde-se sem aviso.
+
+O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não passam de um emulador para o outro, por isso a chegada é simulada pela consola. Os comandos e os cuidados estão nos pontos 4, 15 e 16 do [protocolo](docs/tac/protocolo.md).
+
+## Testes
+
+```
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+O primeiro corre 79 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+
+A 23 de dezembro de 2026 também testei a app à mão num emulador:
+
+| O que testei | Resultado |
+|---|---|
+| Criar ou entrar sem nome; código vazio, curto ou que não existe | Mensagem de erro por baixo do campo certo |
+| Criar uma lista sem internet | "Sem ligação à internet. Tenta outra vez." |
+| Rodar o ecrã na entrada, nos produtos, no detalhe, na lista e no guia do SMS | Mantém o texto, o filtro, a quantidade e a lista |
+| Marcar e juntar produtos sem internet, fechar a app e reabrir | Continua tudo lá |
+| Abrir a lista sem internet | Dizia "online" nos primeiros segundos. Corrigido |
+
+## Resultados das medições
+
+45 repetições, em dois emuladores, com 5 de cada cenário:
+
+- **A:** 5 alterações perdidas em 50, todas quando os dois marcam o mesmo produto sem rede.
+- **B:** 0 perdidas em 55.
+
+Foi escolhida a B. Os números estão em [`medicoes/resultados.csv`](medicoes/resultados.csv) e o método no [protocolo](docs/tac/protocolo.md).
+
+**O que não está provado:** a entrega do SMS entre dois telemóveis reais. Além disso, só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar.
+
+## Onde está cada coisa
+
+| Pasta | Conteúdo |
+|---|---|
+| `app/src/main/java/pt/umaia/cesto/ui` | Ecrãs e ViewModels |
+| `app/src/main/java/pt/umaia/cesto/data` | Firebase, Room, fila, junção e SMS |
+| `app/src/test`, `app/src/androidTest` | Testes no PC e no emulador |
+| `firebase` | Catálogo de teste e regras de acesso |
+| `medicoes` | Registos, capturas, resultados e o programa que calcula os tempos |
+| `docs/tac` | Protocolo, diário, proposta, arquitetura e rascunho da nota |
+| `relatorio` | Nota técnica em LaTeX |
+
+## Uso de IA
+
+Usei o Claude em ambas as UCs: no planeamento, algumas ajudas no código, ajudas na compreensão de alguns testes, no ícone e nas medições. O resultado foi verificado com compilação, testes automáticos e testes em emuladores.

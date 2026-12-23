@@ -156,9 +156,9 @@ A comparação das duas abordagens e a escolha estão na secção 4.
 
 **O que reutilizei:** Android Jetpack (Compose, Room, DataStore, Navigation), Firebase (Realtime Database e login anónimo) e o SMS Retriever da Google.
 
-**O trabalho de TAC:** a decisão entre a A e a B, a fila, a junção, os estados no ecrã, o canal SMS e as 45 medições (mais as repetições de controlo). Há 78 testes unitários e 9 da base de dados, que contam também os de CM.
+**O trabalho de TAC:** a decisão entre a A e a B, a fila, a junção, os estados no ecrã, o canal SMS e as 45 medições (mais as repetições de controlo). Há 79 testes unitários e 9 da base de dados, que contam também os de CM.
 
-**Uso de IA:** usei o Claude (Anthropic) para escrever código, testes e textos e para automatizar as medições.
+**Uso de IA:** usei o Claude para escrever partes de código, testes e textos e para automatizar as medições.
 
 **Uma sugestão corrigida:** para remover um produto, a IA ponderou apagar tudo o que havia dele. Assim, se o outro o tivesse marcado sem rede, a marcação perdia-se em silêncio. Remover passou a anular só o que a pessoa via. Verifiquei com um teste em que o outro marca o produto ao mesmo tempo: a marcação fica (`JuncaoTest.kt`).
 

@@ -28,6 +28,5 @@ O enunciado pede, nesta revisão, três coisas: o diagrama, as alternativas e um
 
 ## O que muda no plano
 
-(preencher depois da revisão)
-
--
+- O "Vou eu" saiu do plano a 22 dez, para haver tempo para o SMS.
+- Só manda SMS quem está sem internet. O que a outra pessoa acrescenta em casa só chega quando a internet volta.

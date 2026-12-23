@@ -69,7 +69,7 @@ fun ListaScreen(
     ) {
         BarraSuperior(estado, onSms, onSair)
 
-        if (!estado.online) AvisoSemInternet(estado, onSms)
+        if (estado.online == false) AvisoSemInternet(estado, onSms)
 
         estado.aDobrar?.let { item ->
             AvisoADobrar(
@@ -108,9 +108,16 @@ fun ListaScreen(
     }
 }
 
+internal fun textoDaLigacao(estado: ListaEstado): String? = when {
+    estado.online == null -> null
+    estado.online -> "online"
+    estado.smsPronto -> "sem dados · SMS"
+    else -> "sem internet"
+}
+
 @Composable
 private fun BarraSuperior(estado: ListaEstado, onSms: () -> Unit, onSair: () -> Unit) {
-    val online = estado.online
+    val online = estado.online == true
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -142,26 +149,24 @@ private fun BarraSuperior(estado: ListaEstado, onSms: () -> Unit, onSair: () -> 
                         .background(CestoColors.Realce, RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier
-                            .size(8.dp)
-                            .background(if (online) CestoColors.Online else CestoColors.Erro, CircleShape)
-                    )
-                    Text(
-                        text = when {
-                            online -> "online"
-                            estado.smsPronto -> "sem dados · SMS"
-                            else -> "sem internet"
-                        },
-                        color = if (online) CestoColors.SecondaryText else CestoColors.ErroTexto,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        fontWeight = if (online) FontWeight.Normal else FontWeight.Medium,
-                    )
+                textoDaLigacao(estado)?.let { texto ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(8.dp)
+                                .background(if (online) CestoColors.Online else CestoColors.Erro, CircleShape)
+                        )
+                        Text(
+                            text = texto,
+                            color = if (online) CestoColors.SecondaryText else CestoColors.ErroTexto,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = if (online) FontWeight.Normal else FontWeight.Medium,
+                        )
+                    }
                 }
                 if (estado.temSms && online) {
                     Icon(
@@ -571,7 +576,7 @@ private val itensFalsos = listOf(
 @Composable
 private fun ListaPreview() {
     CestoTheme {
-        ListaScreen(ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, carregado = true), {}, {}, {}, {})
+        ListaScreen(ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, online = true, carregado = true), {}, {}, {}, {})
     }
 }
 
@@ -579,7 +584,7 @@ private fun ListaPreview() {
 @Composable
 private fun ListaVaziaPreview() {
     CestoTheme {
-        ListaScreen(ListaEstado("K7MP2Q", "Pessoa 2", "eu", carregado = true), {}, {}, {}, {})
+        ListaScreen(ListaEstado("K7MP2Q", "Pessoa 2", "eu", online = true, carregado = true), {}, {}, {}, {})
     }
 }
 
@@ -603,7 +608,7 @@ private fun ListaEntregaPreview() {
     val itens = itensFalsos.map {
         if (it.produtoId in estadosFalsos) it.copy(apanhadoPor = "eu", apanhadoNome = "Pessoa 2") else it
     }
-    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itens, carregado = true, estados = estadosFalsos,
+    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itens, online = true, carregado = true, estados = estadosFalsos,
         outrosMembros = listOf("Pessoa 1"))
     CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
 }
@@ -612,7 +617,7 @@ private fun ListaEntregaPreview() {
 @Composable
 private fun ListaADobrarPreview() {
     val estados = mapOf("p01" to EstadoDoItem(null, listOf("A", "B"), euTenho = true, outros = listOf("Pessoa 1")))
-    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, carregado = true, estados = estados,
+    val estado = ListaEstado("K7MP2Q", "Pessoa 2", "eu", itensFalsos, online = true, carregado = true, estados = estados,
         outrosMembros = listOf("Pessoa 1"))
     CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
 }
