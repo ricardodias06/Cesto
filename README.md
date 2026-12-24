@@ -104,6 +104,8 @@ A 23 de dezembro de 2026 também testei a app à mão num emulador:
 | Marcar e juntar produtos sem internet, fechar a app e reabrir | Continua tudo lá |
 | Abrir a lista sem internet | Dizia "online" nos primeiros segundos. Corrigido |
 
+A 24 de dezembro repeti a demonstração com um telemóvel (Android 17) e um emulador: marcar com rede, marcar sem rede e reabrir a app, os dois marcarem o mesmo produto, mudar a quantidade, remover e enviar por SMS. Correu tudo como esperado, menos a recusa do SMS descrita em [Resultados das medições](#resultados-das-medições).
+
 ## Resultados das medições
 
 45 repetições, em dois emuladores, com 5 de cada cenário:
@@ -113,7 +115,7 @@ A 23 de dezembro de 2026 também testei a app à mão num emulador:
 
 Foi escolhida a B. Os números estão em [`medicoes/resultados.csv`](medicoes/resultados.csv) e o método no [protocolo](docs/tac/protocolo.md).
 
-**O que não está provado:** a entrega do SMS entre dois telemóveis reais. Além disso, só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar.
+**O que não está provado:** a entrega do SMS entre dois telemóveis reais. A 24 de dezembro, um SMS da app saiu de um telemóvel e voltou a ele pela rede da operadora em cerca de 8 s. O texto foi depois passado à mão para a Pessoa 2, num emulador, que o recusou na primeira entrega e o aceitou nas seguintes. A causa dessa recusa não foi encontrada. Se acontecer, a alteração segue pela internet quando ela voltar. Além disso, só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar.
 
 ## Onde está cada coisa
 

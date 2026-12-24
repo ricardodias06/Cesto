@@ -429,3 +429,22 @@ O que isto mostra:
 **Um limite que só vi ao medir.** O SMS só parte de quem está sem internet. Se a Pessoa 2, em casa e com internet, acrescentar um produto, a Pessoa 1 sem dados só o vê quando voltar a ter internet. A Pessoa 2 vê "Chegou ao servidor" e não "Já chegou à Pessoa 1", por isso sabe que ainda não chegou. Para mudar isto, a app teria de mandar um SMS sempre que o recibo do outro demorasse, o que também gastaria SMS quando o outro só tem a app fechada.
 
 O que correu mal: no caso-limite, o meu programa confundiu o aviso com o produto ao repor a lista, depois de guardar a repetição 1. Corrigi-o e fiz as outras 4. Nas repetições 2 a 5 não leu "Só no teu telemóvel", porque a linha ficou fora do ecrã. Repeti esse passo à parte, deslizei a lista e a linha estava lá.
+
+## 17. Teste com um telemóvel (24 dez)
+
+Com a versão do commit a751ca7, compilada a partir de um clone novo do GitHub. A Pessoa 1 é um telemóvel Xiaomi com Android 17 e cartão SIM. A Pessoa 2 é o Pixel_9_2. Lista B LPD7AV, criada no telemóvel. Cada passo foi feito uma vez.
+
+| O que se fez | O que se viu |
+|---|---|
+| Juntar 3 produtos e marcar um, com rede | Chegou à Pessoa 2, e o telemóvel mostrou "Já chegou à Pessoa 2" |
+| A Pessoa 2 marca outro | O telemóvel mostrou "No carrinho da Pessoa 2" |
+| Modo de avião, marcar, fechar a app e reabrir | Continuou marcado, com "Só no teu telemóvel" |
+| Os dois marcam o mesmo produto sem rede e voltam a ligar-se | Aviso "a dobrar" nos dois. "Tiro o meu" fechou-o |
+| Juntar 3 unidades de um produto e depois removê-lo | Certo nos dois |
+| Sem Wi-Fi nem dados, marcar um produto | "Enviado por SMS". Quando os dados voltaram, ficou uma só cópia da alteração |
+
+**O SMS pela rede da operadora.** O número da Pessoa 2 era o do próprio telemóvel, para o SMS sair e voltar a ele. Entre o SMS ficar registado como enviado e o mesmo SMS entrar passaram 7,7 s (uma só vez). A app do telemóvel recusou-o, como deve, por ser da própria pessoa. O texto foi depois entregue à Pessoa 2 pela consola do emulador.
+
+**O que ficou por explicar.** Na primeira entrega pela consola, a Pessoa 2 recusou o SMS (`SMS_RECUSADO`). Com o mesmo texto, 44 s depois, aceitou-o. Repetiu-se a entrega mais de 20 vezes (app aberta, em segundo plano e fechada, com e sem internet, com a app acabada de instalar e com o emulador arrancado de novo) e não houve mais recusas. A causa não foi encontrada. Quando acontece, a alteração não se perde: segue pela internet quando ela volta.
+
+**O que continua por provar.** Um SMS entre dois telemóveis, com o recibo a voltar.
