@@ -23,6 +23,7 @@ data class EntradaEstado(
     val nome: String = "",
     val codigo: String = "",
     val aTrabalhar: Boolean = false,
+    val aEntrar: Boolean = false,
     val erro: String? = null,
     val campoComErro: CampoEntrada? = null,
     val pronto: Boolean = false,
@@ -76,7 +77,7 @@ class EntradaViewModel(app: Application) : AndroidViewModel(app) {
             mostrarErro("O código tem 6 caracteres.", CampoEntrada.CODIGO)
             return
         }
-        trabalhar {
+        trabalhar(aEntrar = true) {
             val nome = estado.nome.trim()
             val daLista = RepositorioListas.entrar(nome, estado.codigo)
             preferencias.guardar(nome, estado.codigo, daLista)
@@ -84,8 +85,8 @@ class EntradaViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun trabalhar(acao: suspend () -> Unit) {
-        estado = estado.copy(aTrabalhar = true, erro = null, campoComErro = null)
+    private fun trabalhar(aEntrar: Boolean = false, acao: suspend () -> Unit) {
+        estado = estado.copy(aTrabalhar = true, aEntrar = aEntrar, erro = null, campoComErro = null)
         viewModelScope.launch {
             try {
                 acao()

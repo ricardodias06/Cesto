@@ -11,6 +11,7 @@ import com.google.firebase.database.database
 import com.google.firebase.database.getValue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import pt.umaia.cesto.CestoApp
+import pt.umaia.cesto.data.model.ModoSms
 import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
@@ -41,6 +43,7 @@ data class ListaEstado(
     val outrosMembros: List<String> = emptyList(),
     val avisosAceites: Set<String> = emptySet(),
     val temSms: Boolean = false,
+    val smsLigado: Boolean = false,
     val smsPronto: Boolean = false,
     val perguntarSms: Boolean = false,
 ) {
@@ -120,10 +123,14 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
             RepositorioSms.chave(codigo),
             RepositorioSms.canal(getApplication(), codigo, uid),
             preferencias.modoSms,
-        ) { chave, canal, modo -> Triple(chave != null, canal != null, chave != null && modo == null) }
-            .collect { (tem, pronto, perguntar) ->
-                estado = estado.copy(temSms = tem, smsPronto = pronto, perguntarSms = perguntar)
-            }
+        ) { chave, canal, modo ->
+            estado = estado.copy(
+                temSms = chave != null,
+                smsLigado = modo == ModoSms.LIGADO,
+                smsPronto = canal != null,
+                perguntarSms = chave != null && modo == null,
+            )
+        }.collect()
     }
 
     fun ficamOsDois(item: ItemLista) {

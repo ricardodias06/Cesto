@@ -1,116 +1,340 @@
 package pt.umaia.cesto.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.umaia.cesto.ui.theme.CestoColors
+import pt.umaia.cesto.ui.theme.CestoTheme
+import pt.umaia.cesto.ui.theme.Letra
+
+private val canto = RoundedCornerShape(4.dp)
 
 @Composable
-fun Centro(conteudo: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        conteudo()
-    }
+fun Ecra(modifier: Modifier = Modifier, conteudo: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxSize().background(CestoColors.Papel).statusBarsPadding(), content = conteudo)
 }
 
 @Composable
-fun Selo(texto: String, modifier: Modifier = Modifier, grande: Boolean = false) {
-    Text(
-        text = texto,
-        color = CestoColors.PromoTexto,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.4.sp,
-        modifier = modifier
-            .background(CestoColors.PromoFundo, RoundedCornerShape(50))
-            .padding(
-                horizontal = if (grande) 12.dp else 8.dp,
-                vertical = if (grande) 6.dp else 3.dp,
-            ),
+fun Topo(titulo: String, onVoltar: () -> Unit) {
+    Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        BotaoIcone(Icones.Voltar, "Voltar", onVoltar)
+        Text(titulo, style = Letra.titulo)
+    }
+}
+
+// linha fina entre produtos, linha forte entre zonas
+@Composable
+fun Risco(forte: Boolean = false) {
+    HorizontalDivider(
+        thickness = if (forte) 1.5.dp else 1.dp,
+        color = if (forte) CestoColors.Tinta else CestoColors.Linha,
     )
 }
 
-enum class Separador { PRODUTOS, LISTA }
-
 @Composable
-fun BarraNavegacao(
-    atual: Separador,
-    onProdutos: () -> Unit,
-    onLista: () -> Unit,
-) {
-    Row(
+fun Rodape(conteudo: @Composable ColumnScope.() -> Unit) {
+    Risco(forte = true)
+    Column(
+        modifier = Modifier.navigationBarsPadding().padding(20.dp, 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        content = conteudo,
+    )
+}
+
+// verde na ação principal, contorno na outra
+@Composable
+fun Botao(texto: String, onClick: () -> Unit, principal: Boolean = true, ativo: Boolean = true) {
+    val fundo = when {
+        !ativo -> CestoColors.Sombra
+        principal -> CestoColors.Verde
+        else -> CestoColors.Papel
+    }
+    val cor = when {
+        !ativo -> CestoColors.TintaClara
+        principal -> CestoColors.Papel
+        else -> CestoColors.Tinta
+    }
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CestoColors.Barra)
-            .navigationBarsPadding()
-            .height(80.dp),
+            .heightIn(min = 52.dp)
+            .clip(canto)
+            .background(fundo)
+            .border(1.5.dp, if (ativo && !principal) CestoColors.Tinta else fundo, canto)
+            .clickable(enabled = ativo, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        ItemBarra("Produtos", Icones.Loja, atual == Separador.PRODUTOS, onProdutos, Modifier.weight(1f))
-        ItemBarra("Lista", Icones.Carrinho, atual == Separador.LISTA, onLista, Modifier.weight(1f))
+        Text(texto, style = Letra.nome, color = cor, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+// ação pequena: verde no papel, sublinhada dentro de um aviso
+@Composable
+fun BotaoTexto(texto: String, onClick: () -> Unit, noAviso: Boolean = false) {
+    Text(
+        text = texto,
+        style = Letra.forte,
+        color = if (noAviso) CestoColors.Tinta else CestoColors.Verde,
+        textDecoration = if (noAviso) TextDecoration.Underline else null,
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
+    )
+}
+
+@Composable
+fun BotaoIcone(
+    icone: ImageVector,
+    descricao: String,
+    onClick: () -> Unit,
+    contorno: Boolean = false,
+    ativo: Boolean = true,
+) {
+    val borda = if (ativo) CestoColors.Tinta else CestoColors.Linha
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(canto)
+            .then(if (contorno) Modifier.border(1.5.dp, borda, canto) else Modifier)
+            .clickable(enabled = ativo, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icone, descricao, Modifier.size(22.dp), tint = if (ativo) CestoColors.Tinta else CestoColors.Contorno)
     }
 }
 
 @Composable
-private fun ItemBarra(
+fun Campo(
     rotulo: String,
-    icone: ImageVector,
-    escolhido: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier,
+    valor: String,
+    onChange: (String) -> Unit,
+    exemplo: String,
+    teclado: KeyboardOptions,
+    ajuda: String? = null,
+    erro: String? = null,
+    ativo: Boolean = true,
+    estilo: TextStyle = Letra.nome.copy(fontSize = 18.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
+) {
+    val toque = remember { MutableInteractionSource() }
+    val focado by toque.collectIsFocusedAsState()
+    Column {
+        Text(rotulo, style = Letra.nota, color = CestoColors.Tinta, fontWeight = FontWeight.SemiBold)
+        BasicTextField(
+            value = valor,
+            onValueChange = onChange,
+            enabled = ativo,
+            singleLine = true,
+            textStyle = estilo,
+            cursorBrush = SolidColor(CestoColors.Verde),
+            interactionSource = toque,
+            keyboardOptions = teclado,
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = rotulo },
+            decorationBox = { texto ->
+                Box(Modifier.heightIn(min = 46.dp), contentAlignment = Alignment.CenterStart) {
+                    if (valor.isEmpty()) Text(exemplo, style = estilo, color = CestoColors.Contorno)
+                    texto()
+                }
+            },
+        )
+        HorizontalDivider(
+            thickness = if (erro != null || focado) 2.5.dp else 1.5.dp,
+            color = when {
+                erro != null -> CestoColors.Erro
+                focado -> CestoColors.Verde
+                else -> CestoColors.Contorno
+            },
+        )
+        if (erro != null) TextoErro(erro) else if (ajuda != null) {
+            Text(ajuda, Modifier.padding(top = 6.dp), style = Letra.nota)
+        }
+    }
+}
+
+@Composable
+fun TextoErro(texto: String) {
+    Text(
+        text = texto,
+        style = Letra.nota,
+        color = CestoColors.Erro,
+        fontWeight = FontWeight.SemiBold,
+        // o leitor de ecrã lê o erro assim que aparece
+        modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+fun Grupo(titulo: String) {
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        Text(titulo, Modifier.padding(top = 20.dp, bottom = 6.dp), style = Letra.forte)
+        Risco(forte = true)
+    }
+}
+
+@Composable
+fun Linha(
+    nome: String,
+    modifier: Modifier = Modifier,
+    riscado: Boolean = false,
+    antes: @Composable RowScope.() -> Unit = {},
+    notas: @Composable ColumnScope.() -> Unit = {},
+    depois: @Composable RowScope.() -> Unit = {},
+) {
+    Column(modifier.padding(horizontal = 20.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            antes()
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(
+                    text = nome,
+                    style = Letra.nome,
+                    color = if (riscado) CestoColors.TintaClara else CestoColors.Tinta,
+                    textDecoration = if (riscado) TextDecoration.LineThrough else null,
+                )
+                notas()
+            }
+            depois()
+        }
+        Risco()
+    }
+}
+
+@Composable
+fun Preco(valor: String, modifier: Modifier = Modifier, claro: Boolean = false) {
+    Text(
+        text = valor,
+        style = Letra.nome,
+        color = if (claro) CestoColors.TintaClara else CestoColors.Tinta,
+        fontWeight = if (claro) FontWeight.Medium else FontWeight.SemiBold,
+        softWrap = false,
+        modifier = modifier,
+    )
+}
+
+// fundo amarelo, como as etiquetas de promoção
+fun Modifier.etiqueta() = background(CestoColors.Etiqueta).padding(horizontal = 8.dp, vertical = 1.dp)
+
+// cinzento informa, amarelo pede uma decisão
+@Composable
+fun Aviso(
+    texto: String,
+    titulo: String? = null,
+    decisao: Boolean = false,
+    acoes: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .selectable(selected = escolhido, onClick = onClick, role = Role.Tab),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        Modifier
+            .fillMaxWidth()
+            .background(if (decisao) CestoColors.Etiqueta else CestoColors.Sombra)
+            .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(width = 64.dp, height = 32.dp)
-                .background(
-                    if (escolhido) CestoColors.Selecionado else CestoColors.Barra,
-                    RoundedCornerShape(16.dp),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icone,
-                contentDescription = null,
-                tint = if (escolhido) CestoColors.SobreSelecionado else CestoColors.Label,
-                modifier = Modifier.size(24.dp),
-            )
+        if (titulo != null) Text(titulo, style = Letra.forte)
+        Text(texto, style = Letra.texto.copy(fontSize = 14.sp, lineHeight = 20.sp))
+        if (acoes != null) {
+            Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(28.dp), content = acoes)
         }
-        Text(
-            text = rotulo,
-            color = if (escolhido) CestoColors.Text else CestoColors.Label,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-            fontWeight = if (escolhido) FontWeight.Bold else FontWeight.Medium,
-        )
+    }
+}
+
+@Composable
+fun Mensagem(titulo: String, texto: String) {
+    Column(Modifier.padding(top = 28.dp), Arrangement.spacedBy(6.dp)) {
+        Text(titulo, style = Letra.subtitulo)
+        Text(texto, color = CestoColors.TintaClara)
+    }
+}
+
+// o escolhido tem um traço: por baixo nos filtros, por cima na navegação
+@Composable
+fun Separador(
+    texto: String,
+    escolhido: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tracoEmCima: Boolean = false,
+) {
+    Text(
+        text = texto,
+        style = if (escolhido) Letra.forte else Letra.texto,
+        color = if (escolhido) CestoColors.Tinta else CestoColors.TintaClara,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .selectable(selected = escolhido, role = Role.Tab, onClick = onClick)
+            .drawBehind {
+                val altura = 3.dp.toPx()
+                val y = if (tracoEmCima) 0f else size.height - altura
+                if (escolhido) drawRect(CestoColors.Tinta, Offset(0f, y), Size(size.width, altura))
+            }
+            .padding(vertical = 14.dp),
+    )
+}
+
+@Composable
+fun BarraNavegacao(naLista: Boolean, onProdutos: () -> Unit = {}, onLista: () -> Unit = {}) {
+    Risco()
+    Row(Modifier.navigationBarsPadding()) {
+        Separador("Produtos", !naLista, onProdutos, Modifier.weight(1f), tracoEmCima = true)
+        Separador("Lista", naLista, onLista, Modifier.weight(1f), tracoEmCima = true)
+    }
+}
+
+@Preview(showBackground = true, widthDp = 412)
+@Composable
+private fun PecasPreview() {
+    CestoTheme {
+        Column(Modifier.padding(vertical = 20.dp), Arrangement.spacedBy(12.dp)) {
+            Topo("Produto", {})
+            Grupo("Mercearia")
+            Linha("Arroz Carolino 1kg", depois = { Preco("1,29 €", Modifier.etiqueta()) })
+            Linha("2 × Leite Meio-Gordo 1L", riscado = true, depois = { Preco("1,78 €", claro = true) })
+            Aviso("Pede uma decisão.", "A dobrar", decisao = true) { BotaoTexto("Tiro o meu", {}, noAviso = true) }
+            Botao("Criar lista nova", {})
+            Botao("Entrar na lista", {}, principal = false)
+        }
     }
 }

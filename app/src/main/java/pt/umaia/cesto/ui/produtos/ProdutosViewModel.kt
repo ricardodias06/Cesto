@@ -31,6 +31,9 @@ data class ProdutosEstado(
             PROMOCOES -> produtos.filter { it.emPromocao }
             else -> produtos.filter { it.categoria == filtro }
         }
+
+    val grupos: Map<String, List<Produto>>
+        get() = visiveis.groupBy { it.categoria }
 }
 
 class ProdutosViewModel : ViewModel() {

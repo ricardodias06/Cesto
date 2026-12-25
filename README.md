@@ -7,13 +7,15 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
+A versão atual é a **2.0.0**, com os ecrãs redesenhados. Faz o mesmo que a 1.0, que é a versão da nota técnica e das medições (etiqueta `v1.0`).
+
 | Entrada | Produtos | Detalhe |
 |---|---|---|
 | <img src="docs/capturas/entrada.png" width="230" alt="Ecrã de entrada"> | <img src="docs/capturas/produtos.png" width="230" alt="Catálogo de produtos"> | <img src="docs/capturas/detalhe.png" width="230" alt="Detalhe de um produto"> |
 
 | Lista partilhada | Aviso "a dobrar" | Sem dados, por SMS |
 |---|---|---|
-| <img src="docs/capturas/lista.png" width="230" alt="Lista com dois vistos"> | <img src="docs/capturas/a-dobrar.png" width="230" alt="Aviso de produto a dobrar"> | <img src="docs/capturas/sem-dados.png" width="230" alt="Lista sem dados, com envio por SMS"> |
+| <img src="docs/capturas/lista.png" width="230" alt="Lista com produtos no carrinho e por apanhar"> | <img src="docs/capturas/a-dobrar.png" width="230" alt="Aviso de produto a dobrar"> | <img src="docs/capturas/sem-dados.png" width="230" alt="Lista sem dados, com envio por SMS"> |
 
 ## O que faz
 
@@ -30,9 +32,9 @@ O projeto serve duas unidades curriculares da UMAIA:
 | Sem rede | A Firebase guarda e envia depois | Cada alteração fica numa tabela do Room e segue por ordem |
 | Sem dados móveis | Espera | Vai num SMS assinado |
 | Os dois marcam o mesmo produto sem rede | Fica só a última marcação | Ficam as duas, com o aviso "a dobrar" |
-| O que o ecrã mostra | "sem internet" | Também o relógio, o visto ou os dois vistos em cada alteração |
+| O que o ecrã mostra | "Sem internet" | Também o relógio, o visto ou os dois vistos em cada alteração |
 
-**Como escolher:** as listas novas são da B, a abordagem escolhida. Para criar uma da A, carregar cerca de 1 segundo no símbolo do cesto, no ecrã de entrada. Aparece "Listas novas: abordagem A". Carregar outra vez volta à B. Quem entra com um código usa a abordagem dessa lista.
+**Como escolher:** as listas novas são da B, a abordagem escolhida. Para criar uma da A, carregar cerca de 1 segundo na palavra "Cesto", no ecrã de entrada (na 1.0 era no símbolo do cesto). Aparece "Listas novas: abordagem A". Carregar outra vez volta à B. Quem entra com um código usa a abordagem dessa lista.
 
 ## Correr a app
 
@@ -81,7 +83,7 @@ São precisos dois emuladores com a app instalada. Cada um ocupa cerca de 4 GB d
 2. **Normal:** a Pessoa 1 junta dois produtos e marca um. Aparecem logo na Pessoa 2, e na Pessoa 1 surgem os dois vistos.
 3. **Falha:** pôr a Pessoa 1 em modo de avião, marcar um produto e fechar a app. Voltar a abrir: o produto continua marcado, com o relógio. Tirar o modo de avião: a alteração segue.
 4. **Caso-limite:** pôr as duas em modo de avião e marcar o mesmo produto nas duas. Voltar a ligar a rede: ficam as duas marcações e aparece o aviso "a dobrar".
-5. **Comparar:** repetir o passo 4 numa lista da A (carregar cerca de 1 segundo no símbolo do cesto antes de a criar). Uma das marcações perde-se sem aviso.
+5. **Comparar:** repetir o passo 4 numa lista da A (carregar cerca de 1 segundo na palavra "Cesto" antes de a criar). Uma das marcações perde-se sem aviso.
 
 O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não passam de um emulador para o outro, por isso a chegada é simulada pela consola. Os comandos e os cuidados estão nos pontos 4, 15 e 16 do [protocolo](docs/tac/protocolo.md).
 
@@ -92,9 +94,9 @@ O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não p
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-O primeiro corre 79 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+O primeiro corre 84 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
 
-A 23 de dezembro de 2026 também testei a app à mão num emulador:
+A 23 de dezembro de 2026 também testei a 1.0 à mão num emulador:
 
 | O que testei | Resultado |
 |---|---|
@@ -104,11 +106,23 @@ A 23 de dezembro de 2026 também testei a app à mão num emulador:
 | Marcar e juntar produtos sem internet, fechar a app e reabrir | Continua tudo lá |
 | Abrir a lista sem internet | Dizia "online" nos primeiros segundos. Corrigido |
 
-A 24 de dezembro repeti a demonstração com um telemóvel (Android 17) e um emulador: marcar com rede, marcar sem rede e reabrir a app, os dois marcarem o mesmo produto, mudar a quantidade, remover e enviar por SMS. Correu tudo como esperado, menos a recusa do SMS descrita em [Resultados das medições](#resultados-das-medições).
+A 24 de dezembro repeti a demonstração, ainda na 1.0, com um telemóvel (Android 17) e um emulador: marcar com rede, marcar sem rede e reabrir a app, os dois marcarem o mesmo produto, mudar a quantidade, remover e enviar por SMS. Correu tudo como esperado, menos a recusa do SMS descrita em [Resultados das medições](#resultados-das-medições).
+
+A 2.0.0 foi testada a 25 de dezembro, em dois emuladores com Android 17:
+
+| O que se testou | Resultado |
+|---|---|
+| Instalar a 2.0.0 por cima da 1.0 | A lista, as marcações e a fila continuam lá |
+| Uma pessoa na 1.0 e outra na 2.0.0 | Veem a mesma lista. O aviso "a dobrar" aparece nas duas |
+| Marcar sem rede, SMS com recibo, abordagem A | Funcionam como na 1.0 |
+| Letra a 200%, ecrã pequeno, ecrã deitado, modo escuro | Nada cortado nem sobreposto |
+| Ligar o SMS antes de a outra pessoa dar o número | Dizia "SMS desligado". Corrigido |
+
+Falta testá-la em telemóveis reais e num Android antigo.
 
 ## Resultados das medições
 
-45 repetições, em dois emuladores, com 5 de cada cenário:
+45 repetições na versão 1.0, em dois emuladores, com 5 de cada cenário:
 
 - **A:** 5 alterações perdidas em 50, todas quando os dois marcam o mesmo produto sem rede.
 - **B:** 0 perdidas em 55.
@@ -121,12 +135,13 @@ Foi escolhida a B. Os números estão em [`medicoes/resultados.csv`](medicoes/re
 
 | Pasta | Conteúdo |
 |---|---|
-| `app/src/main/java/pt/umaia/cesto/ui` | Ecrãs e ViewModels |
+| `app/src/main/java/pt/umaia/cesto/ui` | Ecrãs e ViewModels. As peças comuns estão em `Componentes.kt` |
 | `app/src/main/java/pt/umaia/cesto/data` | Firebase, Room, fila, junção e SMS |
 | `app/src/test`, `app/src/androidTest` | Testes no PC e no emulador |
 | `firebase` | Catálogo de teste e regras de acesso |
 | `medicoes` | Registos, capturas, resultados e o programa que calcula os tempos |
 | `docs/tac` | Protocolo, diário, proposta, arquitetura e rascunho da nota |
+| `docs/licencas` | Licença da letra Montserrat (SIL Open Font License) |
 | `relatorio` | Nota técnica em LaTeX |
 
 ## Uso de IA

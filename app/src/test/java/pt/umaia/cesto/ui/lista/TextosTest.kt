@@ -60,10 +60,32 @@ class TextosTest {
     }
 
     @Test
+    fun `a nota do produto diz em que carrinho esta`() {
+        val porApanhar = ItemLista("ABC234", "p01", "Leite", "🥛", 0.89, 2)
+        val apanhado = porApanhar.copy(apanhadoPor = "outro", apanhadoNome = "Pessoa 1")
+
+        assertEquals(null, textoDoCarrinho(porApanhar, meu = false, carrinhos = 0))
+        assertEquals("No teu carrinho", textoDoCarrinho(apanhado, meu = true, carrinhos = 1))
+        assertEquals("No carrinho da Pessoa 1", textoDoCarrinho(apanhado, meu = false, carrinhos = 1))
+        assertEquals("Nos dois carrinhos", textoDoCarrinho(apanhado, meu = true, carrinhos = 2))
+        assertEquals("Em 3 carrinhos", textoDoCarrinho(apanhado, meu = true, carrinhos = 3))
+    }
+
+    @Test
+    fun `o sms aparece ligado mesmo que ainda ninguem tenha dado o numero`() {
+        val ligado = ListaEstado(online = true, temSms = true, smsLigado = true, smsPronto = false)
+
+        assertEquals("SMS ligado", textoDoSms(ligado))
+        assertEquals("SMS desligado", textoDoSms(ligado.copy(smsLigado = false)))
+        assertEquals(null, textoDoSms(ligado.copy(online = false)))
+        assertEquals(null, textoDoSms(ligado.copy(temSms = false)))
+    }
+
+    @Test
     fun `antes de saber se ha internet o ecra nao diz nada`() {
         assertEquals(null, textoDaLigacao(ListaEstado()))
-        assertEquals("online", textoDaLigacao(ListaEstado(online = true)))
-        assertEquals("sem internet", textoDaLigacao(ListaEstado(online = false)))
-        assertEquals("sem dados · SMS", textoDaLigacao(ListaEstado(online = false, smsPronto = true)))
+        assertEquals("Online", textoDaLigacao(ListaEstado(online = true)))
+        assertEquals("Sem internet", textoDaLigacao(ListaEstado(online = false)))
+        assertEquals("Sem dados, por SMS", textoDaLigacao(ListaEstado(online = false, smsPronto = true)))
     }
 }
