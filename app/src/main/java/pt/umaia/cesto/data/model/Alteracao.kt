@@ -24,12 +24,13 @@ data class ItemJunto(
     val preco: Double,
     val quantidade: Int,
     val noCarrinho: Map<String, String>,
+    val apanhados: Int,
     val adicoes: List<String>,
     val marcacoes: List<String>,
 ) {
     val apanhado: Boolean
-        get() = noCarrinho.isNotEmpty()
+        get() = apanhados >= quantidade
 
     val aDobrar: Boolean
-        get() = noCarrinho.size >= 2
+        get() = apanhado && noCarrinho.size >= 2
 }

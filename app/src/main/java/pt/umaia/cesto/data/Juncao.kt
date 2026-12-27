@@ -38,11 +38,9 @@ private fun item(produtoId: String, vivas: List<Alteracao>): ItemJunto? {
     val marcacoes = vivas.filter { it.tipo == TipoAlteracao.MARCAR }.sortedWith(maisRecente)
     if (adicoes.isEmpty() && marcacoes.isEmpty()) return null
 
-    val quantidade = if (adicoes.isNotEmpty()) {
-        adicoes.sumOf { it.quantidade }
-    } else {
-        marcacoes.maxOf { it.quantidade }
-    }
+    // cada marcação sabe quantos a pessoa viu; se entretanto pediram mais, ainda faltam
+    val apanhados = marcacoes.maxOfOrNull { it.quantidade } ?: 0
+    val quantidade = if (adicoes.isNotEmpty()) adicoes.sumOf { it.quantidade } else apanhados
     val dados = (adicoes + marcacoes).maxWith(maisRecente)
 
     return ItemJunto(
@@ -51,6 +49,7 @@ private fun item(produtoId: String, vivas: List<Alteracao>): ItemJunto? {
         emoji = dados.emoji,
         preco = dados.preco,
         quantidade = quantidade.coerceIn(1, 99),
+        apanhados = apanhados,
         noCarrinho = marcacoes.associate { it.autor to it.autorNome }.toSortedMap(),
         adicoes = adicoes.map { it.id },
         marcacoes = marcacoes.map { it.id },

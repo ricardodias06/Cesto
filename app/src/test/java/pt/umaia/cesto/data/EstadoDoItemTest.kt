@@ -110,6 +110,19 @@ class EstadoDoItemTest {
     }
 
     @Test
+    fun `se pedem mais a lista mostra o produto por apanhar e diz quantos faltam`() {
+        val minha = linha(TipoAlteracao.MARCAR, eu, Chegada.NO_OUTRO)
+        val pedeMais = linha(TipoAlteracao.ADICIONAR, outra, Chegada.NO_OUTRO)
+        val lista = verLista(listOf(daOutra, minha, pedeMais), "ABC234", eu)
+
+        assertFalse(lista.itens.single().apanhado)
+        assertEquals(1, lista.estados.getValue("p01").faltam)
+        assertNull(lista.estados.getValue("p01").aviso)
+        assertEquals(0, estado(daOutra, minha).faltam)
+        assertEquals(0, estado(daOutra).faltam)
+    }
+
+    @Test
     fun `o aviso so muda se houver marcacoes novas`() {
         val minha = linha(TipoAlteracao.MARCAR, eu, Chegada.NO_SERVIDOR)
         val dela = linha(TipoAlteracao.MARCAR, outra, Chegada.NO_OUTRO)

@@ -78,6 +78,8 @@ object RepositorioListas {
         } catch (e: FirebaseNetworkException) {
             throw SemLigacao()
         }
+        // sem nada para ouvir, a firebase desliga-se ao fim de 1 a 2 minutos. ouvir os produtos mantém-na ligada
+        Firebase.database.getReference("produtos").keepSynced(true)
         val ligacao = Firebase.database.getReference(".info/connected")
         val ligado = withTimeoutOrNull(10_000) {
             ouvir(ligacao) { it.getValue<Boolean>() == true }.first { it }

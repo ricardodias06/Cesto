@@ -7,7 +7,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
-A versão atual é a **2.0.0**, com os ecrãs redesenhados. Faz o mesmo que a 1.0, que é a versão da nota técnica e das medições (etiqueta `v1.0`).
+A versão atual é a **2.0.1**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho.
 
 | Entrada | Produtos | Detalhe |
 |---|---|---|
@@ -94,7 +94,7 @@ O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não p
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-O primeiro corre 84 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+O primeiro corre 88 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
 
 A 23 de dezembro de 2026 também testei a 1.0 à mão num emulador:
 
@@ -118,7 +118,18 @@ A 2.0.0 foi testada a 25 de dezembro, em dois emuladores com Android 17:
 | Letra a 200%, ecrã pequeno, ecrã deitado, modo escuro | Nada cortado nem sobreposto |
 | Ligar o SMS antes de a outra pessoa dar o número | Dizia "SMS desligado". Corrigido |
 
-Falta testá-la em telemóveis reais e num Android antigo.
+A 2.0.1 foi testada no mesmo dia, também em dois emuladores:
+
+| O que se testou | Resultado |
+|---|---|
+| Pedir mais 2 leites quando já há 1 no carrinho | Dizia que estava tudo apanhado. Agora diz "Faltam 2, o resto já está no carrinho" |
+| O mesmo, com os dois sem rede ao mesmo tempo | Os dois veem que faltam 2 quando a rede volta |
+| Carregar em "Sair" | Saía logo. Agora mostra o código e pede confirmação |
+| Repor a app noutro telemóvel com a cópia de segurança do Android | Mostrava a lista, mas o servidor recusava o acesso. Agora abre no ecrã de entrada |
+| Sair de uma lista, esperar 135 segundos e criar outra | Dizia "Sem ligação à internet" até se reabrir a app. Agora cria a lista |
+| Repetir a demonstração: normal, falha, "a dobrar" e SMS | Funciona como na 1.0 |
+
+Falta testar a 2.0.0 e a 2.0.1 em telemóveis reais e num Android antigo.
 
 ## Resultados das medições
 

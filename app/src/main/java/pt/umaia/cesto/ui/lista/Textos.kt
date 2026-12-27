@@ -16,7 +16,9 @@ fun textoDoSms(estado: ListaEstado): String? = when {
     else -> "SMS desligado"
 }
 
-fun textoDoCarrinho(item: ItemLista, meu: Boolean, carrinhos: Int): String? = when {
+fun textoDoCarrinho(item: ItemLista, meu: Boolean, carrinhos: Int, faltam: Int = 0): String? = when {
+    faltam == 1 -> "Falta 1, o resto já está no carrinho"
+    faltam > 1 -> "Faltam $faltam, o resto já está no carrinho"
     !item.apanhado -> null
     carrinhos == 2 -> "Nos dois carrinhos"
     carrinhos > 2 -> "Em $carrinhos carrinhos"

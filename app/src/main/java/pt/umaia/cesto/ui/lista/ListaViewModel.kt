@@ -66,6 +66,7 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
     private val preferencias = Preferencias(app)
     private val baseDados = (app as CestoApp).baseDados
     private var abordagem = Abordagem.A
+    private var aSair = false
 
     var estado by mutableStateOf(ListaEstado())
         private set
@@ -128,7 +129,7 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
                 temSms = chave != null,
                 smsLigado = modo == ModoSms.LIGADO,
                 smsPronto = canal != null,
-                perguntarSms = chave != null && modo == null,
+                perguntarSms = chave != null && modo == null && !aSair,
             )
         }.collect()
     }
@@ -164,6 +165,8 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun sair(depois: () -> Unit) {
+        // sair apaga a resposta do sms, e sem isto o guia abria por cima da entrada
+        aSair = true
         viewModelScope.launch {
             val codigo = estado.codigo
             if (estado.temSms) RepositorioSms.guardarNumero(codigo, estado.uid, null)

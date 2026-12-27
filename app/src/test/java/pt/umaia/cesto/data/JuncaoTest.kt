@@ -60,7 +60,7 @@ class JuncaoTest {
     fun `marcar mete o produto no carrinho de quem marcou`() {
         val item = so(juntar(listOf(
             adicionar("a1", p1, "p01", 2, hora = 1),
-            marcar("m1", p2, "p01", hora = 2),
+            marcar("m1", p2, "p01", hora = 2, quantidade = 2),
         )))
 
         assertEquals(2, item.quantidade)
@@ -189,6 +189,46 @@ class JuncaoTest {
 
         assertEquals(2, juntos.quantidade)
         assertEquals(99, demais.quantidade)
+    }
+
+    @Test
+    fun `se pedem mais do que esta no carrinho o produto volta a ficar por apanhar`() {
+        val item = so(juntar(listOf(
+            adicionar("a1", p1, "p01", 1, hora = 1),
+            marcar("m1", p1, "p01", hora = 2, quantidade = 1),
+            adicionar("a2", p2, "p01", 2, hora = 3),
+        )))
+
+        assertEquals(3, item.quantidade)
+        assertEquals(1, item.apanhados)
+        assertFalse(item.apanhado)
+        assertEquals(mapOf(p1 to "Pessoa 1"), item.noCarrinho)
+    }
+
+    @Test
+    fun `marcar outra vez depois de pedirem mais apanha tudo`() {
+        val item = so(juntar(listOf(
+            adicionar("a1", p1, "p01", 1, hora = 1),
+            marcar("m1", p1, "p01", hora = 2, quantidade = 1),
+            adicionar("a2", p2, "p01", 2, hora = 3),
+            marcar("m2", p1, "p01", hora = 4, quantidade = 3),
+        )))
+
+        assertTrue(item.apanhado)
+        assertFalse(item.aDobrar)
+    }
+
+    @Test
+    fun `enquanto faltar produto nao ha aviso a dobrar`() {
+        val item = so(juntar(listOf(
+            adicionar("a1", p1, "p01", 1, hora = 1),
+            marcar("m1", p1, "p01", hora = 2, quantidade = 1),
+            marcar("m2", p2, "p01", hora = 3, quantidade = 1),
+            adicionar("a2", p2, "p01", 2, hora = 4),
+        )))
+
+        assertFalse(item.apanhado)
+        assertFalse(item.aDobrar)
     }
 
     @Test

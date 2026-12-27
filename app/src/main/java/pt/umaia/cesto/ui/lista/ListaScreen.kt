@@ -19,6 +19,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -63,9 +67,20 @@ fun ListaScreen(
     onFicamOsDois: (ItemLista) -> Unit = {},
     onSms: () -> Unit = {},
 ) {
+    var aSair by rememberSaveable { mutableStateOf(false) }
     Ecra {
-        Cabecalho(estado, onSms, onSair)
+        Cabecalho(estado, onSms, onSair = { aSair = true })
 
+        if (aSair) {
+            Aviso(
+                texto = "Para voltares a entrar, precisas deste código. Guarda-o antes de sair.",
+                titulo = "Sair da lista ${estado.codigo}?",
+                decisao = true,
+            ) {
+                BotaoTexto("Sair da lista", onSair, noAviso = true)
+                BotaoTexto("Ficar", { aSair = false }, noAviso = true)
+            }
+        }
         if (estado.online == false) {
             val podeLigarSms = estado.temSms && !estado.smsPronto
             Aviso(
@@ -146,7 +161,7 @@ private fun LinhaDaLista(
         riscado = item.apanhado,
         antes = { Caixa(item, onMarcar) },
         notas = {
-            textoDoCarrinho(item, meu, estado?.carrinhos ?: 1)?.let { texto ->
+            textoDoCarrinho(item, meu, estado?.carrinhos ?: 1, estado?.faltam ?: 0)?.let { texto ->
                 Text(
                     text = texto,
                     style = Letra.nota,

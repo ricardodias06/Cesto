@@ -69,6 +69,8 @@ class TextosTest {
         assertEquals("No carrinho da Pessoa 1", textoDoCarrinho(apanhado, meu = false, carrinhos = 1))
         assertEquals("Nos dois carrinhos", textoDoCarrinho(apanhado, meu = true, carrinhos = 2))
         assertEquals("Em 3 carrinhos", textoDoCarrinho(apanhado, meu = true, carrinhos = 3))
+        assertEquals("Falta 1, o resto já está no carrinho", textoDoCarrinho(porApanhar, false, 1, faltam = 1))
+        assertEquals("Faltam 2, o resto já está no carrinho", textoDoCarrinho(porApanhar, false, 1, faltam = 2))
     }
 
     @Test

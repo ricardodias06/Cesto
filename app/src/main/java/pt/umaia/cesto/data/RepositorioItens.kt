@@ -41,6 +41,8 @@ object RepositorioItens {
                 "emoji" to produto.emoji,
                 "preco" to produto.preco,
                 "quantidade" to minOf(99, jaTinha + quantidade),
+                "apanhadoPor" to null,
+                "apanhadoNome" to null,
             )
         )
     }

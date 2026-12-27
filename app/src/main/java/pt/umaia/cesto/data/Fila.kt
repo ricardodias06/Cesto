@@ -82,7 +82,11 @@ fun lerServidor(uid: String, alteracoes: List<Alteracao>, recebidas: Map<String,
 }
 
 fun paraEcra(item: ItemJunto, codigo: String, uid: String): ItemLista {
-    val quem = if (uid in item.noCarrinho) uid else item.noCarrinho.keys.firstOrNull()
+    val quem = when {
+        !item.apanhado -> null
+        uid in item.noCarrinho -> uid
+        else -> item.noCarrinho.keys.first()
+    }
     return ItemLista(
         codigo = codigo, produtoId = item.produtoId, nome = item.nome, emoji = item.emoji,
         preco = item.preco, quantidade = item.quantidade,
@@ -105,7 +109,7 @@ private fun estado(item: ItemJunto, linhas: List<NaFila>, uid: String): EstadoDo
     val euTenho = uid in item.noCarrinho
     val outros = (item.noCarrinho - uid).values.toList()
     val minha = linhas.filter { it.alteracao.autor == uid }.maxWithOrNull(maisRecente)
-    val soNoMeuCarrinho = euTenho && outros.isEmpty()
+    val soNoMeuCarrinho = item.apanhado && euTenho && outros.isEmpty()
     return EstadoDoItem(
         entrega = when {
             minha != null && minha.chegada != Chegada.NO_OUTRO && minha.sms != Sms.CHEGOU -> aCaminho(minha)
@@ -117,6 +121,7 @@ private fun estado(item: ItemJunto, linhas: List<NaFila>, uid: String): EstadoDo
         marcacoes = item.marcacoes,
         euTenho = euTenho,
         outros = outros,
+        faltam = if (item.noCarrinho.isEmpty()) 0 else (item.quantidade - item.apanhados).coerceAtLeast(0),
     )
 }
 

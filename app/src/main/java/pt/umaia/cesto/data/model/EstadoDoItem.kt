@@ -7,12 +7,13 @@ data class EstadoDoItem(
     val marcacoes: List<String>,
     val euTenho: Boolean,
     val outros: List<String>,
+    val faltam: Int = 0,
 ) {
     val carrinhos: Int
         get() = outros.size + if (euTenho) 1 else 0
 
     val aDobrar: Boolean
-        get() = carrinhos >= 2
+        get() = carrinhos >= 2 && faltam == 0
 
     val aviso: String?
         get() = if (aDobrar && euTenho) marcacoes.sorted().joinToString("-") else null
