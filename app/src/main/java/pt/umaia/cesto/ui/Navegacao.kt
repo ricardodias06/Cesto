@@ -27,11 +27,14 @@ import pt.umaia.cesto.data.RegistoSync
 import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
 import pt.umaia.cesto.data.RepositorioSms
+import pt.umaia.cesto.data.eVosso
 import pt.umaia.cesto.data.escutarSms
 import pt.umaia.cesto.data.internet
 import pt.umaia.cesto.data.model.Abordagem
 import pt.umaia.cesto.data.model.ModoSms
 import pt.umaia.cesto.data.podeAvisar
+import pt.umaia.cesto.ui.artigo.ArtigoScreen
+import pt.umaia.cesto.ui.artigo.ArtigoViewModel
 import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
@@ -48,6 +51,8 @@ import pt.umaia.cesto.ui.sms.GuiaSmsViewModel
 const val ROTA_ENTRADA = "entrada"
 const val ROTA_PRODUTOS = "produtos"
 const val ROTA_DETALHE = "detalhe/{id}"
+const val ROTA_NOVO = "novo/{nome}"
+const val ROTA_MUDAR = "mudar/{id}"
 const val ROTA_LISTA = "lista"
 const val ROTA_HISTORICO = "historico"
 const val ROTA_SMS = "sms"
@@ -110,10 +115,19 @@ fun Navegacao() {
 
         composable(ROTA_PRODUTOS) { ecra ->
             val vm: ProdutosViewModel = viewModel()
+            // a procura fica limpa para o próximo artigo
+            val abrir = { rota: String ->
+                if (ecra.ativo()) {
+                    nav.navigate(rota)
+                    vm.procurar("")
+                }
+            }
             ProdutosScreen(
                 estado = vm.estado,
                 onFiltro = vm::escolherFiltro,
-                onProdutoClick = { id -> if (ecra.ativo()) nav.navigate("detalhe/$id") },
+                onProdutoClick = { abrir(if (eVosso(it.id)) "novo/${Uri.encode(it.nome)}" else "detalhe/${it.id}") },
+                onProcura = vm::procurar,
+                onJuntar = { nome -> abrir("novo/${Uri.encode(nome)}") },
                 onLista = { if (ecra.ativo()) nav.navigate(ROTA_LISTA) { launchSingleTop = true } },
             )
         }
@@ -134,6 +148,26 @@ fun Navegacao() {
             )
         }
 
+        listOf(ROTA_NOVO, ROTA_MUDAR).forEach { rota ->
+            composable(rota) { ecra ->
+                val vm: ArtigoViewModel = viewModel()
+                ArtigoScreen(
+                    estado = vm.estado,
+                    onVoltar = { if (ecra.ativo()) nav.popBackStack() },
+                    onNomeChange = vm::mudarNome,
+                    onPrecoChange = vm::mudarPreco,
+                    onDiminuir = vm::diminuir,
+                    onAumentar = vm::aumentar,
+                    onGuardar = {
+                        vm.guardar {
+                            if (rota == ROTA_NOVO) Toast.makeText(contexto, "Adicionado à lista", Toast.LENGTH_SHORT).show()
+                            if (ecra.ativo()) nav.popBackStack()
+                        }
+                    },
+                )
+            }
+        }
+
         composable(ROTA_LISTA) { ecra ->
             val vm: ListaViewModel = viewModel()
             val abrirSms = { nav.navigate(ROTA_SMS) { launchSingleTop = true } }
@@ -144,6 +178,7 @@ fun Navegacao() {
                 onRemover = vm::remover,
                 onFicamOsDois = vm::ficamOsDois,
                 onRepor = vm::repor,
+                onMudar = { item -> if (ecra.ativo()) nav.navigate("mudar/${item.produtoId}") },
                 onHistorico = { if (ecra.ativo()) nav.navigate(ROTA_HISTORICO) { launchSingleTop = true } },
                 onSms = { if (ecra.ativo()) abrirSms() },
                 onSair = {

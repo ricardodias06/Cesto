@@ -60,6 +60,16 @@ class ContactosTest {
     }
 
     @Test
+    fun `mudar a quantidade e um aviso so mesmo que chegue em dois SMS`() {
+        val junta = alteracao("p01", TipoAlteracao.ADICIONAR).copy(id = "A1", vistos = listOf("J1"), quantidade = 4)
+        val tira = alteracao("p01", TipoAlteracao.REMOVER).copy(id = "A2", vistos = listOf("J1"))
+
+        assertEquals("Leite: agora são 4", textoDoAviso(listOf(junta, tira), nomes))
+        assertEquals("Leite: agora são 4", textoDoAviso(listOf(junta), nomes))
+        assertEquals("", textoDoAviso(listOf(tira), nomes, todas = listOf(junta, tira)))
+    }
+
+    @Test
     fun `varias alteracoes vao numa linha cada`() {
         val duas = listOf(alteracao("p01", TipoAlteracao.MARCAR), alteracao("p99", TipoAlteracao.REMOVER))
 

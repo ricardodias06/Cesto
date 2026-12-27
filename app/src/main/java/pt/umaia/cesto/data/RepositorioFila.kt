@@ -34,6 +34,12 @@ object RepositorioFila {
     fun historico(codigo: String, uid: String, dao: FilaDao): Flow<Historico> =
         dao.daLista(codigo).map { fila -> verHistorico(fila.map { it.alteracao }, uid) }
 
+    fun vossos(codigo: String, dao: FilaDao): Flow<List<Produto>> =
+        dao.daLista(codigo).map { fila -> artigosVossos(fila.map { it.alteracao }) }
+
+    suspend fun junto(codigo: String, produtoId: String, dao: FilaDao): ItemJunto? =
+        juntar(dao.daLista(codigo).first().map { it.alteracao }).find { it.produtoId == produtoId }
+
     suspend fun religarLogo(internet: Flow<Boolean>) = religar(
         internet = internet,
         ligado = { ligacao().first() },
@@ -49,13 +55,25 @@ object RepositorioFila {
     suspend fun adicionar(
         codigo: String, produto: Produto, quantidade: Int, uid: String, nome: String, dao: FilaDao,
     ) = porNaFila(
+        dao,
         Alteracao(
             id = novoId(), codigo = codigo, produtoId = produto.id, tipo = TipoAlteracao.ADICIONAR,
             autor = uid, autorNome = nome, hora = System.currentTimeMillis(),
             nome = produto.nome, emoji = produto.emoji, preco = produto.preco, quantidade = quantidade,
         ),
-        dao,
     )
+
+    // visto é o que a pessoa tinha à frente: se entretanto o outro mudou, a junção resolve
+    suspend fun mudar(
+        codigo: String, visto: ItemJunto, novoNome: String, preco: Double, quantidade: Int,
+        uid: String, nome: String, dao: FilaDao,
+    ) {
+        if (novoNome == visto.nome && preco == visto.preco && quantidade == visto.quantidade) return
+        val duas = mudanca(
+            visto, novoNome, preco, quantidade, codigo, uid, nome, listOf(novoId(), novoId()), System.currentTimeMillis(),
+        )
+        porNaFila(dao, *duas.toTypedArray())
+    }
 
     suspend fun marcar(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
         alterar(codigo, produtoId, dao) { item, _ ->
@@ -75,7 +93,7 @@ object RepositorioFila {
     suspend fun repor(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
         withContext(NonCancellable) {
             val fora = historico(codigo, uid, dao).first().fora.find { it.produtoId == produtoId }
-            if (fora != null) porNaFila(reposicao(fora, codigo, uid, nome, novoId(), System.currentTimeMillis()), dao)
+            if (fora != null) porNaFila(dao, reposicao(fora, codigo, uid, nome, novoId(), System.currentTimeMillis()))
         }
 
     private suspend fun alterar(
@@ -84,12 +102,12 @@ object RepositorioFila {
     ) = withContext(NonCancellable) {
         val alteracoes = dao.daLista(codigo).first().map { it.alteracao }
         val item = juntar(alteracoes).find { it.produtoId == produtoId }
-        if (item != null) porNaFila(criar(item, alteracoes), dao)
+        if (item != null) porNaFila(dao, criar(item, alteracoes))
     }
 
-    private suspend fun porNaFila(alteracao: Alteracao, dao: FilaDao) = withContext(NonCancellable) {
-        registar("ENVIO", alteracao)
-        dao.guardar(listOf(NaFila(alteracao = alteracao, chegada = Chegada.NO_TELEMOVEL)))
+    private suspend fun porNaFila(dao: FilaDao, vararg alteracoes: Alteracao) = withContext(NonCancellable) {
+        alteracoes.forEach { registar("ENVIO", it) }
+        dao.guardar(alteracoes.map { NaFila(alteracao = it, chegada = Chegada.NO_TELEMOVEL) })
         Unit
     }
 

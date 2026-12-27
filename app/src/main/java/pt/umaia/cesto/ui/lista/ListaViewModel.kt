@@ -64,6 +64,9 @@ data class ListaEstado(
     val noCarrinho: Int
         get() = itens.count { it.apanhado }
 
+    val semPreco: Int
+        get() = itens.count { it.preco == 0.0 }
+
     val aDobrar: ItemLista?
         get() = itens.firstOrNull { item ->
             val aviso = estados[item.produtoId]?.aviso

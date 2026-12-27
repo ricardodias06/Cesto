@@ -62,7 +62,7 @@
             ".write": "auth != null && data.parent().parent().child('membros').hasChild(auth.uid) && newData.child('autor').val() === auth.uid && (!data.exists() || data.child('autor').val() === auth.uid)",
             ".validate": "$id.matches(/^[A-Z2-9]{8}$/) && newData.hasChildren(['produtoId', 'tipo', 'autor', 'autorNome', 'hora'])",
             "produtoId": {
-              ".validate": "newData.isString() && newData.val().matches(/^p[0-9]{2}$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^(p[0-9]{2}|x[A-Z2-9]{6})$/)"
             },
             "tipo": {
               ".validate": "newData.isString() && newData.val().matches(/^(ADICIONAR|MARCAR|DESMARCAR|REMOVER|RESERVAR|LARGAR)$/)"

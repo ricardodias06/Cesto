@@ -144,7 +144,7 @@ class HistoricoTest {
         val saida = alteracao("BBBBBBBB", TipoAlteracao.REMOVER, 1_800_000_000_001, vistos = listOf("AAAAAAAA"))
         val volta = repor(listOf(adicao, saida), "CCCCCCCC", 1_800_000_000_002)
         assertTrue(cabeNumSms(volta))
-        val texto = escreverAlteracoes("ABC234", "abcdefgh", listOf(volta), "chave", "codigo-app0")!!.texto
+        val texto = escreverAlteracoes("ABC234", "abcdefgh", listOf(volta), "chave", "codigo-app0", emptyMap())!!.texto
         val lida = lerSms(texto, "ABC234", "chave")!!.alteracoes.single()
         assertEquals(volta.vistos, lida.vistos)
         assertEquals(TipoAlteracao.ADICIONAR, lida.tipo)

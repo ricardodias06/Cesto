@@ -1,6 +1,8 @@
 package pt.umaia.cesto.ui.historico
 
+import pt.umaia.cesto.data.model.Depois
 import pt.umaia.cesto.data.model.Gesto
+import pt.umaia.cesto.util.formatarPreco
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -15,8 +17,19 @@ fun textoDoGesto(gesto: Gesto, quem: String?): String {
         Gesto.DESMARCOU -> "Desmarcaste" to "desmarcou"
         Gesto.REMOVEU -> "Removeste" to "removeu"
         Gesto.REPOS -> "Repuseste" to "repôs"
+        Gesto.MUDOU -> "Mudaste" to "mudou"
     }
     return if (quem == null) eu else "$quem $outro"
+}
+
+fun textoDaMudanca(depois: Depois): String {
+    val (quantidade, nome, preco) = depois
+    val partes = listOfNotNull(nome?.let { "para “$it”" }, quantidade?.let { "para $it" })
+    return when {
+        preco == null -> partes
+        partes.isEmpty() -> listOf(if (preco == 0.0) "e ficou sem preço" else "para ${formatarPreco(preco)} cada")
+        else -> partes + if (preco == 0.0) "sem preço" else "a ${formatarPreco(preco)}"
+    }.joinToString(", ")
 }
 
 fun textoDoDia(hora: Long, agora: Long): String = when (escrever(hora, "yyyyMMdd")) {

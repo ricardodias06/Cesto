@@ -20,6 +20,8 @@ class MensagemSmsTest {
     private val pessoa2 = Membro(uid, "Pessoa 2", "912345678")
     private val leite = Produto(id = "p01", nome = "Leite Meio-Gordo 1L", preco = 0.89, emoji = "🥛")
 
+    private val catalogo = mapOf(leite.id to leite)
+
     private fun alteracao(id: String, tipo: TipoAlteracao = TipoAlteracao.ADICIONAR, vistos: List<String> = emptyList()): Alteracao {
         val comProduto = tipo == TipoAlteracao.ADICIONAR || tipo == TipoAlteracao.MARCAR
         return Alteracao(
@@ -31,7 +33,7 @@ class MensagemSmsTest {
     }
 
     private fun escrever(vararg alteracoes: Alteracao) =
-        checkNotNull(escreverAlteracoes("K7MP2Q", uid, alteracoes.toList(), chave, app))
+        checkNotNull(escreverAlteracoes("K7MP2Q", uid, alteracoes.toList(), chave, app, catalogo))
 
     private fun ids(quantos: Int) = (0 until quantos).map { "AAAAAA" + LETRAS[it / 32] + LETRAS[it % 32] }
 
@@ -75,7 +77,7 @@ class MensagemSmsTest {
         assertFalse(cabeNumSms(enorme))
         assertTrue(cabeNumSms(alteracao("CCCCCCCC")))
         assertEquals(listOf("CCCCCCCC"), escrever(enorme, alteracao("CCCCCCCC")).ids)
-        assertNull(escreverAlteracoes("K7MP2Q", uid, listOf(enorme), chave, app))
+        assertNull(escreverAlteracoes("K7MP2Q", uid, listOf(enorme), chave, app, catalogo))
     }
 
     @Test
@@ -120,6 +122,38 @@ class MensagemSmsTest {
         assertNull(completar(lida(TipoAlteracao.ADICIONAR), pessoa2, null))
         assertNull(completar(lida(TipoAlteracao.MARCAR), pessoa2, null))
         assertNotNull(completar(lida(TipoAlteracao.DESMARCAR), pessoa2, null))
+    }
+
+    private fun idaEVolta(original: Alteracao, produto: Produto?): Alteracao? {
+        assertTrue(cabeNumSms(original))
+        val texto = escrever(original).texto
+        assertTrue(texto.all { it.code < 128 })
+        return completar(checkNotNull(lerSms(texto, "K7MP2Q", chave)).alteracoes.single(), pessoa2, produto)
+    }
+
+    @Test
+    fun `um artigo vosso leva o nome e o preco no SMS`() {
+        for ((nome, preco) in listOf("Fraldas" to 8.99, "Pão de alho à Zé (2×)" to 0.0, "Zz 100% puré" to 1234.5)) {
+            val original = alteracao("BCDEFG23").copy(produtoId = idDoArtigo(nome), nome = nome, preco = preco, emoji = "")
+            assertEquals(original, idaEVolta(original, null))
+            val marcado = original.copy(tipo = TipoAlteracao.MARCAR)
+            assertEquals(marcado, idaEVolta(marcado, null))
+        }
+    }
+
+    @Test
+    fun `um nome normal de 30 letras cabe mesmo quando se muda`() {
+        val nome = "Pão de forma sem côdea integral"
+            .take(30)
+        val original = alteracao("BCDEFG23", vistos = ids(1)).copy(produtoId = idDoArtigo(nome), nome = nome, preco = 12.99, emoji = "")
+        assertEquals(original, idaEVolta(original, null))
+    }
+
+    @Test
+    fun `um preco mudado vai no SMS e o do catalogo nao`() {
+        val mudado = alteracao("BCDEFG23", vistos = ids(1)).copy(preco = 0.95)
+        assertEquals(mudado, idaEVolta(mudado, leite))
+        assertTrue(escrever(mudado).texto.length > escrever(alteracao("BCDEFG23", vistos = ids(1))).texto.length)
     }
 
     @Test

@@ -4,17 +4,23 @@ import pt.umaia.cesto.data.model.Alteracao
 import pt.umaia.cesto.data.model.Membro
 import pt.umaia.cesto.data.model.Produto
 import pt.umaia.cesto.data.model.TipoAlteracao
+import java.net.URLDecoder
+import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
+import kotlin.math.roundToInt
 
 private const val MAXIMO = 140
 private const val LETRAS_DO_AUTOR = 6
 private const val LETRAS_DA_ASSINATURA = 12
 
-private val MENSAGEM = Regex("(Cesto ([A-Z0-9]{6}) ([A-Za-z0-9]{6}) ([AR])([A-Za-z0-9,]+)) ([A-Z2-9]{12})\n.{11}")
-private val ALTERACAO = Regex("([A-Z2-9]{8})([AMDR])([0-9]{2})([0-9]{2})([0-9a-z]{8})((?:[A-Z2-9]{8})*)")
+private val MENSAGEM = Regex("(Cesto ([A-Z0-9]{6}) ([A-Za-z0-9]{6}) ([AR])([A-Za-z0-9,.*_+%-]+)) ([A-Z2-9]{12})\n.{11}")
+private val ALTERACAO = Regex(
+    "([A-Z2-9]{8})([AMDR])([0-9]{2}|x[A-Z2-9]{6})([0-9]{2})([0-9a-z]{8})((?:[A-Z2-9]{8})*)" +
+        "(?:[.]([0-9]{1,6})(?:[.]([A-Za-z0-9.*_+%-]+))?)?"
+)
 private val ID = Regex("[A-Z2-9]{8}")
 
 private val LETRA = mapOf(
@@ -34,15 +40,16 @@ fun novaChaveSms(): String {
 }
 
 fun cabeNumSms(alteracao: Alteracao): Boolean =
-    tamanho(listOf(paraSms(alteracao))) <= MAXIMO
+    tamanho(listOf(paraSms(alteracao, emptyMap()))) <= MAXIMO
 
 fun escreverAlteracoes(
     codigo: String, uid: String, porEnviar: List<Alteracao>, chave: String, codigoDaApp: String,
+    catalogo: Map<String, Produto>,
 ): SmsPronto? {
     val ids = mutableListOf<String>()
     val partes = mutableListOf<String>()
     for (alteracao in porEnviar) {
-        val parte = paraSms(alteracao)
+        val parte = paraSms(alteracao, catalogo)
         if (tamanho(partes + parte) <= MAXIMO) {
             partes += parte
             ids += alteracao.id
@@ -70,9 +77,12 @@ fun completar(alteracao: Alteracao, autor: Membro, produto: Produto?): Alteracao
     val comAutor = alteracao.copy(autor = autor.uid, autorNome = autor.nome)
     return when (alteracao.tipo) {
         TipoAlteracao.DESMARCAR, TipoAlteracao.REMOVER -> comAutor
-        TipoAlteracao.ADICIONAR, TipoAlteracao.MARCAR -> produto?.let {
-            comAutor.copy(nome = it.nome, emoji = it.emoji, preco = it.preco)
-        }
+        TipoAlteracao.ADICIONAR, TipoAlteracao.MARCAR ->
+            if (eVosso(alteracao.produtoId)) comAutor.takeIf { it.nome.isNotEmpty() }
+            else produto?.let {
+                val preco = if (alteracao.preco > 0) alteracao.preco else it.preco
+                comAutor.copy(nome = it.nome, emoji = it.emoji, preco = preco)
+            }
     }
 }
 
@@ -93,22 +103,36 @@ private fun assinar(texto: String, chave: String): String {
         .joinToString("")
 }
 
-private fun paraSms(alteracao: Alteracao): String =
-    alteracao.id + LETRA.getValue(alteracao.tipo) + alteracao.produtoId.drop(1) +
+private fun paraSms(alteracao: Alteracao, catalogo: Map<String, Produto>): String =
+    alteracao.id + LETRA.getValue(alteracao.tipo) + alteracao.produtoId.removePrefix("p") +
         alteracao.quantidade.toString().padStart(2, '0') +
-        alteracao.hora.toString(36).padStart(8, '0') + alteracao.vistos.joinToString("")
+        alteracao.hora.toString(36).padStart(8, '0') + alteracao.vistos.joinToString("") +
+        precoENome(alteracao, catalogo)
+
+// o que o outro telemóvel não sabe pelo catálogo: o preço mudado e os artigos escritos à mão
+private fun precoENome(alteracao: Alteracao, catalogo: Map<String, Produto>): String {
+    val centimos = "." + (alteracao.preco * 100).roundToInt()
+    return when {
+        alteracao.nome.isEmpty() -> ""
+        eVosso(alteracao.produtoId) -> centimos + "." + URLEncoder.encode(alteracao.nome, "UTF-8")
+        alteracao.preco != catalogo[alteracao.produtoId]?.preco -> centimos
+        else -> ""
+    }
+}
 
 private fun daSms(texto: String, codigo: String, autor: String): Alteracao? {
-    val (id, letra, produto, quantidade, hora, vistos) = ALTERACAO.matchEntire(texto)?.destructured ?: return null
+    val (id, letra, produto, quantidade, hora, vistos, centimos, nome) = ALTERACAO.matchEntire(texto)?.destructured ?: return null
     return Alteracao(
         id = id,
         codigo = codigo,
-        produtoId = "p$produto",
+        produtoId = if (eVosso(produto)) produto else "p$produto",
         tipo = LETRA.entries.first { it.value == letra }.key,
         autor = autor,
         autorNome = "",
         hora = hora.toLong(36),
         quantidade = quantidade.toInt(),
         vistos = vistos.chunked(8),
+        preco = (centimos.toIntOrNull() ?: 0) / 100.0,
+        nome = runCatching { URLDecoder.decode(nome, "UTF-8") }.getOrDefault(""),
     )
 }

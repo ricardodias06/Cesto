@@ -71,6 +71,7 @@ fun ListaScreen(
     onSms: () -> Unit = {},
     onHistorico: () -> Unit = {},
     onRepor: (ItemLista) -> Unit = {},
+    onMudar: (ItemLista) -> Unit = {},
 ) {
     var aSair by rememberSaveable { mutableStateOf(false) }
     Ecra {
@@ -84,24 +85,6 @@ fun ListaScreen(
             ) {
                 BotaoTexto("Sair da lista", onSair, noAviso = true)
                 BotaoTexto("Ficar", { aSair = false }, noAviso = true)
-            }
-        }
-        if (estado.online == false) {
-            val podeLigarSms = estado.temSms && !estado.smsPronto
-            Aviso(
-                texto = if (estado.smsPronto) POR_SMS else SEM_INTERNET,
-                acoes = if (podeLigarSms) ({ BotaoTexto("Opções de SMS", onSms, noAviso = true) }) else null,
-            )
-        }
-        estado.aDobrar?.let { item ->
-            val outros = estado.estados[item.produtoId]?.outros.orEmpty()
-            Aviso(mensagemADobrar(outros), titulo = "${item.nome} a dobrar", decisao = true) {
-                BotaoTexto("Tiro o meu", { onMarcar(item) }, noAviso = true)
-                BotaoTexto(
-                    texto = if (outros.size > 1) "Ficam todos" else "Ficam os dois",
-                    onClick = { onFicamOsDois(item) },
-                    noAviso = true,
-                )
             }
         }
 
@@ -118,14 +101,42 @@ fun ListaScreen(
                             membros = estado.outrosMembros,
                             onMarcar = { onMarcar(item) },
                             onRemover = { onRemover(item) },
+                            onMudar = if (estado.temHistorico) ({ onMudar(item) }) else null,
                         )
                     }
                 }
             }
         }
 
+        Risco(forte = true)
+        AvisosDaLista(estado, onMarcar, onFicamOsDois, onSms)
         Total(estado)
         BarraNavegacao(naLista = true, onProdutos = onProdutos)
+    }
+}
+
+// em baixo, para a lista não descer quando aparecem
+@Composable
+private fun AvisosDaLista(
+    estado: ListaEstado, onMarcar: (ItemLista) -> Unit, onFicamOsDois: (ItemLista) -> Unit, onSms: () -> Unit,
+) {
+    if (estado.online == false) {
+        val podeLigarSms = estado.temSms && !estado.smsPronto
+        Aviso(
+            texto = if (estado.smsPronto) POR_SMS else SEM_INTERNET,
+            acoes = if (podeLigarSms) ({ BotaoTexto("Opções de SMS", onSms, noAviso = true) }) else null,
+        )
+    }
+    estado.aDobrar?.let { item ->
+        val outros = estado.estados[item.produtoId]?.outros.orEmpty()
+        Aviso(mensagemADobrar(outros), titulo = "${item.nome} a dobrar", decisao = true) {
+            BotaoTexto("Tiro o meu", { onMarcar(item) }, noAviso = true)
+            BotaoTexto(
+                texto = if (outros.size > 1) "Ficam todos" else "Ficam os dois",
+                onClick = { onFicamOsDois(item) },
+                noAviso = true,
+            )
+        }
     }
 }
 
@@ -160,11 +171,15 @@ private fun LinhaDaLista(
     membros: List<String>,
     onMarcar: () -> Unit,
     onRemover: () -> Unit,
+    onMudar: (() -> Unit)?,
 ) {
     val aDobrar = estado?.aDobrar == true
     Linha(
-        nome = "${item.quantidade} × ${item.nome}",
+        nome = item.nome,
+        modifier = if (onMudar == null) Modifier else Modifier.clickable(onClickLabel = "Mudar", onClick = onMudar),
         riscado = item.apanhado,
+        quantos = item.quantidade,
+        mudavel = onMudar != null,
         antes = { Caixa(item, onMarcar) },
         notas = {
             textoDoCarrinho(item, meu, estado?.carrinhos ?: 1, estado?.faltam ?: 0)?.let { texto ->
@@ -179,7 +194,8 @@ private fun LinhaDaLista(
             estado?.entrega?.let { AteOndeChegou(it, membros) }
         },
         depois = {
-            Preco(formatarPreco(item.subtotal), claro = item.apanhado)
+            if (item.preco == 0.0) Text("Sem preço", style = Letra.nota, softWrap = false)
+            else Preco(formatarPreco(item.subtotal), claro = item.apanhado)
             Icon(
                 imageVector = Icones.Fechar,
                 contentDescription = "Remover ${item.nome}",
@@ -255,15 +271,10 @@ private fun Vazia(codigo: String, onProdutos: () -> Unit) {
 
 @Composable
 private fun Total(estado: ListaEstado) {
-    val resumo = when {
-        estado.itens.isEmpty() -> "Sem produtos"
-        else -> "${estado.noCarrinho} de ${estado.itens.size} no carrinho"
-    }
-    Risco(forte = true)
     Row(Modifier.padding(20.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text("Total estimado", style = Letra.forte)
-            Text(resumo, style = Letra.nota)
+            Text(textoDoResumo(estado), style = Letra.nota)
         }
         Text(formatarPreco(estado.total), style = Letra.total)
     }

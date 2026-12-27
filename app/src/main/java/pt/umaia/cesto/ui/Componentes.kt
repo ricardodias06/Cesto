@@ -41,16 +41,20 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.umaia.cesto.ui.theme.CestoColors
 import pt.umaia.cesto.ui.theme.CestoTheme
 import pt.umaia.cesto.ui.theme.Letra
+import pt.umaia.cesto.util.formatarPreco
 
 private val canto = RoundedCornerShape(4.dp)
 
@@ -160,12 +164,14 @@ fun Campo(
     ajuda: String? = null,
     erro: String? = null,
     ativo: Boolean = true,
+    mostrarRotulo: Boolean = true,
+    depois: @Composable () -> Unit = {},
     estilo: TextStyle = Letra.nome.copy(fontSize = 18.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
 ) {
     val toque = remember { MutableInteractionSource() }
     val focado by toque.collectIsFocusedAsState()
     Column {
-        Text(rotulo, style = Letra.nota, color = CestoColors.Tinta, fontWeight = FontWeight.SemiBold)
+        if (mostrarRotulo) Text(rotulo, style = Letra.nota, color = CestoColors.Tinta, fontWeight = FontWeight.SemiBold)
         BasicTextField(
             value = valor,
             onValueChange = onChange,
@@ -177,9 +183,12 @@ fun Campo(
             keyboardOptions = teclado,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = rotulo },
             decorationBox = { texto ->
-                Box(Modifier.heightIn(min = 46.dp), contentAlignment = Alignment.CenterStart) {
-                    if (valor.isEmpty()) Text(exemplo, style = estilo, color = CestoColors.Contorno)
-                    texto()
+                Row(Modifier.heightIn(min = 46.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        if (valor.isEmpty()) Text(exemplo, style = estilo, color = CestoColors.Contorno)
+                        texto()
+                    }
+                    depois()
                 }
             },
         )
@@ -222,6 +231,8 @@ fun Linha(
     nome: String,
     modifier: Modifier = Modifier,
     riscado: Boolean = false,
+    quantos: Int? = null,
+    mudavel: Boolean = false,
     antes: @Composable RowScope.() -> Unit = {},
     notas: @Composable ColumnScope.() -> Unit = {},
     depois: @Composable RowScope.() -> Unit = {},
@@ -234,7 +245,12 @@ fun Linha(
             antes()
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(
-                    text = nome,
+                    text = buildAnnotatedString {
+                        // verde porque se toca para mudar
+                        val estilo = if (mudavel && !riscado) SpanStyle(CestoColors.Verde, fontWeight = FontWeight.SemiBold) else SpanStyle()
+                        if (quantos != null) withStyle(estilo) { append("$quantos × ") }
+                        append(nome)
+                    },
                     style = Letra.nome,
                     color = if (riscado) CestoColors.TintaClara else CestoColors.Tinta,
                     textDecoration = if (riscado) TextDecoration.LineThrough else null,
@@ -257,6 +273,20 @@ fun Preco(valor: String, modifier: Modifier = Modifier, claro: Boolean = false) 
         softWrap = false,
         modifier = modifier,
     )
+}
+
+@Composable
+fun Quantidade(quantidade: Int, total: Double?, onDiminuir: () -> Unit, onAumentar: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BotaoIcone(Icones.Menos, "Diminuir", onDiminuir, contorno = true, ativo = quantidade > 1)
+        Text("$quantidade", Modifier.padding(horizontal = 18.dp), style = Letra.titulo)
+        BotaoIcone(Icones.Mais, "Aumentar", onAumentar, contorno = true, ativo = quantidade < 99)
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            Text("Total", style = Letra.nota)
+            if (total == null) Text("Sem preço", color = CestoColors.TintaClara)
+            else Text(formatarPreco(total), style = Letra.titulo, textAlign = TextAlign.End)
+        }
+    }
 }
 
 // fundo amarelo, como as etiquetas de promoção
@@ -334,7 +364,7 @@ private fun PecasPreview() {
             Topo("Produto", {})
             Grupo("Mercearia")
             Linha("Arroz Carolino 1kg", depois = { Preco("1,29 €", Modifier.etiqueta()) })
-            Linha("2 × Leite Meio-Gordo 1L", riscado = true, depois = { Preco("1,78 €", claro = true) })
+            Linha("Leite Meio-Gordo 1L", riscado = true, quantos = 2, depois = { Preco("1,78 €", claro = true) })
             Aviso("Pede uma decisão.", "A dobrar", decisao = true) { BotaoTexto("Tiro o meu", {}, noAviso = true) }
             Botao("Criar lista nova", {})
             Botao("Entrar na lista", {}, principal = false)

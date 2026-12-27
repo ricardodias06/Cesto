@@ -7,7 +7,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
-A versão atual é a **2.1.0**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor".
+A versão atual é a **2.2.0**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista.
 
 | Entrada | Produtos | Detalhe |
 |---|---|---|
@@ -21,14 +21,20 @@ A versão atual é a **2.1.0**. A entrega é a 1.0, a versão da nota técnica e
 |---|---|
 | <img src="docs/capturas/removido.png" width="230" alt="Produto removido há pouco, com o botão Repor"> | <img src="docs/capturas/historico.png" width="230" alt="Histórico da lista, com os produtos removidos no cimo"> |
 
+| Procurar ou escrever um artigo | Mudar quantidade e preço |
+|---|---|
+| <img src="docs/capturas/procurar.png" width="230" alt="Procura por fraldas, com a opção de juntar o artigo"> | <img src="docs/capturas/mudar.png" width="230" alt="Ecrã Mudar artigo, com o preço e a quantidade"> |
+
 ## O que faz
 
 - Criar uma lista ou entrar numa com o código, sem registo.
-- Ver 20 produtos fictícios por categoria e em promoção.
+- Ver 20 produtos fictícios por categoria e em promoção, e procurá-los pelo nome.
+- Juntar um artigo que não está no catálogo, com ou sem preço (só nas listas da B).
+- Mudar a quantidade e o preço de um produto que já está na lista (só nas listas da B).
 - Escolher a quantidade, juntar à lista e ver o total estimado.
 - Marcar o que já está no carrinho. O outro vê a marcação e quem a fez.
 - Repor um produto removido, na lista durante 10 segundos ou mais tarde no histórico.
-- Ver no histórico quem juntou, apanhou, desmarcou, removeu ou repôs cada produto, e a que horas. O histórico só existe nas listas da B.
+- Ver no histórico quem juntou, apanhou, desmarcou, mudou, removeu ou repôs cada produto, e a que horas. O histórico só existe nas listas da B.
 - Continuar a usar a lista sem internet. As alterações seguem quando a rede volta.
 
 ## As duas abordagens (TAC)
@@ -100,7 +106,7 @@ O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não p
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-O primeiro corre 111 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+O primeiro corre 147 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
 
 A 23 de dezembro de 2026 também testei a 1.0 à mão num emulador:
 
@@ -147,7 +153,22 @@ A 2.1.0 foi testada a 27 de dezembro, em dois emuladores com Android 17:
 | Repetir a demonstração: normal, falha e "a dobrar" | Funciona como na 1.0 |
 | Abordagem A | Funciona como antes, sem histórico |
 
-Falta testar a 2.0.0 e as versões seguintes em telemóveis reais e num Android antigo.
+A 2.2.0 foi testada no mesmo dia, também em dois emuladores:
+
+| O que se testou | Resultado |
+|---|---|
+| Instalar a 2.2.0 por cima da 2.1.0 | A lista e as marcações continuam lá |
+| Os dois mudam a quantidade sem rede, para 4 e para 5 | Ficam 5 nos dois, e o histórico mostra as duas mudanças |
+| Sem rede, um muda o preço e o outro só a quantidade | Ficam as duas mudanças. À primeira perdia-se o preço novo. Corrigido |
+| Uma pessoa na 2.1.0 e outra na 2.2.0 | A quantidade certa aparece nas duas, a subir e a descer |
+| Sem dados móveis: quantidade, preço e um artigo próprio | Chegam por SMS, com o nome e o preço |
+| Os dois escrevem "fraldas" e "FRALDAS" sem rede | Fica um só artigo, com 2 |
+| Juntar, mudar, remover e repor um artigo próprio pela internet, com as regras novas da Firebase | Chega ao outro em cerca de 4 s, com o nome e o preço |
+| Letra a 130% e ecrã deitado | Com o teclado aberto, o campo do preço ficava tapado. Corrigido |
+| Repetir a demonstração: normal, falha e "a dobrar" | Funciona como na 1.0. Os avisos aparecem agora em baixo, por cima do total |
+| Abordagem A | Funciona como antes, só com a procura a mais |
+
+Falta testar as versões 2.x em telemóveis reais e num Android antigo.
 
 ## Resultados das medições
 

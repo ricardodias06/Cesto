@@ -16,14 +16,20 @@ fun numeroValido(numero: String): Boolean = NUMERO.matches(numero)
 fun quemMandou(autor: String, uid: String, membros: List<Membro>): Membro? =
     membros.filter { it.uid.startsWith(autor) }.singleOrNull()?.takeIf { it.uid != uid }
 
-fun textoDoAviso(alteracoes: List<Alteracao>, nomes: Map<String, String>): String =
-    alteracoes.joinToString("\n") { alteracao ->
+fun textoDoAviso(
+    novas: List<Alteracao>, nomes: Map<String, String>, todas: List<Alteracao> = novas,
+): String {
+    val mudancas = mudancas(todas)
+    val linhas = novas.filter { it.tipo != TipoAlteracao.REMOVER || it.id !in mudancas }
+    return linhas.joinToString("\n") { alteracao ->
         val produto = nomes[alteracao.produtoId] ?: "Produto"
         val feito = when (alteracao.tipo) {
-            TipoAlteracao.ADICIONAR -> "acrescentado à lista"
+            TipoAlteracao.ADICIONAR ->
+                if (alteracao.vistos.isEmpty()) "acrescentado à lista" else "agora são ${alteracao.quantidade}"
             TipoAlteracao.MARCAR -> "já está no carrinho"
             TipoAlteracao.DESMARCAR -> "saiu do carrinho"
             TipoAlteracao.REMOVER -> "tirado da lista"
         }
         "$produto: $feito"
     }
+}

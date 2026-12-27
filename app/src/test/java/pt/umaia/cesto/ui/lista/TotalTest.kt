@@ -42,4 +42,14 @@ class TotalTest {
         assertEquals(3.0, estado.total, 0.001)
         assertEquals(1, estado.noCarrinho)
     }
+
+    @Test
+    fun `o resumo diz quantos nao tem preco`() {
+        val itens = listOf(item("p01", 1.0, 1, "eu"), item("p05", 2.0, 1), item("xABC234", 0.0, 3))
+
+        assertEquals("1 de 3 no carrinho, 1 sem preço", textoDoResumo(ListaEstado(itens = itens)))
+        assertEquals("1 de 2 no carrinho", textoDoResumo(ListaEstado(itens = itens.take(2))))
+        assertEquals("Sem produtos", textoDoResumo(ListaEstado()))
+        assertEquals(3.0, ListaEstado(itens = itens).total, 0.001)
+    }
 }

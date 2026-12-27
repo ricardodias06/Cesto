@@ -80,7 +80,7 @@ object RepositorioSms {
     private suspend fun mandar(
         context: Context, codigo: String, uid: String, lote: List<Alteracao>, canal: CanalSms, dao: FilaDao,
     ): Boolean {
-        val sms = escreverAlteracoes(codigo, uid, lote, canal.chave, codigoDaApp(context)) ?: return false
+        val sms = escreverAlteracoes(codigo, uid, lote, canal.chave, codigoDaApp(context), catalogo()) ?: return false
         val saiu = canal.numeros.map { mandarSms(context, it, sms.texto) }.any { it }
         if (saiu) dao.saiuPorSms(codigo, sms.ids)
         val evento = if (saiu) "ENVIO_SMS" else "FALHA_SMS"
@@ -107,8 +107,7 @@ object RepositorioSms {
         context: Context, codigo: String, uid: String, autor: Membro,
         alteracoes: List<Alteracao>, chave: String, dao: FilaDao,
     ) {
-        val produtos: Map<String, Produto> =
-            RepositorioProdutos.todos().jaGuardado().orEmpty().associateBy { it.id }
+        val produtos = catalogo()
         val completas = alteracoes.mapNotNull { completar(it, autor, produtos[it.produtoId]) }
         val linhas = dao.guardar(
             completas.map { NaFila(alteracao = it, chegada = Chegada.NO_OUTRO, sms = Sms.CHEGOU) }
@@ -117,7 +116,10 @@ object RepositorioSms {
         if (novas.isEmpty()) return
 
         novas.forEach { registar("RECECAO_SMS", it) }
-        avisar(context, "${autor.nome} mudou a lista", textoDoAviso(novas, produtos.mapValues { it.value.nome }))
+        val todas = dao.daLista(codigo).first().map { it.alteracao }
+        val nomes = produtos.mapValues { it.value.nome } + artigosVossos(todas).associate { it.id to it.nome }
+        val aviso = textoDoAviso(novas, nomes, todas)
+        if (aviso.isNotEmpty()) avisar(context, "${autor.nome} mudou a lista", aviso)
 
         val numero = autor.numero
         if (numero != null && canal(context, codigo, uid).jaGuardado() != null) {
@@ -125,6 +127,9 @@ object RepositorioSms {
             withTimeoutOrNull(5_000) { mandarSms(context, numero, recibo) }
         }
     }
+
+    private suspend fun catalogo(): Map<String, Produto> =
+        RepositorioProdutos.todos().jaGuardado().orEmpty().associateBy { it.id }
 
     private suspend fun <T> Flow<T>.jaGuardado(): T? = withTimeoutOrNull(3_000) { firstOrNull() }
 

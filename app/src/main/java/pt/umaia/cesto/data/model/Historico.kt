@@ -1,6 +1,6 @@
 package pt.umaia.cesto.data.model
 
-enum class Gesto { JUNTOU, APANHOU, DESMARCOU, REMOVEU, REPOS }
+enum class Gesto { JUNTOU, APANHOU, DESMARCOU, REMOVEU, REPOS, MUDOU }
 
 // quem é null quando fui eu
 data class Passo(
@@ -10,7 +10,11 @@ data class Passo(
     val hora: Long,
     val nome: String,
     val quantidade: Int,
+    val depois: Depois? = null,
 )
+
+// null no que ficou igual
+data class Depois(val quantidade: Int?, val nome: String?, val preco: Double?)
 
 data class Fora(
     val produtoId: String,

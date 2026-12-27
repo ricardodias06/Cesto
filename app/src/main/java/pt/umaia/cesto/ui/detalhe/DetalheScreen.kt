@@ -12,16 +12,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.umaia.cesto.data.ProdutosFalsos
 import pt.umaia.cesto.data.model.Produto
 import pt.umaia.cesto.ui.Botao
-import pt.umaia.cesto.ui.BotaoIcone
 import pt.umaia.cesto.ui.Ecra
-import pt.umaia.cesto.ui.Icones
+import pt.umaia.cesto.ui.Quantidade
 import pt.umaia.cesto.ui.Rodape
 import pt.umaia.cesto.ui.Topo
 import pt.umaia.cesto.ui.theme.CestoColors
@@ -47,7 +45,7 @@ fun DetalheScreen(
                 Etiqueta(estado.produto)
             }
             Rodape {
-                Quantidade(estado, onDiminuir, onAumentar)
+                Quantidade(estado.quantidade, estado.total, onDiminuir, onAumentar)
                 Botao("Adicionar à lista", onAdicionar)
             }
         }
@@ -73,19 +71,6 @@ private fun Etiqueta(produto: Produto) {
                 modifier = Modifier.weight(1f).padding(end = 12.dp, bottom = 10.dp),
             )
             Text(formatarPreco(produto.preco), style = Letra.codigo, letterSpacing = (-2).sp, softWrap = false)
-        }
-    }
-}
-
-@Composable
-private fun Quantidade(estado: DetalheEstado, onDiminuir: () -> Unit, onAumentar: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        BotaoIcone(Icones.Menos, "Diminuir", onDiminuir, contorno = true, ativo = estado.quantidade > 1)
-        Text("${estado.quantidade}", Modifier.padding(horizontal = 18.dp), style = Letra.titulo)
-        BotaoIcone(Icones.Mais, "Aumentar", onAumentar, contorno = true, ativo = estado.quantidade < 99)
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-            Text("Total", style = Letra.nota)
-            Text(formatarPreco(estado.total), style = Letra.titulo, textAlign = TextAlign.End)
         }
     }
 }

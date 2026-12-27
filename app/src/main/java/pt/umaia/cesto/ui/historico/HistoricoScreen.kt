@@ -82,6 +82,7 @@ private fun LinhaDoPasso(passo: Passo) {
             text = buildAnnotatedString {
                 append(textoDoGesto(passo.gesto, passo.quem) + " ")
                 withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("${passo.quantidade} × ${passo.nome}") }
+                passo.depois?.let { append(" " + textoDaMudanca(it)) }
             },
             style = Letra.texto,
         )
