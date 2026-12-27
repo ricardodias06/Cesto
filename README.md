@@ -7,7 +7,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
-A versão atual é a **2.0.1**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho.
+A versão atual é a **2.1.0**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor".
 
 | Entrada | Produtos | Detalhe |
 |---|---|---|
@@ -17,12 +17,18 @@ A versão atual é a **2.0.1**. A entrega é a 1.0, a versão da nota técnica e
 |---|---|---|
 | <img src="docs/capturas/lista.png" width="230" alt="Lista com produtos no carrinho e por apanhar"> | <img src="docs/capturas/a-dobrar.png" width="230" alt="Aviso de produto a dobrar"> | <img src="docs/capturas/sem-dados.png" width="230" alt="Lista sem dados, com envio por SMS"> |
 
+| Acabado de remover | Histórico |
+|---|---|
+| <img src="docs/capturas/removido.png" width="230" alt="Produto removido há pouco, com o botão Repor"> | <img src="docs/capturas/historico.png" width="230" alt="Histórico da lista, com os produtos removidos no cimo"> |
+
 ## O que faz
 
 - Criar uma lista ou entrar numa com o código, sem registo.
 - Ver 20 produtos fictícios por categoria e em promoção.
 - Escolher a quantidade, juntar à lista e ver o total estimado.
 - Marcar o que já está no carrinho. O outro vê a marcação e quem a fez.
+- Repor um produto removido, na lista durante 10 segundos ou mais tarde no histórico.
+- Ver no histórico quem juntou, apanhou, desmarcou, removeu ou repôs cada produto, e a que horas. O histórico só existe nas listas da B.
 - Continuar a usar a lista sem internet. As alterações seguem quando a rede volta.
 
 ## As duas abordagens (TAC)
@@ -94,7 +100,7 @@ O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não p
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-O primeiro corre 88 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+O primeiro corre 111 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
 
 A 23 de dezembro de 2026 também testei a 1.0 à mão num emulador:
 
@@ -129,7 +135,19 @@ A 2.0.1 foi testada no mesmo dia, também em dois emuladores:
 | Sair de uma lista, esperar 135 segundos e criar outra | Dizia "Sem ligação à internet" até se reabrir a app. Agora cria a lista |
 | Repetir a demonstração: normal, falha, "a dobrar" e SMS | Funciona como na 1.0 |
 
-Falta testar a 2.0.0 e a 2.0.1 em telemóveis reais e num Android antigo.
+A 2.1.0 foi testada a 27 de dezembro, em dois emuladores com Android 17:
+
+| O que se testou | Resultado |
+|---|---|
+| Remover e carregar em "Repor", na lista e no histórico | O produto volta com a mesma quantidade e por apanhar |
+| Os dois repõem o mesmo produto sem rede | Conta uma só vez: ficam 2 leites, e não 4 |
+| Repor sem dados móveis | Chega por SMS, o recibo volta e não há cópias quando a rede regressa |
+| Uma pessoa na 2.0.1 e outra na 2.1.0 | O produto reposto aparece nas duas |
+| Letra a 130% e ecrã deitado, no histórico | Nada cortado, e o histórico mantém-se |
+| Repetir a demonstração: normal, falha e "a dobrar" | Funciona como na 1.0 |
+| Abordagem A | Funciona como antes, sem histórico |
+
+Falta testar a 2.0.0 e as versões seguintes em telemóveis reais e num Android antigo.
 
 ## Resultados das medições
 

@@ -15,6 +15,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import pt.umaia.cesto.data.model.Alteracao
 import pt.umaia.cesto.data.model.Chegada
+import pt.umaia.cesto.data.model.Historico
 import pt.umaia.cesto.data.model.ItemJunto
 import pt.umaia.cesto.data.model.ListaB
 import pt.umaia.cesto.data.model.NaFila
@@ -29,6 +30,9 @@ object RepositorioFila {
 
     fun ver(codigo: String, uid: String, dao: FilaDao): Flow<ListaB> =
         dao.daLista(codigo).map { verLista(it, codigo, uid) }
+
+    fun historico(codigo: String, uid: String, dao: FilaDao): Flow<Historico> =
+        dao.daLista(codigo).map { fila -> verHistorico(fila.map { it.alteracao }, uid) }
 
     suspend fun religarLogo(internet: Flow<Boolean>) = religar(
         internet = internet,
@@ -66,6 +70,12 @@ object RepositorioFila {
     suspend fun remover(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
         alterar(codigo, produtoId, dao) { item, _ ->
             remocao(item, codigo, uid, nome, novoId(), System.currentTimeMillis())
+        }
+
+    suspend fun repor(codigo: String, produtoId: String, uid: String, nome: String, dao: FilaDao) =
+        withContext(NonCancellable) {
+            val fora = historico(codigo, uid, dao).first().fora.find { it.produtoId == produtoId }
+            if (fora != null) porNaFila(reposicao(fora, codigo, uid, nome, novoId(), System.currentTimeMillis()), dao)
         }
 
     private suspend fun alterar(

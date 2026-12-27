@@ -4,7 +4,7 @@ import pt.umaia.cesto.data.model.Alteracao
 import pt.umaia.cesto.data.model.ItemJunto
 import pt.umaia.cesto.data.model.TipoAlteracao
 
-private val maisRecente = compareBy<Alteracao>({ it.hora }, { it.id })
+internal val maisRecente = compareBy<Alteracao>({ it.hora }, { it.id })
 
 fun juntar(alteracoes: Collection<Alteracao>): List<ItemJunto> {
     val unicas = alteracoes.distinctBy { it.id }
@@ -27,6 +27,11 @@ fun juntar(alteracoes: Collection<Alteracao>): List<ItemJunto> {
         .sortedBy { it.produtoId }
 }
 
+// quem repõe diz o que repôs em vistos; se os dois repuserem o mesmo, conta uma vez
+internal fun somar(adicoes: List<Alteracao>): Int =
+    adicoes.groupBy { if (it.vistos.isEmpty()) listOf(it.id) else it.vistos.sorted() }
+        .values.sumOf { iguais -> iguais.maxOf { it.quantidade } }
+
 private fun anula(quem: TipoAlteracao, alvo: TipoAlteracao): Boolean = when (quem) {
     TipoAlteracao.DESMARCAR -> alvo == TipoAlteracao.MARCAR
     TipoAlteracao.REMOVER -> alvo == TipoAlteracao.ADICIONAR || alvo == TipoAlteracao.MARCAR
@@ -40,7 +45,7 @@ private fun item(produtoId: String, vivas: List<Alteracao>): ItemJunto? {
 
     // cada marcação sabe quantos a pessoa viu; se entretanto pediram mais, ainda faltam
     val apanhados = marcacoes.maxOfOrNull { it.quantidade } ?: 0
-    val quantidade = if (adicoes.isNotEmpty()) adicoes.sumOf { it.quantidade } else apanhados
+    val quantidade = if (adicoes.isNotEmpty()) somar(adicoes) else apanhados
     val dados = (adicoes + marcacoes).maxWith(maisRecente)
 
     return ItemJunto(

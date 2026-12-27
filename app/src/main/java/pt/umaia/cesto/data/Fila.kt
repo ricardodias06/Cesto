@@ -103,17 +103,17 @@ fun verLista(fila: List<NaFila>, codigo: String, uid: String): ListaB {
     )
 }
 
-private val maisRecente = compareBy<NaFila>({ it.alteracao.hora }, { it.ordem })
+private val ultimaNaFila = compareBy<NaFila>({ it.alteracao.hora }, { it.ordem })
 
 private fun estado(item: ItemJunto, linhas: List<NaFila>, uid: String): EstadoDoItem {
     val euTenho = uid in item.noCarrinho
     val outros = (item.noCarrinho - uid).values.toList()
-    val minha = linhas.filter { it.alteracao.autor == uid }.maxWithOrNull(maisRecente)
+    val minha = linhas.filter { it.alteracao.autor == uid }.maxWithOrNull(ultimaNaFila)
     val soNoMeuCarrinho = item.apanhado && euTenho && outros.isEmpty()
     return EstadoDoItem(
         entrega = when {
             minha != null && minha.chegada != Chegada.NO_OUTRO && minha.sms != Sms.CHEGOU -> aCaminho(minha)
-            linhas.maxWithOrNull(maisRecente)?.veioPorSms(uid) == true -> Entrega.VEIO_POR_SMS
+            linhas.maxWithOrNull(ultimaNaFila)?.veioPorSms(uid) == true -> Entrega.VEIO_POR_SMS
             minha == null || (minha.chegada == Chegada.NO_OUTRO && !soNoMeuCarrinho) -> null
             minha.sms == Sms.CHEGOU -> Entrega.NO_OUTRO_POR_SMS
             else -> Entrega.NO_OUTRO

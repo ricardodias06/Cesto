@@ -36,6 +36,8 @@ import pt.umaia.cesto.ui.detalhe.DetalheScreen
 import pt.umaia.cesto.ui.detalhe.DetalheViewModel
 import pt.umaia.cesto.ui.entrada.EntradaScreen
 import pt.umaia.cesto.ui.entrada.EntradaViewModel
+import pt.umaia.cesto.ui.historico.HistoricoScreen
+import pt.umaia.cesto.ui.historico.HistoricoViewModel
 import pt.umaia.cesto.ui.lista.ListaScreen
 import pt.umaia.cesto.ui.lista.ListaViewModel
 import pt.umaia.cesto.ui.produtos.ProdutosScreen
@@ -47,6 +49,7 @@ const val ROTA_ENTRADA = "entrada"
 const val ROTA_PRODUTOS = "produtos"
 const val ROTA_DETALHE = "detalhe/{id}"
 const val ROTA_LISTA = "lista"
+const val ROTA_HISTORICO = "historico"
 const val ROTA_SMS = "sms"
 
 @Composable
@@ -140,6 +143,8 @@ fun Navegacao() {
                 onMarcar = vm::marcar,
                 onRemover = vm::remover,
                 onFicamOsDois = vm::ficamOsDois,
+                onRepor = vm::repor,
+                onHistorico = { if (ecra.ativo()) nav.navigate(ROTA_HISTORICO) { launchSingleTop = true } },
                 onSms = { if (ecra.ativo()) abrirSms() },
                 onSair = {
                     vm.sair {
@@ -149,6 +154,15 @@ fun Navegacao() {
                     }
                 },
                 onProdutos = { if (ecra.ativo()) nav.popBackStack(ROTA_PRODUTOS, inclusive = false) },
+            )
+        }
+
+        composable(ROTA_HISTORICO) { ecra ->
+            val vm: HistoricoViewModel = viewModel()
+            HistoricoScreen(
+                historico = vm.historico,
+                onVoltar = { if (ecra.ativo()) nav.popBackStack() },
+                onRepor = vm::repor,
             )
         }
 

@@ -32,6 +32,8 @@ import pt.umaia.cesto.data.model.ItemLista
 import pt.umaia.cesto.data.mandaSms
 import pt.umaia.cesto.data.ouvir
 
+private const val TEMPO_PARA_REPOR = 10_000L
+
 data class ListaEstado(
     val codigo: String = "",
     val nome: String = "",
@@ -46,7 +48,16 @@ data class ListaEstado(
     val smsLigado: Boolean = false,
     val smsPronto: Boolean = false,
     val perguntarSms: Boolean = false,
+    val temHistorico: Boolean = false,
+    val removidos: List<ItemLista> = emptyList(),
 ) {
+    val linhas: List<ItemLista>
+        get() = (itens + removidos.filter(::saiu)).sortedBy { it.produtoId }
+
+    // removido há pouco, e ninguém o repôs
+    fun saiu(item: ItemLista): Boolean =
+        itens.none { it.produtoId == item.produtoId } && removidos.any { it.produtoId == item.produtoId }
+
     val total: Double
         get() = itens.sumOf { it.subtotal }
 
@@ -75,7 +86,9 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val lista = preferencias.lista.filterNotNull().first()
             abordagem = lista.abordagem
-            estado = estado.copy(codigo = lista.codigo, nome = lista.nome)
+            estado = estado.copy(
+                codigo = lista.codigo, nome = lista.nome, temHistorico = lista.abordagem == Abordagem.B,
+            )
             when (lista.abordagem) {
                 Abordagem.A -> baseDados.itens().daLista(lista.codigo)
                     .collect { estado = estado.copy(itens = it, carregado = true) }
@@ -159,8 +172,17 @@ class ListaViewModel(app: Application) : AndroidViewModel(app) {
         when (abordagem) {
             Abordagem.A -> RepositorioItens.remover(estado.codigo, item)
             Abordagem.B -> viewModelScope.launch {
+                estado = estado.copy(removidos = estado.removidos.filter { it.produtoId != item.produtoId } + item)
                 RepositorioFila.remover(estado.codigo, item.produtoId, estado.uid, estado.nome, baseDados.fila())
+                delay(TEMPO_PARA_REPOR)
+                estado = estado.copy(removidos = estado.removidos.filter { it !== item })
             }
+        }
+    }
+
+    fun repor(item: ItemLista) {
+        viewModelScope.launch {
+            RepositorioFila.repor(estado.codigo, item.produtoId, estado.uid, estado.nome, baseDados.fila())
         }
     }
 

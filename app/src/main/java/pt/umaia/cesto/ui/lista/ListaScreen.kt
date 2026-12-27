@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,8 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,10 +69,12 @@ fun ListaScreen(
     onProdutos: () -> Unit,
     onFicamOsDois: (ItemLista) -> Unit = {},
     onSms: () -> Unit = {},
+    onHistorico: () -> Unit = {},
+    onRepor: (ItemLista) -> Unit = {},
 ) {
     var aSair by rememberSaveable { mutableStateOf(false) }
     Ecra {
-        Cabecalho(estado, onSms, onSair = { aSair = true })
+        Cabecalho(estado, onHistorico, onSms, onSair = { aSair = true })
 
         if (aSair) {
             Aviso(
@@ -103,10 +108,10 @@ fun ListaScreen(
         Box(Modifier.weight(1f).fillMaxSize()) {
             when {
                 !estado.carregado -> Unit
-                estado.itens.isEmpty() -> Vazia(estado.codigo, onProdutos)
+                estado.linhas.isEmpty() -> Vazia(estado.codigo, onProdutos)
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                    items(estado.itens, key = { it.produtoId }) { item ->
-                        LinhaDaLista(
+                    items(estado.linhas, key = { it.produtoId }) { item ->
+                        if (estado.saiu(item)) LinhaRemovida(item) { onRepor(item) } else LinhaDaLista(
                             item = item,
                             meu = item.apanhadoPor == estado.uid,
                             estado = estado.estados[item.produtoId],
@@ -125,14 +130,14 @@ fun ListaScreen(
 }
 
 @Composable
-private fun Cabecalho(estado: ListaEstado, onSms: () -> Unit, onSair: () -> Unit) {
+private fun Cabecalho(estado: ListaEstado, onHistorico: () -> Unit, onSms: () -> Unit, onSair: () -> Unit) {
     val online = estado.online != false
     Column(Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Lista ${estado.codigo}", Modifier.weight(1f), style = Letra.titulo, letterSpacing = 1.sp)
             BotaoTexto("Sair", onSair)
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier, Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
             Text(
                 text = textoDaLigacao(estado).orEmpty(),
                 style = Letra.nota,
@@ -140,6 +145,7 @@ private fun Cabecalho(estado: ListaEstado, onSms: () -> Unit, onSair: () -> Unit
                 fontWeight = if (online) FontWeight.Normal else FontWeight.SemiBold,
                 modifier = Modifier.weight(1f).padding(vertical = 6.dp),
             )
+            if (estado.temHistorico) BotaoTexto("Histórico", onHistorico)
             textoDoSms(estado)?.let { BotaoTexto(it, onSms) }
         }
     }
@@ -185,6 +191,23 @@ private fun LinhaDaLista(
             )
         },
     )
+}
+
+// fica no sítio do produto durante 10 segundos
+@Composable
+private fun LinhaRemovida(item: ItemLista, onRepor: () -> Unit) {
+    Row(
+        modifier = Modifier.background(CestoColors.Sombra).heightIn(min = 56.dp).padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "${item.nome} saiu da lista",
+            style = Letra.nota,
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        BotaoTexto("Repor", onRepor, descricao = "Repor ${item.nome}")
+    }
 }
 
 @Composable
@@ -262,7 +285,7 @@ private val estadosFalsos = mapOf(
 private fun ListaPreview() {
     val estado = ListaEstado(
         codigo = "K7MP2Q", uid = "eu", itens = itensFalsos, online = true, carregado = true,
-        estados = estadosFalsos, outrosMembros = listOf("Pessoa 1"), temSms = true,
+        estados = estadosFalsos, outrosMembros = listOf("Pessoa 1"), temSms = true, temHistorico = true,
     )
     CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
 }

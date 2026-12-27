@@ -116,13 +116,16 @@ fun Botao(texto: String, onClick: () -> Unit, principal: Boolean = true, ativo: 
 
 // ação pequena: verde no papel, sublinhada dentro de um aviso
 @Composable
-fun BotaoTexto(texto: String, onClick: () -> Unit, noAviso: Boolean = false) {
+fun BotaoTexto(texto: String, onClick: () -> Unit, noAviso: Boolean = false, descricao: String = texto) {
     Text(
         text = texto,
         style = Letra.forte,
         color = if (noAviso) CestoColors.Tinta else CestoColors.Verde,
         textDecoration = if (noAviso) TextDecoration.Underline else null,
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
+        modifier = Modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = descricao }
+            .padding(vertical = 4.dp),
     )
 }
 
