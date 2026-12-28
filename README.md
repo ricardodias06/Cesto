@@ -7,7 +7,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
-A versão atual é a **2.3.0**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista. A 2.3.0 mostra a lista por categorias, pela ordem da loja de cada pessoa, e junta o convite e as opções da lista.
+A versão atual é a **2.3.1**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista. A 2.3.0 mostra a lista por categorias, pela ordem da loja de cada pessoa, e junta o convite e as opções da lista. A 2.3.1 avisa que a operadora pode cobrar os SMS.
 
 | Entrada | Produtos | Detalhe |
 |---|---|---|
@@ -112,7 +112,7 @@ O envio por SMS liga-se em "Opções" → "Envio por SMS" e precisa de permissã
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-O primeiro corre 162 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+O primeiro corre 165 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
 
 A 23 de dezembro de 2026 também testei a 1.0 à mão num emulador:
 
@@ -189,7 +189,17 @@ A 2.3.0 foi testada a 28 de dezembro, também em dois emuladores:
 | Repetir a demonstração: "a dobrar" e SMS | Funciona como na 1.0. O SMS liga-se agora em "Opções" |
 | Abordagem A | Também por categorias, sem histórico nem SMS |
 
-Falta testar as versões 2.x em telemóveis reais e num Android antigo.
+No mesmo dia testei listas grandes e repeti a demonstração completa, com a 2.3.0. A 2.3.1 só mudou o texto do ecrã do SMS.
+
+| O que se testou | Resultado |
+|---|---|
+| Lista com 101 produtos, sem rede | Abre em cerca de 2 s, e o total está certo |
+| Voltar a rede com 101 alterações por enviar | Seguem todas, por ordem, em cerca de 31 s |
+| Outra pessoa entrar nessa lista | Recebe tudo de uma vez |
+| Juntar 64 artigos próprios sem dados móveis | Seguiram em 35 SMS. Com a rede de volta, nada ficou repetido nem se perdeu |
+| Demonstração completa: normal, falha, "a dobrar", SMS e comparação com a A | Funciona. Depois do modo de avião, as marcações chegaram ao outro em cerca de 8 s |
+
+Falta testar as versões 2.x em telemóveis reais e num Android antigo. Também falta ver num telemóvel real se uma lista grande desliza bem: nos emuladores, que são lentos, não se pode concluir.
 
 ## Resultados das medições
 

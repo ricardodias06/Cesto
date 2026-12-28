@@ -26,7 +26,7 @@ import pt.umaia.cesto.ui.theme.CestoTheme
 import pt.umaia.cesto.ui.theme.Letra
 
 private const val PARA_QUE_SERVE =
-    "Sem dados móveis, a Cesto envia as tuas alterações por SMS, a partir do teu telemóvel."
+    "Sem dados móveis, a Cesto envia as tuas alterações por SMS, a partir do teu telemóvel. A operadora pode cobrar cada SMS."
 
 private const val PORQUE_BLOQUEIA =
     "Como a app foi instalada por .apk, o Android bloqueia esse envio até o permitires. Só tens de fazer isto uma vez."
