@@ -18,6 +18,8 @@ private val ABORDAGEM = stringPreferencesKey("abordagem")
 private val MODO_SMS = stringPreferencesKey("modoSms")
 private val NUMERO = stringPreferencesKey("numero")
 private val AVISOS_ACEITES = stringSetPreferencesKey("avisosAceites")
+private val ORDEM = stringPreferencesKey("ordem")
+private val ESCOLHIDAS = stringSetPreferencesKey("categorias")
 
 data class ListaGuardada(val nome: String, val codigo: String, val abordagem: Abordagem = Abordagem.A)
 
@@ -37,6 +39,26 @@ class Preferencias(private val context: Context) {
     }
 
     val numero: Flow<String?> = context.dataStore.data.map { it[NUMERO] }
+
+    // a ordem e as categorias ficam ao sair da lista: são da loja desta pessoa
+    val ordem: Flow<List<String>> = context.dataStore.data.map { guardado ->
+        comTodas(guardado[ORDEM]?.split("\n").orEmpty())
+    }
+
+    val escolhidas: Flow<Map<String, String>> = context.dataStore.data.map { guardado ->
+        guardado[ESCOLHIDAS].orEmpty().associate { it.substringBefore("=") to it.substringAfter("=") }
+    }
+
+    suspend fun guardarOrdem(ordem: List<String>) {
+        context.dataStore.edit { it[ORDEM] = ordem.joinToString("\n") }
+    }
+
+    suspend fun guardarCategoria(produtoId: String, categoria: String) {
+        context.dataStore.edit { guardado ->
+            val outras = guardado[ESCOLHIDAS].orEmpty().filterNot { it.startsWith("$produtoId=") }
+            guardado[ESCOLHIDAS] = (outras + "$produtoId=$categoria").toSet()
+        }
+    }
 
     suspend fun guardarModoSms(modo: ModoSms) {
         context.dataStore.edit { it[MODO_SMS] = modo.name }

@@ -11,6 +11,8 @@ object Icones {
     val Mais by lazy { icone("Mais", 2.4f, "M12 5v14", "M5 12h14") }
     val Menos by lazy { icone("Menos", 2.4f, "M5 12h14") }
     val Fechar by lazy { icone("Fechar", 2f, "M6 6l12 12", "M18 6L6 18") }
+    val Cima by lazy { icone("Cima", 2f, "M12 19V5", "M6 11l6-6 6 6") }
+    val Baixo by lazy { icone("Baixo", 2f, "M12 5v14", "M6 13l6 6 6-6") }
     val Voltar by lazy { icone("Voltar", 2f, "M20 12H5", "M11 6l-6 6 6 6") }
     val Visto by lazy { icone("Visto", 2.4f, "M5 12.5l4.5 4.5L19 7.5") }
     val DoisVistos by lazy { icone("DoisVistos", 2.4f, "M2.5 12.5L7 17l8.5-9", "M12.5 17l9-9") }

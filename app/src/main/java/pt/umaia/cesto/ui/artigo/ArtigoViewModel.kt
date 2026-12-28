@@ -12,11 +12,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import pt.umaia.cesto.CestoApp
+import pt.umaia.cesto.data.CATEGORIAS
 import pt.umaia.cesto.data.LETRAS_DO_NOME
+import pt.umaia.cesto.data.OUTROS
 import pt.umaia.cesto.data.Preferencias
 import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioProdutos
 import pt.umaia.cesto.data.Sessao
+import pt.umaia.cesto.data.categoriaDe
 import pt.umaia.cesto.data.eVosso
 import pt.umaia.cesto.data.escreverPreco
 import pt.umaia.cesto.data.idDoArtigo
@@ -35,6 +38,8 @@ data class ArtigoEstado(
     val pronto: Boolean = true,
     val erroNome: String? = null,
     val erroPreco: String? = null,
+    val categoria: String = OUTROS,
+    val categorias: List<String> = CATEGORIAS,
 ) {
     // null se estiver mal escrito; vazio é sem preço, ou o do catálogo
     val precoFinal: Double?
@@ -60,6 +65,7 @@ class ArtigoViewModel(app: Application, argumentos: SavedStateHandle) : AndroidV
     private val fila = (app as CestoApp).baseDados.fila()
     private var visto: ItemJunto? = null
     private var aGuardar = false
+    private var escolheu = false
 
     var estado by mutableStateOf(ArtigoEstado(nome = argumentos["nome"] ?: "", mudar = id != null, pronto = id == null))
         private set
@@ -67,7 +73,12 @@ class ArtigoViewModel(app: Application, argumentos: SavedStateHandle) : AndroidV
     init {
         viewModelScope.launch {
             val codigo = preferencias.lista.filterNotNull().first().codigo
-            if (id != null) abrir(codigo, id) else igual(codigo)?.let { mudarPreco(escreverPreco(it.preco)) }
+            estado = estado.copy(categorias = preferencias.ordem.first())
+            if (id != null) abrir(codigo, id) else {
+                val igual = igual(codigo)
+                igual?.let { mudarPreco(escreverPreco(it.preco)) }
+                mostrarCategoria(igual?.id ?: idDoArtigo(estado.nome), null)
+            }
         }
     }
 
@@ -78,9 +89,21 @@ class ArtigoViewModel(app: Application, argumentos: SavedStateHandle) : AndroidV
             nome = item.nome, preco = escreverPreco(item.preco), quantidade = item.quantidade,
             vosso = eVosso(id), pronto = true,
         )
+        mostrarCategoria(id, null)
         if (eVosso(id)) return
         val doCatalogo = withTimeoutOrNull(3_000) { RepositorioProdutos.um(id).first() }
         estado = estado.copy(precoNoCatalogo = doCatalogo?.preco ?: item.preco)
+        mostrarCategoria(id, doCatalogo)
+    }
+
+    private suspend fun mostrarCategoria(id: String, doCatalogo: Produto?) {
+        val catalogo = mapOf(id to doCatalogo?.categoria.orEmpty())
+        if (!escolheu) estado = estado.copy(categoria = categoriaDe(id, preferencias.escolhidas.first(), catalogo))
+    }
+
+    fun escolherCategoria(categoria: String) {
+        escolheu = true
+        estado = estado.copy(categoria = categoria)
     }
 
     // um artigo que já escreveram, com este nome
@@ -113,10 +136,12 @@ class ArtigoViewModel(app: Application, argumentos: SavedStateHandle) : AndroidV
             val uid = Sessao.garantir()
             val nome = estado.nome.trim()
             val item = visto
+            val produtoId = item?.produtoId ?: igual(lista.codigo)?.id ?: idDoArtigo(nome)
+            if (escolheu || eVosso(produtoId)) preferencias.guardarCategoria(produtoId, estado.categoria)
             if (item != null) {
                 RepositorioFila.mudar(lista.codigo, item, nome, preco, estado.quantidade, uid, lista.nome, fila)
             } else {
-                val produto = Produto(igual(lista.codigo)?.id ?: idDoArtigo(nome), nome, preco, emoji = "")
+                val produto = Produto(produtoId, nome, preco, emoji = "")
                 RepositorioFila.adicionar(lista.codigo, produto, estado.quantidade, uid, lista.nome, fila)
             }
             depois()

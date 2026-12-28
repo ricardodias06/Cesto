@@ -20,10 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,6 +39,7 @@ import pt.umaia.cesto.ui.BarraNavegacao
 import pt.umaia.cesto.ui.Botao
 import pt.umaia.cesto.ui.BotaoTexto
 import pt.umaia.cesto.ui.Ecra
+import pt.umaia.cesto.ui.Grupo
 import pt.umaia.cesto.ui.Icones
 import pt.umaia.cesto.ui.Linha
 import pt.umaia.cesto.ui.Mensagem
@@ -65,44 +62,36 @@ fun ListaScreen(
     estado: ListaEstado,
     onMarcar: (ItemLista) -> Unit,
     onRemover: (ItemLista) -> Unit,
-    onSair: () -> Unit,
     onProdutos: () -> Unit,
+    onOpcoes: () -> Unit,
+    onConvidar: () -> Unit,
     onFicamOsDois: (ItemLista) -> Unit = {},
     onSms: () -> Unit = {},
     onHistorico: () -> Unit = {},
     onRepor: (ItemLista) -> Unit = {},
     onMudar: (ItemLista) -> Unit = {},
 ) {
-    var aSair by rememberSaveable { mutableStateOf(false) }
     Ecra {
-        Cabecalho(estado, onHistorico, onSms, onSair = { aSair = true })
-
-        if (aSair) {
-            Aviso(
-                texto = "Para voltares a entrar, precisas deste código. Guarda-o antes de sair.",
-                titulo = "Sair da lista ${estado.codigo}?",
-                decisao = true,
-            ) {
-                BotaoTexto("Sair da lista", onSair, noAviso = true)
-                BotaoTexto("Ficar", { aSair = false }, noAviso = true)
-            }
-        }
+        Cabecalho(estado, onHistorico, onConvidar, onOpcoes)
 
         Box(Modifier.weight(1f).fillMaxSize()) {
             when {
-                !estado.carregado -> Unit
-                estado.linhas.isEmpty() -> Vazia(estado.codigo, onProdutos)
+                !estado.carregado || estado.catalogo == null -> Unit
+                estado.linhas.isEmpty() -> Vazia(estado.codigo, onConvidar, onProdutos)
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                    items(estado.linhas, key = { it.produtoId }) { item ->
-                        if (estado.saiu(item)) LinhaRemovida(item) { onRepor(item) } else LinhaDaLista(
-                            item = item,
-                            meu = item.apanhadoPor == estado.uid,
-                            estado = estado.estados[item.produtoId],
-                            membros = estado.outrosMembros,
-                            onMarcar = { onMarcar(item) },
-                            onRemover = { onRemover(item) },
-                            onMudar = if (estado.temHistorico) ({ onMudar(item) }) else null,
-                        )
+                    estado.grupos.forEach { grupo ->
+                        item(key = grupo.categoria) { Grupo(grupo.categoria, textoDoGrupo(grupo)) }
+                        items(grupo.linhas, key = { it.produtoId }) { item ->
+                            if (estado.saiu(item)) LinhaRemovida(item) { onRepor(item) } else LinhaDaLista(
+                                item = item,
+                                meu = item.apanhadoPor == estado.uid,
+                                estado = estado.estados[item.produtoId],
+                                membros = estado.outrosMembros,
+                                onMarcar = { onMarcar(item) },
+                                onRemover = { onRemover(item) },
+                                onMudar = if (estado.temHistorico) ({ onMudar(item) }) else null,
+                            )
+                        }
                     }
                 }
             }
@@ -141,12 +130,12 @@ private fun AvisosDaLista(
 }
 
 @Composable
-private fun Cabecalho(estado: ListaEstado, onHistorico: () -> Unit, onSms: () -> Unit, onSair: () -> Unit) {
+private fun Cabecalho(estado: ListaEstado, onHistorico: () -> Unit, onConvidar: () -> Unit, onOpcoes: () -> Unit) {
     val online = estado.online != false
     Column(Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Lista ${estado.codigo}", Modifier.weight(1f), style = Letra.titulo, letterSpacing = 1.sp)
-            BotaoTexto("Sair", onSair)
+            BotaoTexto("Opções", onOpcoes)
         }
         Row(Modifier, Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
             Text(
@@ -157,7 +146,7 @@ private fun Cabecalho(estado: ListaEstado, onHistorico: () -> Unit, onSms: () ->
                 modifier = Modifier.weight(1f).padding(vertical = 6.dp),
             )
             if (estado.temHistorico) BotaoTexto("Histórico", onHistorico)
-            textoDoSms(estado)?.let { BotaoTexto(it, onSms) }
+            BotaoTexto("Convidar", onConvidar)
         }
     }
     Risco(forte = true)
@@ -258,13 +247,14 @@ private fun AteOndeChegou(entrega: Entrega, membros: List<String>) {
 }
 
 @Composable
-private fun Vazia(codigo: String, onProdutos: () -> Unit) {
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+private fun Vazia(codigo: String, onConvidar: () -> Unit, onProdutos: () -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 16.dp), Arrangement.spacedBy(12.dp)) {
         Mensagem(
             titulo = "A lista está vazia",
-            texto = "Junta produtos no separador Produtos. Para outra pessoa entrar, dá-lhe este código:",
+            texto = "Convida quem faz as compras contigo, ou dá-lhe este código:",
         )
-        Text(codigo, Modifier.padding(vertical = 20.dp), style = Letra.codigo, letterSpacing = 3.sp)
+        Text(codigo, Modifier.padding(vertical = 8.dp), style = Letra.codigo, letterSpacing = 3.sp)
+        Botao("Convidar alguém", onConvidar)
         Botao("Ver produtos", onProdutos, principal = false)
     }
 }
@@ -286,6 +276,8 @@ private val itensFalsos = listOf(
     ItemLista("K7MP2Q", "p13", "Azeite Virgem Extra 750ml", "", 6.99, 1),
 )
 
+private val catalogoFalso = mapOf("p01" to "Laticínios", "p07" to "Frutas e Legumes", "p13" to "Mercearia")
+
 private val estadosFalsos = mapOf(
     "p01" to EstadoDoItem(null, listOf("A", "B"), euTenho = true, outros = listOf("Pessoa 1")),
     "p07" to EstadoDoItem(Entrega.NO_OUTRO, listOf("C"), euTenho = true, outros = emptyList()),
@@ -297,12 +289,13 @@ private fun ListaPreview() {
     val estado = ListaEstado(
         codigo = "K7MP2Q", uid = "eu", itens = itensFalsos, online = true, carregado = true,
         estados = estadosFalsos, outrosMembros = listOf("Pessoa 1"), temSms = true, temHistorico = true,
+        catalogo = catalogoFalso,
     )
-    CestoTheme { ListaScreen(estado, {}, {}, {}, {}) }
+    CestoTheme { ListaScreen(estado, {}, {}, {}, {}, {}) }
 }
 
 @Preview(name = "Lista vazia", widthDp = 412, heightDp = 917)
 @Composable
 private fun ListaVaziaPreview() {
-    CestoTheme { ListaScreen(ListaEstado("K7MP2Q", online = true, carregado = true), {}, {}, {}, {}) }
+    CestoTheme { ListaScreen(ListaEstado("K7MP2Q", online = true, carregado = true, catalogo = emptyMap()), {}, {}, {}, {}, {}) }
 }

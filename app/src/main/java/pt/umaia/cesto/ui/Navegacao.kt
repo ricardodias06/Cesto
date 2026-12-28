@@ -1,6 +1,7 @@
 package pt.umaia.cesto.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -27,6 +28,7 @@ import pt.umaia.cesto.data.RegistoSync
 import pt.umaia.cesto.data.RepositorioFila
 import pt.umaia.cesto.data.RepositorioItens
 import pt.umaia.cesto.data.RepositorioSms
+import pt.umaia.cesto.data.convite
 import pt.umaia.cesto.data.eVosso
 import pt.umaia.cesto.data.escutarSms
 import pt.umaia.cesto.data.internet
@@ -43,6 +45,9 @@ import pt.umaia.cesto.ui.historico.HistoricoScreen
 import pt.umaia.cesto.ui.historico.HistoricoViewModel
 import pt.umaia.cesto.ui.lista.ListaScreen
 import pt.umaia.cesto.ui.lista.ListaViewModel
+import pt.umaia.cesto.ui.opcoes.OpcoesScreen
+import pt.umaia.cesto.ui.opcoes.OpcoesViewModel
+import pt.umaia.cesto.ui.opcoes.OrdemScreen
 import pt.umaia.cesto.ui.produtos.ProdutosScreen
 import pt.umaia.cesto.ui.produtos.ProdutosViewModel
 import pt.umaia.cesto.ui.sms.GuiaSmsScreen
@@ -55,6 +60,8 @@ const val ROTA_NOVO = "novo/{nome}"
 const val ROTA_MUDAR = "mudar/{id}"
 const val ROTA_LISTA = "lista"
 const val ROTA_HISTORICO = "historico"
+const val ROTA_OPCOES = "opcoes"
+const val ROTA_ORDEM = "ordem"
 const val ROTA_SMS = "sms"
 
 @Composable
@@ -158,6 +165,7 @@ fun Navegacao() {
                     onPrecoChange = vm::mudarPreco,
                     onDiminuir = vm::diminuir,
                     onAumentar = vm::aumentar,
+                    onCategoria = vm::escolherCategoria,
                     onGuardar = {
                         vm.guardar {
                             if (rota == ROTA_NOVO) Toast.makeText(contexto, "Adicionado à lista", Toast.LENGTH_SHORT).show()
@@ -181,6 +189,20 @@ fun Navegacao() {
                 onMudar = { item -> if (ecra.ativo()) nav.navigate("mudar/${item.produtoId}") },
                 onHistorico = { if (ecra.ativo()) nav.navigate(ROTA_HISTORICO) { launchSingleTop = true } },
                 onSms = { if (ecra.ativo()) abrirSms() },
+                onOpcoes = { if (ecra.ativo()) nav.navigate(ROTA_OPCOES) { launchSingleTop = true } },
+                onConvidar = { if (ecra.ativo()) convidar(contexto, vm.estado.codigo) },
+                onProdutos = { if (ecra.ativo()) nav.popBackStack(ROTA_PRODUTOS, inclusive = false) },
+            )
+        }
+
+        composable(ROTA_OPCOES) { ecra ->
+            val vm: OpcoesViewModel = viewModel()
+            OpcoesScreen(
+                estado = vm.estado,
+                onVoltar = { if (ecra.ativo()) nav.popBackStack() },
+                onConvidar = { if (ecra.ativo()) convidar(contexto, vm.estado.codigo) },
+                onOrdem = { if (ecra.ativo()) nav.navigate(ROTA_ORDEM) { launchSingleTop = true } },
+                onSms = { if (ecra.ativo()) nav.navigate(ROTA_SMS) { launchSingleTop = true } },
                 onSair = {
                     vm.sair {
                         nav.navigate(ROTA_ENTRADA) {
@@ -188,8 +210,12 @@ fun Navegacao() {
                         }
                     }
                 },
-                onProdutos = { if (ecra.ativo()) nav.popBackStack(ROTA_PRODUTOS, inclusive = false) },
             )
+        }
+
+        composable(ROTA_ORDEM) { ecra ->
+            val vm: OpcoesViewModel = viewModel()
+            OrdemScreen(vm.estado.ordem, onVoltar = { if (ecra.ativo()) nav.popBackStack() }, onMover = vm::mover)
         }
 
         composable(ROTA_HISTORICO) { ecra ->
@@ -242,6 +268,12 @@ fun Navegacao() {
             )
         }
     }
+}
+
+// abre a janela de partilha do android
+private fun convidar(contexto: Context, codigo: String) {
+    val mensagem = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, convite(codigo))
+    contexto.startActivity(Intent.createChooser(mensagem, null))
 }
 
 private fun NavBackStackEntry.ativo(): Boolean =

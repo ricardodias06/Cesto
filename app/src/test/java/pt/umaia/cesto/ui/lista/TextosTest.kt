@@ -74,16 +74,6 @@ class TextosTest {
     }
 
     @Test
-    fun `o sms aparece ligado mesmo que ainda ninguem tenha dado o numero`() {
-        val ligado = ListaEstado(online = true, temSms = true, smsLigado = true, smsPronto = false)
-
-        assertEquals("SMS ligado", textoDoSms(ligado))
-        assertEquals("SMS desligado", textoDoSms(ligado.copy(smsLigado = false)))
-        assertEquals(null, textoDoSms(ligado.copy(online = false)))
-        assertEquals(null, textoDoSms(ligado.copy(temSms = false)))
-    }
-
-    @Test
     fun `antes de saber se ha internet o ecra nao diz nada`() {
         assertEquals(null, textoDaLigacao(ListaEstado()))
         assertEquals("Online", textoDaLigacao(ListaEstado(online = true)))

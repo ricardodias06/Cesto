@@ -138,12 +138,13 @@ fun BotaoIcone(
     icone: ImageVector,
     descricao: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     contorno: Boolean = false,
     ativo: Boolean = true,
 ) {
     val borda = if (ativo) CestoColors.Tinta else CestoColors.Linha
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(48.dp)
             .clip(canto)
             .then(if (contorno) Modifier.border(1.5.dp, borda, canto) else Modifier)
@@ -219,9 +220,12 @@ fun TextoErro(texto: String) {
 }
 
 @Composable
-fun Grupo(titulo: String) {
+fun Grupo(titulo: String, nota: String? = null) {
     Column(Modifier.padding(horizontal = 20.dp)) {
-        Text(titulo, Modifier.padding(top = 20.dp, bottom = 6.dp), style = Letra.forte)
+        Row(Modifier.padding(top = 20.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(titulo, Modifier.weight(1f), style = Letra.forte)
+            if (nota != null) Text(nota, style = Letra.nota)
+        }
         Risco(forte = true)
     }
 }
@@ -261,6 +265,20 @@ fun Linha(
         }
         Risco()
     }
+}
+
+// toca-se em qualquer sítio da linha
+@Composable
+fun LinhaMudar(nome: String, nota: String, onMudar: () -> Unit, valor: String? = null) {
+    Linha(
+        nome = nome,
+        modifier = Modifier.clickable(role = Role.Button, onClick = onMudar),
+        notas = { Text(nota, style = Letra.nota) },
+        depois = {
+            if (valor != null) Text(valor, Modifier.padding(end = 14.dp), color = CestoColors.TintaClara)
+            Text("Mudar", style = Letra.forte, color = CestoColors.Verde)
+        },
+    )
 }
 
 @Composable

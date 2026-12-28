@@ -72,6 +72,7 @@ fun EntradaScreen(
                     onChange = onCodigoChange,
                     exemplo = "K7MP2Q",
                     teclado = KeyboardOptions(KeyboardCapitalization.Characters, imeAction = ImeAction.Done),
+                    ajuda = "Podes colar a mensagem do convite inteira.",
                     erro = estado.erro.takeIf { estado.campoComErro == CampoEntrada.CODIGO },
                     ativo = !estado.aTrabalhar,
                     estilo = Letra.nome.copy(fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = 5.sp),

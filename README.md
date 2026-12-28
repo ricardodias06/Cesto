@@ -7,7 +7,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
-A versão atual é a **2.2.0**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista.
+A versão atual é a **2.3.0**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista. A 2.3.0 mostra a lista por categorias, pela ordem da loja de cada pessoa, e junta o convite e as opções da lista.
 
 | Entrada | Produtos | Detalhe |
 |---|---|---|
@@ -23,11 +23,17 @@ A versão atual é a **2.2.0**. A entrega é a 1.0, a versão da nota técnica e
 
 | Procurar ou escrever um artigo | Mudar quantidade e preço |
 |---|---|
-| <img src="docs/capturas/procurar.png" width="230" alt="Procura por fraldas, com a opção de juntar o artigo"> | <img src="docs/capturas/mudar.png" width="230" alt="Ecrã Mudar artigo, com o preço e a quantidade"> |
+| <img src="docs/capturas/procurar.png" width="230" alt="Procura por fraldas, com a opção de juntar o artigo"> | <img src="docs/capturas/mudar.png" width="230" alt="Ecrã Mudar artigo, com o preço, a categoria e a quantidade"> |
+
+| Opções da lista | Ordem das categorias |
+|---|---|
+| <img src="docs/capturas/opcoes.png" width="230" alt="Quem entrou com o código, o convite, a ordem das categorias, o SMS e sair"> | <img src="docs/capturas/ordem.png" width="230" alt="Categorias com setas para subir e descer"> |
 
 ## O que faz
 
 - Criar uma lista ou entrar numa com o código, sem registo.
+- Convidar outra pessoa por WhatsApp, SMS ou outra app. Quem recebe pode colar a mensagem inteira no campo do código.
+- Ver a lista por categorias, com quantos produtos faltam em cada uma. Cada pessoa escolhe a ordem e a categoria dos artigos, só no seu telemóvel.
 - Ver 20 produtos fictícios por categoria e em promoção, e procurá-los pelo nome.
 - Juntar um artigo que não está no catálogo, com ou sem preço (só nas listas da B).
 - Mudar a quantidade e o preço de um produto que já está na lista (só nas listas da B).
@@ -97,7 +103,7 @@ São precisos dois emuladores com a app instalada. Cada um ocupa cerca de 4 GB d
 4. **Caso-limite:** pôr as duas em modo de avião e marcar o mesmo produto nas duas. Voltar a ligar a rede: ficam as duas marcações e aparece o aviso "a dobrar".
 5. **Comparar:** repetir o passo 4 numa lista da A (carregar cerca de 1 segundo na palavra "Cesto" antes de a criar). Uma das marcações perde-se sem aviso.
 
-O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não passam de um emulador para o outro, por isso a chegada é simulada pela consola. Os comandos e os cuidados estão nos pontos 4, 15 e 16 do [protocolo](docs/tac/protocolo.md).
+O envio por SMS liga-se em "Opções" → "Envio por SMS" e precisa de permissão e do número de quem recebe. Os SMS não passam de um emulador para o outro, por isso a chegada é simulada pela consola. Os comandos e os cuidados estão nos pontos 4, 15 e 16 do [protocolo](docs/tac/protocolo.md).
 
 ## Testes
 
@@ -106,7 +112,7 @@ O envio por SMS precisa de permissão e do número de quem recebe. Os SMS não p
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-O primeiro corre 147 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
+O primeiro corre 162 testes no PC. O segundo corre 10 num emulador ligado, 9 deles da base de dados.
 
 A 23 de dezembro de 2026 também testei a 1.0 à mão num emulador:
 
@@ -167,6 +173,21 @@ A 2.2.0 foi testada no mesmo dia, também em dois emuladores:
 | Letra a 130% e ecrã deitado | Com o teclado aberto, o campo do preço ficava tapado. Corrigido |
 | Repetir a demonstração: normal, falha e "a dobrar" | Funciona como na 1.0. Os avisos aparecem agora em baixo, por cima do total |
 | Abordagem A | Funciona como antes, só com a procura a mais |
+
+A 2.3.0 foi testada a 28 de dezembro, também em dois emuladores:
+
+| O que se testou | Resultado |
+|---|---|
+| Instalar a 2.3.0 por cima da 2.2.0 | A lista continua lá, agora por categorias |
+| Uma pessoa na 2.2.0 e outra na 2.3.0 | As marcações e as quantidades aparecem nas duas |
+| Mudar a ordem das categorias e a categoria de um artigo | Só muda nesse telemóvel. Mantém-se ao sair da lista e voltar a entrar |
+| Fechar a app e reabrir sem rede | As mesmas categorias, pela mesma ordem |
+| Marcar, remover e repor um produto | Fica no mesmo sítio, e o título diz quantos faltam |
+| Copiar o convite na janela de partilha e colá-lo inteiro no campo do código | Entra na lista certa |
+| Sem dados móveis: marcar um produto e juntar um artigo próprio | Chegam por SMS e o recibo volta. Com a rede de volta, a marcação não fica repetida |
+| Letra a 130% e ecrã deitado | Nada cortado |
+| Repetir a demonstração: "a dobrar" e SMS | Funciona como na 1.0. O SMS liga-se agora em "Opções" |
+| Abordagem A | Também por categorias, sem histórico nem SMS |
 
 Falta testar as versões 2.x em telemóveis reais e num Android antigo.
 

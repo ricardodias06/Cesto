@@ -10,10 +10,11 @@ fun textoDaLigacao(estado: ListaEstado): String? = when {
     else -> "Sem internet"
 }
 
-fun textoDoSms(estado: ListaEstado): String? = when {
-    !estado.temSms || estado.online != true -> null
-    estado.smsLigado -> "SMS ligado"
-    else -> "SMS desligado"
+fun textoDoGrupo(grupo: GrupoDaLista): String? = when (grupo.faltam) {
+    null -> null
+    0 -> "tudo no carrinho"
+    1 -> "falta 1"
+    else -> "faltam ${grupo.faltam}"
 }
 
 fun textoDoResumo(estado: ListaEstado): String = when {
