@@ -7,6 +7,8 @@ O projeto serve duas unidades curriculares da UMAIA:
 - **Computação Móvel (CM):** a app, com os ecrãs, o catálogo, as listas partilhadas e a cópia local.
 - **Tópicos Avançados de Computação (TAC), M2:** o estudo de duas formas de sincronizar sem rede, com medições. A nota técnica está em [`relatorio/`](relatorio/).
 
+Os PowerPoints, com o vídeo de demonstração, e os relatórios das duas UCs estão em [`apresentacao/`](apresentacao/).
+
 A versão atual é a **2.3.1**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista. A 2.3.0 mostra a lista por categorias, pela ordem da loja de cada pessoa, e junta o convite e as opções da lista. A 2.3.1 avisa que a operadora pode cobrar os SMS.
 
 | Entrada | Produtos | Detalhe |
@@ -199,7 +201,19 @@ No mesmo dia testei listas grandes e repeti a demonstração completa, com a 2.3
 | Juntar 64 artigos próprios sem dados móveis | Seguiram em 35 SMS. Com a rede de volta, nada ficou repetido nem se perdeu |
 | Demonstração completa: normal, falha, "a dobrar", SMS e comparação com a A | Funciona. Depois do modo de avião, as marcações chegaram ao outro em cerca de 8 s |
 
-Falta testar as versões 2.x em telemóveis reais e num Android antigo. Também falta ver num telemóvel real se uma lista grande desliza bem: nos emuladores, que são lentos, não se pode concluir.
+A 29 de dezembro testei a 2.3.1 em dois telemóveis, um Xiaomi com Android 17 e um Samsung. Usei os dois sozinho e gravei os ecrãs:
+
+| O que se testou | Resultado |
+|---|---|
+| Entrar na lista ao colar a mensagem inteira do convite | Entra na lista certa |
+| Juntar um produto e um artigo próprio | Aparecem no outro telemóvel, com o preço certo |
+| Mudar a ordem das categorias | Só muda nesse telemóvel |
+| Remover um produto e repô-lo pelo histórico | Volta à lista |
+| Marcar sem rede, fechar a app e reabrir | A marcação não se perde |
+| Sem dados móveis, marcar um produto | Chega ao outro por SMS: uma marcação demorou 14 s e outra cerca de 50 s. O recibo da mais rápida voltou aos 16 s |
+| Os dois marcam o mesmo produto sem rede | O aviso "a dobrar" só ficou gravado em dois emuladores |
+
+Falta testar num Android antigo, dentro de uma loja e com outra pessoa a usar a app sem ajuda. Uma lista com os 20 produtos do catálogo pareceu deslizar bem no telemóvel, mas não medi.
 
 ## Resultados das medições
 
@@ -210,7 +224,9 @@ Falta testar as versões 2.x em telemóveis reais e num Android antigo. Também 
 
 Foi escolhida a B. Os números estão em [`medicoes/resultados.csv`](medicoes/resultados.csv) e o método no [protocolo](docs/tac/protocolo.md).
 
-**O que não está provado:** a entrega do SMS entre dois telemóveis reais. A 24 de dezembro, um SMS da app saiu de um telemóvel e voltou a ele pela rede da operadora em cerca de 8 s. O texto foi depois passado à mão para a Pessoa 2, num emulador, que o recusou na primeira entrega e o aceitou nas seguintes. A causa dessa recusa não foi encontrada. Se acontecer, a alteração segue pela internet quando ela voltar. Além disso, só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar.
+**O SMS entre dois telemóveis reais:** a 29 de dezembro chegou nas duas vezes, em 14 s e em cerca de 50 s. São só duas medições, e não sei porque é que uma demorou mais.
+
+**O que não está provado:** a 24 de dezembro, uma Pessoa 2 num emulador recusou um SMS na primeira entrega e aceitou-o nas seguintes. A causa não foi encontrada. Se acontecer, a alteração segue pela internet quando ela voltar. Além disso, só manda SMS quem está sem internet: o que a outra pessoa acrescentar em casa só aparece quando a internet voltar.
 
 ## Onde está cada coisa
 
@@ -224,6 +240,7 @@ Foi escolhida a B. Os números estão em [`medicoes/resultados.csv`](medicoes/re
 | `docs/tac` | Protocolo, diário, proposta, arquitetura e rascunho da nota |
 | `docs/licencas` | Licença da letra Montserrat (SIL Open Font License) |
 | `relatorio` | Nota técnica em LaTeX |
+| `apresentacao` | PowerPoints com o vídeo, relatórios de CM e de TAC e a lista das 10 455 críticas analisadas |
 
 ## Uso de IA
 

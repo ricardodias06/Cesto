@@ -447,4 +447,15 @@ Com a versão do commit a751ca7, compilada a partir de um clone novo do GitHub. 
 
 **O que ficou por explicar.** Na primeira entrega pela consola, a Pessoa 2 recusou o SMS (`SMS_RECUSADO`). Com o mesmo texto, 44 s depois, aceitou-o. Repetiu-se a entrega mais de 20 vezes (app aberta, em segundo plano e fechada, com e sem internet, com a app acabada de instalar e com o emulador arrancado de novo) e não houve mais recusas. A causa não foi encontrada. Quando acontece, a alteração não se perde: segue pela internet quando ela volta.
 
-**O que continua por provar.** Um SMS entre dois telemóveis, com o recibo a voltar.
+**O que continua por provar.** Um SMS entre dois telemóveis, com o recibo a voltar. (Feito a 29 de dezembro: ponto 18.)
+
+## 18. SMS entre dois telemóveis (29 dez)
+
+Com a versão 2.3.1. A Pessoa 1 é um Xiaomi com Android 17, sem Wi-Fi nem dados móveis. A Pessoa 2 é um Samsung, com internet; não registei o modelo nem a versão. Usei os dois telemóveis sozinho e gravei os dois ecrãs. Os tempos foram tirados das gravações, por isso têm um erro de cerca de 1 s.
+
+| Marcação | Chegou à Pessoa 2 | O recibo voltou |
+|---|---|---|
+| Arroz | Cerca de 50 s depois do toque | Não medi |
+| Pão de forma | 14 s depois do toque | 16 s depois do toque |
+
+São só duas medições, e não sei porque é que a primeira demorou mais. O tempo inclui a espera da app para juntar alterações (5 s).
