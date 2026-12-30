@@ -9,7 +9,7 @@ O projeto serve duas unidades curriculares da UMAIA:
 
 Os PowerPoints, com o vídeo de demonstração, e os relatórios das duas UCs estão em [`apresentacao/`](apresentacao/).
 
-A versão atual é a **2.3.1**. A entrega é a 1.0, a versão da nota técnica e das medições (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista. A 2.3.0 mostra a lista por categorias, pela ordem da loja de cada pessoa, e junta o convite e as opções da lista. A 2.3.1 avisa que a operadora pode cobrar os SMS.
+A versão atual, e a entregue, é a **2.3.1**. A nota técnica e as medições são da 1.0 (etiqueta `v1.0`). A 2.0.0 redesenhou os ecrãs, com a mesma sincronização. A 2.0.1 corrige cinco erros, e um deles muda a regra que diz quando um produto está no carrinho. A 2.1.0 junta o histórico da lista e o botão "Repor". A 2.2.0 deixa juntar artigos que não estão no catálogo e mudar a quantidade e o preço do que já está na lista. A 2.3.0 mostra a lista por categorias, pela ordem da loja de cada pessoa, e junta o convite e as opções da lista. A 2.3.1 avisa que a operadora pode cobrar os SMS.
 
 | Entrada | Produtos | Detalhe |
 |---|---|---|
